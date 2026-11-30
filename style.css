@@ -842,3 +842,10 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .ap-next{background:#f4f7ff;border-radius:6px;padding:9px 12px;font-size:13px}.ap-next b{color:var(--primary);margin-right:6px}
 .ap-act{display:inline-block;margin-top:10px;padding:9px 16px;font-size:13px;text-decoration:none;color:var(--ink)}
 .rv-note{color:#a33;font-size:12px}
+
+/* 체험단 문의하기 (카카오톡) 배너 */
+.kk-ad{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#FEE500;color:#191919;border-radius:12px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.kk-ad:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14);text-decoration:none}
+.kk-ad:focus-visible{outline:3px solid #191919;outline-offset:2px}
+.kk-ad svg{flex:none}.kk-t{font-size:12px;line-height:1.45}.kk-t b{font-size:14px}
+@media (min-width:1340px){.ad-rail .kk-ad{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}}

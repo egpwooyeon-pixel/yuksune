@@ -135,3 +135,6 @@ async function load() {
   status = "ready"; render();
 }
 drawChips(); drawTabs(); render(); load();
+
+// 카카오톡 문의 배너: 주소가 설정돼 있을 때만 보임 (config.js 의 KAKAO_INQUIRY_URL, https:// 주소만 허용)
+(() => { const u = String((window.WOORI || {}).KAKAO_INQUIRY_URL || "").trim(), a = $("kk-ad"); if (a && /^https:\/\//i.test(u)) { a.href = u; a.hidden = false; } })();
