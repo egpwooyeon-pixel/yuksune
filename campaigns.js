@@ -17,6 +17,8 @@ const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 
 const dayDiff = d => Math.round((new Date(d + "T00:00:00Z") - new Date(kstToday() + "T00:00:00Z")) / 864e5);   // 마감일까지 남은 날 (오늘 마감 = 0)
 const dLabel = n => n <= 0 ? "D-day" : "D-" + n;
 const SOON = 3, NEW_DAYS = 3;
+// 신청 인원은 구간으로 표시 (정확한 수 대신 '20명 이상'). 정렬(신청 많은순)은 실제 수로 함
+const appliedLabel = n => { const t = [100, 50, 30, 20, 10, 5].find(x => n >= x); return t ? `<b>${t}명 이상</b>` : "<b>신청 접수 중</b>"; };
 
 const params = new URLSearchParams(location.search);
 const TABS = { all: "전체 모집", new: "새로 열린 체험단", soon: "곧 마감되는 체험단" };
@@ -112,7 +114,7 @@ function render() {
     const ch = CH[c.type] || { label: c.type, cls: "rv", ic: "•" };
     const th = c.photo ? `background:#eee url(${encodeURI(c.photo)}) center/cover` : `background:${COLOR[c.cat] || "#eceff3"}`;
     const where = c.mode === "배송형" ? "배송형" : (c.region || "방문형");
-    const ppl = countsOk ? `신청 <b>${c.applied}</b>명 / 모집 ${c.slots}명` : `신청 <b>확인 불가</b> / 모집 ${c.slots}명`;
+    const ppl = countsOk ? (c.applied >= 5 ? `신청 ${appliedLabel(c.applied)} / 모집 ${c.slots}명` : `${appliedLabel(c.applied)} / 모집 ${c.slots}명`) : `신청 <b>확인 불가</b> / 모집 ${c.slots}명`;
     return `<li class="cl-card"><a href="campaign.html?id=${encodeURIComponent(c.id)}">
       <div class="cl-th" style="${th}">${c.photo ? "" : `<span class="cl-emoji">${EMOJI[c.cat] || "✨"}</span>`}${c.isNew ? '<span class="cl-new">N</span>' : ""}</div>
       <div class="cl-mode"><span class="cl-ic ${ch.cls}" title="${esc(ch.label)}">${ch.ic}</span><span>[${esc(where)}] ${esc(c.biz)} · ${esc(ch.label)}</span></div>
