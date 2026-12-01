@@ -13,14 +13,17 @@ const { chromium } = require('playwright'); const ok=(n,c)=>console.log(c?'PASS'
   await p.goto(ROOT + 'diagnose.html'); return p; }
  let p=await open(false,'ok'); ok('flag off: button hidden', !(await p.isVisible('#prefill-btn')));
  p=await open(true,'ok'); ok('flag on: button visible', await p.isVisible('#prefill-btn'));
- await p.click('#prefill-btn'); ok('empty/invalid url -> error, no call', (await p.textContent('#e-url')).includes('https://') && (await p.evaluate(()=>window.__calls.length))===0);
+ await p.click('#prefill-btn'); ok('empty url -> error asking for an address, no call', (await p.textContent('#e-url')).includes('홈페이지 주소를 입력해 주세요') && (await p.evaluate(()=>window.__calls.length))===0);
+ await p.fill('#f-url','javascript:alert(1)'); await p.click('#prefill-btn');
+ ok('non-http address -> error, no call', (await p.textContent('#e-url')).includes('홈페이지 주소를 확인해 주세요') && (await p.evaluate(()=>window.__calls.length))===0);
+ await p.fill('#f-url','egp.kr'); await p.click('#f-name'); ok('address without https:// is auto-prefixed on blur', (await p.inputValue('#f-url'))==='https://egp.kr');
  await p.fill('#f-url','https://m.place.naver.com/restaurant/123'); await p.click('#prefill-btn');
  ok('naver url -> guidance, no call', (await p.textContent('#prefill-msg')).includes('네이버') && (await p.evaluate(()=>window.__calls.length))===0);
  await p.fill('#f-url','https://melonps.com/'); await p.fill('#f-name','내가쓴이름');
  await p.click('#prefill-btn'); ok('busy: button disabled + message', (await p.isDisabled('#prefill-btn')) && (await p.textContent('#prefill-msg')).includes('읽는 중'));
  await p.click('#prefill-btn',{force:true}).catch(()=>{});
  await p.waitForFunction(()=>document.getElementById('prefill-msg').textContent.includes('채웠어요')); 
- ok('one call only, correct body', (await p.evaluate(()=>window.__calls.length))===1 && (await p.evaluate(()=>window.__calls[0].fn))==='aeo-prefill' && (await p.evaluate(()=>window.__calls[0].body.url))==='https://melonps.com/');
+ ok('one call only, correct body', (await p.evaluate(()=>window.__calls.length))===1 && (await p.evaluate(()=>window.__calls[0].fn))==='aeo-prefill' && (await p.evaluate(()=>window.__calls[0].body.url))==='https://melonps.com');   // 주소 정리(normWebUrl)로 끝의 / 는 제거됨
  ok('user-typed name NOT overwritten', (await p.inputValue('#f-name'))==='내가쓴이름' && !(await p.evaluate(()=>document.getElementById('f-name').classList.contains('auto'))));
  ok('region/industry/service filled + marked', (await p.inputValue('#f-region'))==='서울 강남구' && (await p.inputValue('#f-ind'))==='병의원' && (await p.inputValue('#f-service')).includes('성형') && (await p.evaluate(()=>['f-region','f-ind','f-service'].every(i=>document.getElementById(i).classList.contains('auto')))));
  ok('message lists filled items, not name', (await p.textContent('#prefill-msg')).includes('지역') && !(await p.textContent('#prefill-msg')).includes('업체명'));
