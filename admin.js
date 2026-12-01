@@ -205,12 +205,54 @@ $("campaigns").onclick = async e => {
   loadCamps();
 };
 
-/* ---------- 신청 ---------- */
+/* ---------- 신청 (운영자 마스터: 모든 신청 정보 전체 보기) ---------- */
+let apRows = [];
+const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
+const apShip = a => a.ship_addr ? `${a.ship_name || ""} ${a.ship_zip ? "(" + a.ship_zip + ") " : ""}${a.ship_addr} ${a.ship_addr2 || ""}`.trim() : "";
 async function loadApps() {
-  const { data, error } = await sb.rpc("admin_recent_applications", { lim: 100 });
-  if (error) { $("a-empty").hidden = false; $("a-empty").textContent = "신청을 불러오지 못했어요. (008 SQL 실행 여부를 확인해 주세요)"; return; }
-  $("a-empty").hidden = (data || []).length > 0; drawRecent(data || [], $("apps"), false);
+  const cid = $("ap-camp").value || null;
+  const { data, error } = await sb.rpc("admin_application_details", { p_campaign: cid, lim: 1000 });
+  if (error) { apRows = []; drawApps(); $("a-empty").hidden = false; $("a-empty").textContent = /forbidden/.test(error.message || "") ? "운영자만 볼 수 있어요." : "신청을 불러오지 못했어요. (41 SQL 실행 여부를 확인해 주세요)"; return; }
+  apRows = data || []; drawApps();
+  if ($("ap-camp").options.length === 1) {       // 체험단 선택 목록은 처음 한 번만 채움
+    const { data: cs } = await sb.from("campaigns").select("id,title,biz").order("created_at", { ascending: false }).limit(500);
+    (cs || []).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.biz} · ${c.title}`; $("ap-camp").append(o); });
+  }
 }
+function apFiltered() {
+  const st = $("ap-status").value, q = $("ap-q").value.trim().toLowerCase();
+  return apRows.filter(a => (!st || a.status === st) && (!q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)));
+}
+function drawApps() {
+  const rows = apFiltered(), el = $("apps");
+  $("ap-count").textContent = `${rows.length}건` + (apRows.length >= 1000 ? " (최근 1,000건까지)" : "");
+  $("a-empty").hidden = rows.length > 0; if (rows.length) $("a-empty").textContent = "";
+  if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = "조건에 맞는 신청이 없어요."; return; }
+  const oxs = v => v == null ? "-" : v ? "O" : "X";
+  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th></tr></thead><tbody>${rows.map(a => {
+    const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
+    const det = [apCh(a), a.followers != null ? "팔로워 " + Number(a.followers).toLocaleString("ko-KR") : "", a.is_naver_influencer != null ? "인플루언서 " + oxs(a.is_naver_influencer) : "", a.clip_ok != null ? "클립 " + oxs(a.clip_ok) : "",
+      a.visit_date ? "방문 " + a.visit_date + " " + (a.visit_time || "") : "", a.message ? "“" + a.message + "”" : ""].filter(Boolean).join(" · ");
+    return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
+      <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
+      <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
+      <td><span class="tag ${k}">${t}</span></td></tr>`;
+  }).join("")}</tbody>`;
+}
+$("ap-camp").onchange = loadApps; $("ap-status").onchange = drawApps; $("ap-q").oninput = drawApps;
+const apCell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };   // 엑셀 수식 주입 방지
+$("ap-csv").onclick = () => {
+  const rows = apFiltered(); if (!rows.length) return;
+  const cols = [["신청일", a => full(a.created_at)], ["체험단", a => a.campaign_title], ["업체", a => a.biz], ["광고주", a => a.owner_name], ["종류", a => a.type], ["유형", a => a.mode], ["신청자", a => a.applicant_name], ["회원여부", a => a.applicant_id ? "회원" : "비회원"],
+    ["연락처", a => a.contact], ["카카오톡", a => a.kakao_id], ["이메일", a => a.email], ["신청 채널", a => apCh(a)], ["채널 주소", a => a.channel_url], ["팔로워", a => a.followers],
+    ["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")],
+    ["방문 희망일", a => a.visit_date], ["방문 희망 시간", a => a.visit_time], ["인플루언서", a => a.is_naver_influencer == null ? "" : a.is_naver_influencer ? "O" : "X"], ["클립", a => a.clip_ok == null ? "" : a.clip_ok ? "O" : "X"],
+    ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]]];
+  const csv = "﻿" + [cols.map(c => apCell(c[0])).join(","), ...rows.map(a => cols.map(c => apCell(c[1](a))).join(","))].join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), l = document.createElement("a");
+  l.href = url; l.download = `전체_신청정보_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 /* ---------- 순위 추적 ---------- */
 const KW_LIMIT_MSG = "활성 검색 키워드는 최대 5개까지예요. 쓰지 않는 키워드는 '추적 중지'한 뒤 등록해 주세요.";

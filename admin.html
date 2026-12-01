@@ -69,8 +69,15 @@
     <!-- 신청 -->
     <section id="s-apps" hidden>
       <div class="ad-top"><div><small class="kick">APPLICATIONS</small><h1>신청 현황</h1></div></div>
-      <p class="note">개인정보 보호를 위해 신청자 연락처는 여기에 표시하지 않아요. 필요하면 Supabase Table Editor에서 확인하세요.</p>
-      <div class="box"><table class="tb" id="apps"></table><p class="empty" id="a-empty" hidden>신청이 아직 없어요.</p></div>
+      <p class="note">⚠ 운영자(마스터) 전용 화면이에요. 모든 체험단의 신청 정보(연락처·카카오톡·배송 주소 포함)가 보여요. 개인정보이므로 외부에 공유하거나 목적 외로 쓰지 마세요.</p>
+      <div class="ad-tools" id="ap-tools">
+        <select id="ap-camp" aria-label="체험단 선택"><option value="">전체 체험단</option></select>
+        <select id="ap-status" aria-label="상태"><option value="">전체 상태</option><option value="applied">대기</option><option value="selected">선정</option><option value="rejected">탈락</option></select>
+        <input id="ap-q" type="search" placeholder="이름·연락처·주소·업체 검색" aria-label="검색">
+        <button type="button" class="btn" id="ap-csv">엑셀(CSV)</button>
+        <span class="muted" id="ap-count"></span>
+      </div>
+      <div class="box" style="overflow-x:auto"><table class="tb" id="apps"></table><p class="empty" id="a-empty" hidden>신청이 아직 없어요.</p></div>
     </section>
 
     <!-- 순위 추적 -->
