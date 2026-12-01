@@ -110,9 +110,12 @@ if (EMAIL_ON) {
   if (c.detailImg) { const im = $("d-detail-img"); im.src = c.detailImg; im.hidden = false; }
   if (c.keywords) { $("r-keywords").hidden = false;
     $("d-keywords").innerHTML = c.keywords.split(",").map(k => k.trim()).filter(Boolean).map(k => `<span class="kw-chip">${esc(k)}</span>`).join(""); }
-  const url = c.url || c.place;
+  // 방문형은 네이버 플레이스 주소, 배송형은 상품정보 주소를 보여줌 (해당 주소가 없을 때만 다른 쪽으로 대체)
+  const isDelivery = c.mode === "배송형", okU = v => v && /^https?:\/\//.test(v);
+  const useProduct = isDelivery ? okU(c.url) || !okU(c.place) : !okU(c.place) && okU(c.url);
+  const url = useProduct ? c.url : c.place;
   window.__kw = (c.keywords || "").split(",").map(k => k.trim()).filter(Boolean).join(", "); window.__url = url || "";
-  if (url && /^https?:\/\//.test(url)) { $("r-url").hidden = false; const a = $("d-url"); a.href = url; a.textContent = "상품정보 링크 바로가기"; }
+  if (url && /^https?:\/\//.test(url)) { $("r-url").hidden = false; const a = $("d-url"); a.href = url; $("r-url-t").textContent = useProduct ? "상품정보 URL" : "네이버 플레이스"; a.textContent = useProduct ? "상품정보 링크 바로가기" : "네이버 플레이스 바로가기"; }
   $("d-slots").textContent = `${c.slots}명 (현재 신청 ${c.applied}명) · 마감 ${c.deadline} (${Math.max(0, c.days)}일 남음)`;
   $("d-reuse").textContent = months > 0 ? `후기 게시일로부터 ${months}개월까지 광고주가 홍보에 활용할 수 있어요.` : "2차 활용 없음";
 

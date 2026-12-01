@@ -9,7 +9,7 @@ const dl = form.deadline, today = new Date();
 dl.min = today.toISOString().slice(0, 10);
 dl.value = new Date(today.getTime() + 14 * 864e5).toISOString().slice(0, 10);
 
-const syncVisit = () => { $("visit-box").hidden = form.mode.value !== "방문형"; };
+const syncVisit = () => { const v = form.mode.value === "방문형"; $("visit-box").hidden = !v; $("place-row").hidden = !v; $("product-row").hidden = v; };   // 방문형: 플레이스 주소 / 배송형: 상품정보 주소
 form.mode.addEventListener("change", syncVisit); syncVisit();
 
 // 사진: 가로 800px 이하 JPEG 로 줄이기
