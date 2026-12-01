@@ -40,19 +40,20 @@ window.LANDING = {
   //  true : 모든 방문자에게 보여요. ★ 켜기 전에 아래 PRICING 의 [ ] 자리를 모두 확정된 값으로 바꾸세요 (확정된 요금·제공 범위만, 성과 보장 표현 금지).
   SHOW_PRICING: false,
   PRICING: {
-    // ※ 아래 [대괄호] 값은 모두 "자리표시자"입니다 — 상품 구성·가격·계약 조건이 아직 확정되지 않았어요. 출시 전에 반드시 확인해서 바꾸세요.
+    // ※ 요금제 개수(3개)·이름 체계·가격(월 25만원 / 130만원 / 250만원부터, 부가세 별도)은 사용자가 정한 값이에요.
+    //   아래 [대괄호] 값은 아직 확정되지 않은 "자리표시자"입니다 — 제공 범위·계약 조건 등을 출시 전에 반드시 확인해서 바꾸세요.
     //   · [ ] 로 감싼 글자는 화면에서 노란색으로 표시되고, 하나라도 남아 있으면 SHOW_PRICING 을 켜지 마세요.
     //   · 다른 회사 서비스의 요금·기능·문구를 그대로 가져오지 마세요. 가격과 제공량은 EGP 에서 확정한 값만 쓰세요.
     title: "요금제와 제공 범위",
     intro: "[요금제 안내 문구 입력 — 예: 업종과 범위에 따라 달라지는 이유]",
     plans: [
-      { tier: "[요금제 이름 1]", badge: "[단계 설명]", price: "[가격 입력]", priceNote: "[부가세·청구 주기 확인]", summary: "[한 줄 설명 입력]",
+      { tier: "BASIC", badge: "기본형", price: "월 25만원", priceNote: "부가세 별도", summary: "[한 줄 설명 입력]",
         features: [ { group: "[항목 구분 1]", text: "[제공 항목 확인]" }, { group: "[항목 구분 2]", text: "[제공 항목 확인]" } ],
         cta: "도입 문의", href: "#contact" },
-      { tier: "[요금제 이름 2]", badge: "[단계 설명]", price: "[가격 입력]", priceNote: "[부가세·청구 주기 확인]", summary: "[한 줄 설명 입력]", featured: true,
+      { tier: "STANDARD", badge: "확장형", price: "월 130만원", priceNote: "부가세 별도", summary: "[한 줄 설명 입력]", featured: true,
         features: [ { group: "[항목 구분 1]", text: "[제공 항목 확인]" }, { group: "[항목 구분 2]", text: "[제공 항목 확인]" }, { group: "[항목 구분 3]", text: "[제공 항목 확인]" } ],
         cta: "도입 문의", href: "#contact" },
-      { tier: "[요금제 이름 3]", badge: "[단계 설명]", price: "[가격 입력]", priceNote: "[부가세·청구 주기 확인]", summary: "[한 줄 설명 입력]",
+      { tier: "PREMIUM", badge: "맞춤형", price: "월 250만원부터", priceNote: "부가세 별도", summary: "[한 줄 설명 입력]",
         features: [ { group: "[항목 구분 1]", text: "[제공 항목 확인]" }, { group: "[항목 구분 2]", text: "[제공 항목 확인]" }, { group: "[항목 구분 3]", text: "[제공 항목 확인]" } ],
         cta: "도입 문의", href: "#contact" },
     ],
