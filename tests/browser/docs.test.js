@@ -21,7 +21,7 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++;
   ok('quote: item 1 wording follows the revised sheet (문서 작업 1,500건 / 홈페이지 블로그 다국적 배포 200건; 개발·서버비·네이버·구글 등록비 포함)', await p.$eval('table.items', e => e.textContent.includes('월 문서 작업 1,500건 / 홈페이지 블로그 다국적 배포 200건') && e.textContent.includes('첫 달 개발·서버비, 네이버·구글 등록비 포함')));
   ok('quote: every item has a plain-language 쉽게 말하면 line', (await p.$$('.easy')).length === 2);
   ok('quote: no-guarantee and 의료광고 notes present; no guarantee wording', (await text(p, '.notes')).includes('보장하지 않습니다') && (await text(p, '.notes')).includes('의료광고 규정') && !/상위노출\s*(보장|확약)|효과 보장/.test(q));
-  ok('quote: 상위노출 트래픽작업 replaced by neutral item with a visible placeholder', !q.includes('상위노출') && q.includes('웹사이트 유입 확대 작업') && await p.$$eval('table.items mark.ph', ms => ms.some(m => m.textContent.includes('작업 방식'))));
+  ok('quote: 검색 노출 작업 wording (owner-clarified): states the goal and that ranking is not guaranteed; no leftover 트래픽작업 wording', q.includes('웹사이트 검색 노출 작업') && q.includes('순위 자체는 보장하지 않습니다') && !q.includes('트래픽작업') && !q.includes('유입 확대'));
   ok('quote: placeholders highlighted + draft banner shown on screen', (await p.$$('mark.ph')).length >= 6 && await p.isVisible('#draft'));
   ok('quote: wide tables are focusable regions with unique labels', await p.$$eval('.tw', ws => ws.length === 2 && new Set(ws.map(w => w.getAttribute('aria-label'))).size === 2 && ws.every(w => w.tabIndex === 0 && w.getAttribute('role') === 'region')));
   ok('quote: title uses client; nav keeps the query and marks current page', (await p.title()).includes('예시의원') && await p.$eval('.bar nav a[aria-current]', a => a.textContent === '견적서') && await p.$eval('.bar nav a:not([aria-current])', a => a.getAttribute('href').startsWith('proposal.html?client=')));
@@ -44,11 +44,11 @@ const ok = (n, c) => { console.log((c ? 'PASS ' : 'FAIL ') + n); if (!c) fail++;
   ok('proposal: required sections in order', JSON.stringify(await p.$$eval('.psec h2', h => h.map(x => x.textContent))) === JSON.stringify(['한눈에 보기', '왜 필요한가요?', '무엇을 해드리나요?', '어려운 말, 쉽게 풀어 드립니다', '이렇게 진행됩니다', '비용', '미리 알아 두실 점', '다음 단계']));
   ok('proposal: cover names client; summary shows computed prices (360만원, 260만원; 5개국어 260만원/210만원)', pr.includes('예시의원') && await p.$eval('.cards3', e => ['360만원', '260만원', '5개국어는 첫 달 260만원', '월 210만원'].every(s => e.textContent.includes(s))));
   ok('proposal: cost table equals the quote plan table', await p.$eval('table.plans', e => ['2,600,000원', '2,100,000원', '3,600,000원'].every(s => e.textContent.includes(s))));
-  ok('proposal: first-month step and item 04 follow the revised sheet', pr.includes('개발·서버비와 네이버·구글 등록비가 이 달에 포함됩니다') && pr.includes('월 1,500건의 문서 작업과 홈페이지 블로그 다국적 배포 200건'));
+  ok('proposal: first-month step and item 04 follow the revised sheet', pr.includes('개발·서버비와 네이버·구글 등록비가 이 달에 포함됩니다') && pr.includes('월 1,500건의 문서 작업과 홈페이지 블로그 다국적 배포 200건') && pr.includes('검색에서 잘 보이게 하기'));
   ok('proposal: glossary explains SEO / GEO·AEO / 크롤링 / 배포 / 언론배포', await p.$$eval('.gloss dt', d => ['SEO', 'GEO · AEO', '크롤링', '배포', '검색 등록', '언론배포'].every(t => d.some(x => x.textContent === t))));
-  const stripped = pr.replace(/보장하지 않습니다|보장하지는 않습니다|보장하는 숫자가 아닙니다/g, '');
-  ok('proposal: no guarantee language; states what is NOT guaranteed', !/보장합니다|확실히 노출|1위|상위노출|매출이/.test(stripped) && pr.includes('보장하지 않습니다'));
-  ok('proposal: placeholders for unconfirmed items', ['[배포 채널·작업 방식 확인]', '[보고 시점·방식 확인]', '[확인 필요]', '[확인 담당·절차]'].every(s => pr.includes(s)));
+  const stripped = pr.replace(/보장하지 않습니다|보장하지는 않습니다|보장하는 숫자가 아닙니다|순위 자체는 보장하지 않습니다/g, '');
+  ok('proposal: no guarantee language; states what is NOT guaranteed', !/보장합니다|확실히 노출|1위|매출이/.test(stripped) && !/상위\s*노출(을|이)?\s*(보장|확약)/.test(stripped) && pr.includes('보장하지 않습니다'));
+  ok('proposal: placeholders for unconfirmed items', ['[배포 채널 확인]', '[보고 시점·방식 확인]', '[확인 필요]', '[확인 담당·절차]'].every(s => pr.includes(s)));
   ok('proposal: no page errors', p._errs.length === 0); await p.close();
 
   // ----- 모바일 -----
