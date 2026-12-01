@@ -57,7 +57,7 @@ $("cal-next").onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); draw
 
 if (EMAIL_ON) {
   $("email-row").hidden = false; $("apply-form").email.required = true;
-  $("consent-detail").textContent = "수집 항목: 성함, 핸드폰번호, 이메일, 카카오톡 아이디, 채널 주소, 방문 희망 정보 / 목적: 체험단 선정 및 안내 / 이름·채널 주소 등은 해당 광고주에게, 핸드폰번호·이메일·카카오톡 아이디는 선정된 경우에만 광고주에게 전달되고, 선정되면 이메일로 안내 메일이 발송됩니다.";
+  $("consent-detail").textContent = "수집 항목: 성함, 핸드폰번호, 이메일, 카카오톡 아이디, 채널 주소, 방문 희망 정보, 배송 주소(배송형) / 목적: 체험단 선정 및 안내 / 이름·채널 주소 등은 해당 광고주에게, 핸드폰번호·이메일·카카오톡 아이디는 선정된 경우에만 광고주에게 전달되고, 선정되면 이메일로 안내 메일이 발송됩니다.";
 }
 (async () => {
   const c = await load();
@@ -139,6 +139,8 @@ if (EMAIL_ON) {
   drawCal();
 
   // 신청 폼(대화창) 준비
+  $("ship-fields").hidden = c.mode !== "배송형";                // 배송형: 배송 주소 필수
+  if (c.mode === "배송형") ["ship_name", "ship_addr", "ship_addr2"].forEach(n => { $("apply-form")[n].required = true; });
   $("visit-fields").hidden = !visit; $("blog-fields").hidden = c.type !== "블로그";
   const sns = c.type === "인스타" || c.type === "유튜브";           // 인스타그램·유튜브: 팔로워/구독자 수를 받음
   $("sns-fields").hidden = !sns;
@@ -185,6 +187,7 @@ $("apply-close").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
 const KO = [
+  ["ship_address_required", "배송 받을 분 이름, 주소, 상세주소를 모두 입력해 주세요."],
   ["applications_guest_uniq", "이미 이 연락처로 신청하셨어요."],
   ["duplicate key", "이미 신청하셨어요."],
   ["row-level security", "마감되었거나 신청할 수 없는 캠페인이에요."],
@@ -206,6 +209,7 @@ $("apply-form").onsubmit = async e => {
     channel_url: fixUrl(f.channel.value), message: f.message.value.trim() || null,
     visit_date: visit ? f.vdate.value : null, visit_time: visit ? f.vtime.value : null,
     party_size: visit ? +f.party.value : null,
+    ...(camp.mode === "배송형" ? { ship_name: f.ship_name.value.trim(), ship_zip: f.ship_zip.value.trim() || null, ship_addr: f.ship_addr.value.trim(), ship_addr2: f.ship_addr2.value.trim() } : {}),
     is_naver_influencer: blog ? f.influencer.value === "O" : null, clip_ok: blog ? f.clip.value === "O" : null,
     mission_agreed: camp.mission ? f.mission.checked : null,
     ...((camp.type === "인스타" || camp.type === "유튜브") ? { followers: Number(f.followers.value) } : {}),

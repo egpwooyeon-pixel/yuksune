@@ -79,6 +79,13 @@
     <label>블로그(활동 채널) 주소 <small>(URL 전체)</small> <input name="channel" type="text" inputmode="url" autocomplete="url" required placeholder="예) blog.naver.com/내아이디 (https:// 없이 써도 돼요)"></label>
     <label>카카오톡 아이디 <small>(카톡으로 연락드려요)</small> <input name="kakao" required maxlength="40"></label>
 
+    <div id="ship-fields" hidden>
+      <label>받는 분 이름 <small>(배송형 · 필수)</small> <input name="ship_name" maxlength="30" autocomplete="name"></label>
+      <label>우편번호 <small>(선택)</small> <input name="ship_zip" inputmode="numeric" maxlength="10" autocomplete="postal-code"></label>
+      <label>배송 주소 <small>(필수)</small> <input name="ship_addr" maxlength="150" autocomplete="street-address" placeholder="예) 서울시 강남구 테헤란로 1"></label>
+      <label>상세주소 <small>(필수, 없으면 '없음')</small> <input name="ship_addr2" maxlength="100" placeholder="예) 101동 202호"></label>
+    </div>
+
     <div id="blog-fields">
       <fieldset class="ox"><legend>네이버 인플루언서 여부</legend>
         <label><input type="radio" name="influencer" value="O"> O</label>

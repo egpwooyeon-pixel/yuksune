@@ -11,9 +11,9 @@
     sns_required: "신청에 쓸 SNS를 먼저 등록해 주세요.", phone_required: "휴대폰번호를 010-0000-0000 형식으로 입력해 주세요.", consent_required: "필수 동의 항목에 모두 체크해 주세요.",
     mission_required: "캠페인 미션에 동의해야 신청할 수 있어요.", blog_answers_required: "네이버 인플루언서 여부와 클립 진행 가능 여부를 선택해 주세요.",
     followers_required: "팔로워 수를 입력해 주세요.", visit_required: "방문 희망 날짜와 시간을 선택해 주세요.", visit_out_of_range: "선택한 방문 날짜는 신청할 수 없어요. 방문 가능 기간을 확인해 주세요.",
-    visit_time_invalid: "선택할 수 없는 방문 시간이에요.", party_invalid: "방문 인원을 확인해 주세요.", duplicate: "이미 신청한 캠페인이에요.", no_profile: "회원 정보를 찾을 수 없어요." };
+    visit_time_invalid: "선택할 수 없는 방문 시간이에요.", party_invalid: "방문 인원을 확인해 주세요.", duplicate: "이미 신청한 캠페인이에요.", ship_required: "배송 받을 분 이름, 주소, 상세주소를 모두 입력해 주세요. (상세주소가 없으면 '없음'이라고 적어 주세요)", no_profile: "회원 정보를 찾을 수 없어요." };
   const ssel = s => document.querySelector(s);
-  let user = null, phone = "", snsRows = {}, applied = false, busy = false, chan = null;
+  let user = null, phone = "", snsRows = {}, applied = false, busy = false, chan = null, ship = {};
 
   // ---- 대화창 두 개를 한 번만 만들어 둠
   const choose = document.createElement("dialog"); choose.className = "apply-dialog"; choose.id = "sa-choose";
@@ -39,10 +39,12 @@
 
   async function loadMe() {
     const { data: s } = await sb.auth.getSession(); user = s.session && s.session.user; if (!user) return;
-    const [p, r, a] = await Promise.all([
+    const [p, r, a, sh] = await Promise.all([
       sb.from("profiles").select("phone").eq("id", user.id).maybeSingle(),
       sb.from("member_sns").select("platform,url,followers,verified").eq("user_id", user.id),
-      sb.from("applications").select("id").eq("campaign_id", id).eq("applicant_id", user.id).maybeSingle()]);
+      sb.from("applications").select("id").eq("campaign_id", id).eq("applicant_id", user.id).maybeSingle(),
+      sb.from("member_ship").select("name,zip,addr,addr2").eq("user_id", user.id).maybeSingle()]);   // 지난번 배송지 (없거나 40 SQL 전이면 빈 칸)
+    ship = (sh.data) || {};
     phone = (p.data && p.data.phone) || ""; snsRows = {}; (r.data || []).forEach(x => snsRows[x.platform] = x); applied = !!(a.data && a.data.id);
   }
   const fmt = d => d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d;
@@ -74,12 +76,17 @@
             <div style="margin-top:8px"><input id="sa-new" maxlength="200" placeholder="${ch.ph}"><button type="button" class="btn-line" id="sa-save" style="margin-top:6px;padding:8px 14px;font-size:12px">등록하고 계속</button></div>`}
           <p class="mp-msg" id="sa-amsg" role="alert"></p></div>
         <label>휴대폰번호 <small>(선정 안내용 · 수정할 수 있어요)</small><input name="phone" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" value="${esc(kept.phone != null ? kept.phone : fmt(phone))}"></label>
+        ${camp.mode === "배송형" ? `<div class="sa-sec sa-ship"><b style="font-size:13px">배송 받을 곳 <small class="sa-opt">(필수 · 선정되면 광고주에게만 전달돼요)</small></b>
+          <label>받는 분 이름<input name="ship_name" maxlength="30" autocomplete="name" value="${esc(kept.ship_name != null ? kept.ship_name : (ship.name || ""))}"></label>
+          <label>우편번호 <span class="sa-opt">(선택)</span><input name="ship_zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" value="${esc(kept.ship_zip != null ? kept.ship_zip : (ship.zip || ""))}"></label>
+          <label>주소<input name="ship_addr" maxlength="150" autocomplete="street-address" placeholder="예) 서울시 강남구 테헤란로 1" value="${esc(kept.ship_addr != null ? kept.ship_addr : (ship.addr || ""))}"></label>
+          <label>상세주소<input name="ship_addr2" maxlength="100" placeholder="예) 101동 202호 (없으면 '없음')" value="${esc(kept.ship_addr2 != null ? kept.ship_addr2 : (ship.addr2 || ""))}"></label></div>` : ""}
         ${chan === "naver_blog" && camp.type === "블로그" ? `<fieldset class="ox"><legend>네이버 인플루언서 여부</legend><label><input type="radio" name="influencer" value="true"> O</label><label><input type="radio" name="influencer" value="false"> X</label></fieldset>
           <fieldset class="ox"><legend>클립 진행 가능 여부</legend><label><input type="radio" name="clip" value="true"> O</label><label><input type="radio" name="clip" value="false"> X</label></fieldset>` : ""}
         ${chan === "instagram" ? `<label>팔로워 수 <small>(숫자만${row && row.followers != null ? " · 등록된 값이에요" : ""})</small><input name="followers" type="number" min="0" max="1000000000" inputmode="numeric" value="${row && row.followers != null ? row.followers : ""}"></label>` : ""}
         <div class="sa-sec"><b style="font-size:13px">필수 동의</b>
           <label class="check"><input type="checkbox" id="sa-all"><span><b>전체 동의</b></span></label>
-          <label class="check"><input type="checkbox" name="consent"><span><b>개인정보 수집·이용에 동의합니다.</b> <a href="privacy.html" target="_blank" rel="noopener">자세히 보기</a><br><small>수집 항목: 이름(닉네임), 휴대폰번호, SNS 주소 · 선정 안내와 체험단 운영 목적으로 사용해요.</small></span></label>
+          <label class="check"><input type="checkbox" name="consent"><span><b>개인정보 수집·이용에 동의합니다.</b> <a href="privacy.html" target="_blank" rel="noopener">자세히 보기</a><br><small>수집 항목: 이름(닉네임), 휴대폰번호, SNS 주소${camp.mode === "배송형" ? ", 배송 주소" : ""} · 선정 안내와 체험단 운영(배송 포함) 목적으로 사용해요.</small></span></label>
           <label class="check"><input type="checkbox" name="reuse"><span><b>${months > 0 ? `후기를 광고주가 ${months}개월까지 2차 활용하는 것에 동의합니다.` : "후기 2차 활용은 없다는 점을 확인했습니다."}</b></span></label>
           ${camp.mission ? `<label class="check"><input type="checkbox" name="mission"><span><b>캠페인 미션에 동의합니다.</b><br><small>${esc(camp.mission)}</small></span></label>` : ""}
         </div>
@@ -92,7 +99,7 @@
       <a class="btn-primary submit" href="mypage.html" style="display:block">마이페이지에서 신청 내역 보기</a></div>`;
     wire(visit, times);
   }
-  const vals = () => { const f = $("sa-form"); return f ? { phone: f.phone.value, message: f.message.value } : {}; };
+  const vals = () => { const f = $("sa-form"); return f ? { phone: f.phone.value, message: f.message.value, ...(f.ship_addr ? { ship_name: f.ship_name.value, ship_zip: f.ship_zip.value, ship_addr: f.ship_addr.value, ship_addr2: f.ship_addr2.value } : {}) } : {}; };
   function wire(visit, times) {
     const f = $("sa-form");
     $("sa-x2").onclick = () => sd.close();
@@ -122,6 +129,11 @@
     if (camp.mission) { if (!f.mission.checked) return fail(ERR.mission_required); a.mission = "true"; }
     if (f.influencer) { if (!f.influencer.value || !f.clip.value) return fail(ERR.blog_answers_required); a.influencer = f.influencer.value; a.clip = f.clip.value; }
     if (f.followers) { if (f.followers.value === "") return fail(ERR.followers_required); a.followers = f.followers.value; }
+    if (f.ship_addr) {   // 배송형: 받는 분·주소·상세주소 필수
+      if (f.ship_name.value.trim().length < 2) return fail(ERR.ship_required);
+      if (f.ship_addr.value.trim().length < 5 || !f.ship_addr2.value.trim()) return fail(ERR.ship_required);
+      a.ship_name = f.ship_name.value.trim(); a.ship_zip = f.ship_zip.value.trim(); a.ship_addr = f.ship_addr.value.trim(); a.ship_addr2 = f.ship_addr2.value.trim();
+    }
     busy = true; b.disabled = true; b.textContent = "접수 중…";
     const { data, error } = await sb.rpc("apply_simple", { p_campaign: id, p_channel: chan, p_phone: d, p_answers: a });
     busy = false;
