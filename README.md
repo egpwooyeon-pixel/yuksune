@@ -35,6 +35,7 @@
 |---|---|
 | 랜딩(상담 신청 폼, 레퍼런스) | `landing.html` · `landing.css` · `landing.js` |
 | AI 노출 진단 (홈페이지 주소로 자동 채우기, 사진, 발행 설정) | `diagnose.html` |
+| 견적서·제안서 (고객에게 보내는 문서, 인쇄 → PDF 저장) | `quote.html`, `proposal.html` — 내용·금액은 `doc-data.js` 한 곳, 고객사명·날짜는 주소로 (`quote.html?client=○○병원&date=2026-12-01&no=Q-001`). 검색엔진 비노출 |
 | 랜딩의 요금제·제공 범위 섹션 (기본 숨김, 값은 모두 [ ] 자리표시자) | `landing.html#pricing` — 설정은 `landing-config.js` 의 `PRICING`/`SHOW_PRICING`, 초안 보기는 주소 끝에 `?pricing=preview`. 빠진 정보 목록은 `docs/DECISIONS.md` |
 | 해외 검색·AI 노출 진단 보고서 (병원 고객 전달용, **가상 예시 데이터**) | `overseas-report.html` — 보고서 값은 `overseas-report-data.js`, 상단의 "홈페이지 주소로 자동 점검"은 `aeo-prefill`(mode:overseas) 사용, 스위치 `OVERSEAS_LIVE` |
 | 개인정보처리방침 | `landing-privacy.html` |
