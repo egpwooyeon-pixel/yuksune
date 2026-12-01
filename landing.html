@@ -23,6 +23,7 @@
     <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기"><span></span><span></span><span></span></button>
     <nav class="nav" id="nav" aria-label="주요 메뉴">
       <a href="#services">서비스</a>
+      <a href="#pricing" id="nav-pricing" hidden>요금제</a>
       <a href="#diagnosis">AI 진단</a>
       <a href="overseas-report.html">해외 진단</a>
       <a href="#faq">FAQ</a>
@@ -35,6 +36,7 @@
   <!-- 1. 첫 화면 -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+    <div class="hero-wrap">
     <div class="hero-box">
       <h1 id="hero-title">고객이 AI에게 묻는 순간,<br>우리 브랜드도 발견되도록.</h1>
       <p>고객이 실제로 묻는 질문으로 AI 답변을 확인하고, 업체 정보가 어떻게 소개되는지 점검합니다.</p>
@@ -42,6 +44,14 @@
         <a class="btn lime" href="#contact">무료 진단 상담</a>
         <a class="btn line" href="diagnose.html">내 업체 진단하기</a>
       </div>
+    </div>
+    <figure class="hero-photo">
+      <picture>
+        <source media="(max-width:760px)" srcset="assets/egp-hero-small-business-960.webp">
+        <img src="assets/egp-hero-small-business.webp" width="1672" height="941" alt="노트북으로 매장 정보를 살펴보는 소상공인 (연출 이미지)" fetchpriority="high">
+      </picture>
+      <figcaption>※ 연출 이미지이며 실제 고객 사례가 아닙니다.</figcaption>
+    </figure>
     </div>
   </section>
 
@@ -98,11 +108,24 @@
     </div>
   </section>
 
+  <!-- 4-1. 요금제·제공 범위 (기본 숨김: landing-config.js 의 SHOW_PRICING=true 이거나 주소 끝에 ?pricing=preview). 내용은 landing-pricing.js 가 PRICING 설정으로 채워요 -->
+  <section class="col sec pricing" id="pricing" aria-labelledby="pr-title" hidden>
+    <h2 id="pr-title"></h2>
+    <p class="sub" id="pr-sub"></p>
+    <p class="pr-draft" id="pr-draft" role="note" hidden>편집용 초안 화면입니다. 노란색으로 표시된 [ ] 자리는 확인되지 않은 내용이라 공개 전에 채워야 합니다.</p>
+    <div class="plans" id="plans"></div>
+    <h3 class="pr-h">제공 범위 비교</h3>
+    <div id="pr-compare"></div>
+    <h3 class="pr-h">진행 순서</h3>
+    <ol class="pr-steps" id="pr-steps"></ol>
+    <p class="pr-cta"><a class="btn dark" href="#contact">상담 신청하기</a> <a class="btn line-d" href="diagnose.html">무료 진단 해보기</a></p>
+  </section>
+
   <!-- 5. 견적·FAQ -->
   <section class="col sec" id="faq" aria-labelledby="faq-title">
     <h2 id="faq-title">필요한 작업부터 확인하세요.</h2>
     <p class="sub">업종, 대상 지역, 살펴볼 질문 범위를 확인한 뒤 작업 범위와 견적을 안내합니다.</p>
-    <div class="faq">
+    <div class="faq" id="faq-list">
       <details><summary>AEO·GEO는 어떤 작업인가요?</summary><p>고객 질문과 공식 업체 정보를 정리하고 AI 답변에서 업체가 어떻게 소개되는지 확인해 보완하는 작업입니다.</p></details>
       <details><summary>어떤 AI 답변을 점검하나요?</summary><p>상담에서 목표 질문과 점검할 서비스를 함께 정합니다.</p></details>
       <details><summary>기존 홈페이지가 있어도 가능한가요?</summary><p>기존 페이지의 업체 정보와 서비스 안내 구조를 확인하고 수정할 부분을 정리할 수 있습니다.</p></details>
@@ -148,5 +171,6 @@
 <script src="config.js"></script>
 <script src="landing-config.js"></script>
 <script src="landing.js"></script>
+<script src="landing-pricing.js"></script>
 </body>
 </html>
