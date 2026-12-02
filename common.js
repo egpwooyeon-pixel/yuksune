@@ -66,3 +66,18 @@ if (topSearch) topSearch.addEventListener("submit", e => {
   const parts = [co.name, co.ceo && "대표 " + co.ceo, co.bizNo && "사업자등록번호 " + co.bizNo, co.address, co.email, co.phone].filter(Boolean);
   el.textContent = parts.join(" · ");
 })();
+
+// 검색용 제목·설명: 관리자 'SEO 설정'에 저장된 값이 있으면 이 페이지의 기본값을 바꿔 적용 (44 SQL).
+// 주의: 화면을 그린 뒤 바꾸므로 검색 로봇이 이 변경을 읽는지는 보장되지 않아요. 그래서 각 페이지 파일에도 기본 제목·설명이 직접 들어 있어요.
+(function () {
+  const cfg = window.WOORI || {}, page = (location.pathname.split("/").pop() || "").replace(/\.html$/, "");
+  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !/^[a-z0-9-]{1,40}$/.test(page) || ["index", "campaign", "admin"].includes(page)) return;
+  fetch(`${cfg.SUPABASE_URL}/rest/v1/seo_settings?page=eq.${page}&select=title,description,og_image`, { headers: { apikey: cfg.SUPABASE_ANON_KEY } })
+    .then(r => (r.ok ? r.json() : [])).then(rows => {
+      const s = rows && rows[0]; if (!s) return;
+      const meta = (sel, attr, key, val) => { let m = document.head.querySelector(sel); if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); document.head.append(m); } m.setAttribute("content", val); };
+      if (s.title) { document.title = s.title; meta('meta[property="og:title"]', "property", "og:title", s.title); }
+      if (s.description) { meta('meta[name="description"]', "name", "description", s.description); meta('meta[property="og:description"]', "property", "og:description", s.description); }
+      if (s.og_image && /^https:\/\//.test(s.og_image)) meta('meta[property="og:image"]', "property", "og:image", s.og_image);
+    }).catch(() => { /* 실패해도 기본 제목·설명이 그대로 */ });
+})();

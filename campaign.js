@@ -63,8 +63,13 @@ if (EMAIL_ON) {
   const c = await load();
   if (!c) { $("d-empty").hidden = false; return; }
   camp = c;
+  { // 검색·공유용 제목·설명을 이 체험단 내용으로 (로봇이 읽는지는 보장되지 않음)
+    const t = `${c.title} - ${c.biz} ${c.type}체험단 | 우리들 체험단`, d = `${c.biz} ${c.type} ${c.mode} 체험단 모집. 제공: ${c.reward}. 모집 ${c.slots}명, 마감 ${c.deadline}.`.slice(0, 150);
+    document.title = t;
+    [["name", "description"], ["property", "og:title"], ["property", "og:description"]].forEach(([a, k]) => { let m = document.head.querySelector(`meta[${a}="${k}"]`); if (!m) { m = document.createElement("meta"); m.setAttribute(a, k); document.head.append(m); } m.setAttribute("content", k === "og:title" ? t : d); });
+    if (c.photo && /^https:\/\//.test(c.photo)) { let m = document.head.querySelector('meta[property="og:image"]'); if (!m) { m = document.createElement("meta"); m.setAttribute("property", "og:image"); document.head.append(m); } m.setAttribute("content", c.photo); }
+  }
   const visit = c.mode === "방문형", months = c.reuseMonths ?? 6, maxP = c.maxParty || 4;
-  document.title = c.title + " - 우리들 체험단";
   $("detail").hidden = false;
 
   // 제목·태그
