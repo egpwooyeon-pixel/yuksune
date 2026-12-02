@@ -206,7 +206,7 @@ $("campaigns").onclick = async e => {
 };
 
 /* ---------- 신청 (운영자 마스터: 모든 신청 정보 전체 보기) ---------- */
-let apRows = [];
+let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
 const apShip = a => a.ship_addr ? `${a.ship_name || ""} ${a.ship_zip ? "(" + a.ship_zip + ") " : ""}${a.ship_addr} ${a.ship_addr2 || ""}`.trim() : "";
 async function loadApps() {
@@ -219,17 +219,22 @@ async function loadApps() {
     (cs || []).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.biz} · ${c.title}`; $("ap-camp").append(o); });
   }
 }
-function apFiltered() {
-  const st = $("ap-status").value, q = $("ap-q").value.trim().toLowerCase();
-  return apRows.filter(a => (!st || a.status === st) && (!q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)));
+const apSearch = () => { const q = $("ap-q").value.trim().toLowerCase(); return apRows.filter(a => !q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)); };
+const apFiltered = () => apSearch().filter(a => !apTab || a.status === apTab);
+function drawApTabs() {   // 탭: 전체 / 대기 / 선정 / 탈락 (건수는 체험단 선택·검색 결과 기준)
+  const base = apSearch(), n = s => base.filter(a => a.status === s).length;
+  const tabs = [["", "전체", base.length], ["applied", "대기", n("applied")], ["selected", "선정", n("selected")], ["rejected", "탈락", n("rejected")]];
+  $("ap-tabs").innerHTML = tabs.map(([v, t, c]) => `<button type="button" role="tab" aria-selected="${apTab === v}" class="${apTab === v ? "on" : ""}" data-t="${v}">${t} <b>${c}</b></button>`).join("");
 }
+$("ap-tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; apTab = b.dataset.t; drawApps(); };
 function drawApps() {
+  drawApTabs();
   const rows = apFiltered(), el = $("apps");
   $("ap-count").textContent = `${rows.length}건` + (apRows.length >= 1000 ? " (최근 1,000건까지)" : "");
   $("a-empty").hidden = rows.length > 0; if (rows.length) $("a-empty").textContent = "";
-  if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = "조건에 맞는 신청이 없어요."; return; }
+  if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = apTab ? `${({ applied: "대기 중인", selected: "선정된", rejected: "탈락한" })[apTab]} 신청이 없어요.` : "조건에 맞는 신청이 없어요."; return; }
   const oxs = v => v == null ? "-" : v ? "O" : "X";
-  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th></tr></thead><tbody>${rows.map(a => {
+  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     const det = [apCh(a), a.followers != null ? "팔로워 " + Number(a.followers).toLocaleString("ko-KR") : "", a.is_naver_influencer != null ? "인플루언서 " + oxs(a.is_naver_influencer) : "", a.clip_ok != null ? "클립 " + oxs(a.clip_ok) : "",
       a.visit_date ? "방문 " + a.visit_date + " " + (a.visit_time || "") : "", a.message ? "“" + a.message + "”" : ""].filter(Boolean).join(" · ");
@@ -237,10 +242,22 @@ function drawApps() {
       <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
       <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
-      <td><span class="tag ${k}">${t}</span></td></tr>`;
+      <td><span class="tag ${k}">${t}</span></td>
+      <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
   }).join("")}</tbody>`;
 }
-$("ap-camp").onchange = loadApps; $("ap-status").onchange = drawApps; $("ap-q").oninput = drawApps;
+// 운영자도 광고주와 같은 값으로 선정·탈락 처리 (광고주 화면에도 그대로 반영, 42 SQL)
+$("apps").onclick = async e => {
+  const st = e.target.dataset.st, id = e.target.closest("td") && e.target.closest("td").dataset.id; if (!st || !id) return;
+  const a = apRows.find(x => x.id === id); if (!a) return;
+  const name = a.applicant_name || "신청자", label = { selected: "선정", rejected: "탈락", applied: "대기" }[st];
+  if (!confirm(`'${name}'님을 ${label} 처리할까요?\n(${a.campaign_title})\n광고주 화면에도 같은 상태로 보여요.`)) return;
+  e.target.disabled = true;
+  const { data, error } = await sb.rpc("admin_set_application_status", { p_id: id, p_status: st });
+  if (error || !data || !data.ok) { alert(/forbidden/.test((error && error.message) || "") ? "운영자만 처리할 수 있어요." : "처리하지 못했어요. (42 SQL 실행 여부를 확인해 주세요)"); e.target.disabled = false; return; }
+  a.status = st; drawApps();
+};
+$("ap-camp").onchange = loadApps; $("ap-q").oninput = drawApps;
 const apCell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };   // 엑셀 수식 주입 방지
 $("ap-csv").onclick = () => {
   const rows = apFiltered(); if (!rows.length) return;
