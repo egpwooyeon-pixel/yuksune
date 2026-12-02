@@ -232,12 +232,28 @@
   </div>
 </dialog>
 
+<dialog id="note-dlg" class="np-dlg">
+  <div class="np-dh"><b id="nt-title">블로그 메모</b><button type="button" class="btn" id="nt-x" aria-label="닫기">✕</button></div>
+  <p class="muted small">슈퍼멤버스 결과 화면을 <b>전체 복사(Ctrl+A → Ctrl+C)</b>해서 아래에 붙여넣고 [자동 인식]을 누르면 순위·상위 %·분야 비율이 채워져요. 읽은 값은 꼭 확인하고 고쳐서 저장하세요. 운영자만 보는 참고용 메모예요.</p>
+  <textarea id="nt-paste" rows="4" placeholder="여기에 붙여넣기 (Ctrl+V)"></textarea>
+  <div class="ad-tools"><button type="button" class="btn" id="nt-parse">자동 인식</button><span class="muted small" id="nt-parsemsg"></span></div>
+  <div class="nt-grid">
+    <label>블로그 전체 순위(위) <input id="nt-rank" inputmode="numeric" placeholder="예) 73582"></label>
+    <label>상위 백분율(%) <input id="nt-top" inputmode="decimal" placeholder="예) 22.57"></label>
+  </div>
+  <label class="nt-l">분야별 상위노출 비율 <small class="muted">(쉼표로 구분: 음식점 60, IT/전자기기 13)</small><input id="nt-ratios" maxlength="200"></label>
+  <label class="nt-l">메모 <small class="muted">(선택, 300자)</small><input id="nt-memo" maxlength="300" placeholder="예) 맛집 분야 강함, 체험단 경험 많음"></label>
+  <p class="muted small" id="nt-msg" role="alert"></p>
+  <div class="np-acts"><button type="button" class="btn" id="nt-save">저장</button><button type="button" class="btn" id="nt-del">삭제</button></div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="boarddata.js"></script>
 <script src="place-normalize.js"></script>
 <script src="admin-place-sample.js"></script>
 <script src="admin-place.js"></script>
+<script src="supermembers-parse.js"></script>
 <script src="admin.js"></script>
 </body>
 </html>

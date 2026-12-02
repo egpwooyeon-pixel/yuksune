@@ -235,3 +235,8 @@ button,input,select{font-family:inherit}
 /* 슈퍼멤버스 바로가기 */
 .sm-go{margin-top:4px;border:1px solid #e1304f;background:#fff;color:#e1304f;border-radius:6px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sm-go:hover{background:#fff1f3}
+
+.sm-sum{margin-top:4px;font-size:11px;color:#444;background:#fff1f3;border-radius:6px;padding:3px 7px;max-width:220px;white-space:normal;line-height:1.4}
+#note-dlg{border:0;border-radius:12px;padding:20px;width:min(520px,94vw)}#note-dlg::backdrop{background:rgba(0,0,0,.45)}
+#note-dlg textarea,#note-dlg input{width:100%;border:1px solid #d5d8de;border-radius:6px;padding:9px;font:inherit;font-size:13px;box-sizing:border-box}
+.nt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.nt-grid label,.nt-l{display:grid;gap:5px;font-size:13px;font-weight:600}.nt-l{margin-bottom:10px}
