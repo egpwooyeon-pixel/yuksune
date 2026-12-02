@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="우리들 체험단">
+  <rect width="64" height="64" rx="15" fill="#1f4dff"/>
+  <circle cx="25" cy="30" r="13" fill="#ffffff"/>
+  <circle cx="40" cy="36" r="13" fill="#9fb6ff" fill-opacity=".9"/>
+  <circle cx="25" cy="30" r="13" fill="none" stroke="#1f4dff" stroke-width="2.5"/>
+</svg>
