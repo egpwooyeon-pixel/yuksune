@@ -206,6 +206,8 @@ $("campaigns").onclick = async e => {
 };
 
 /* ---------- 신청 (운영자 마스터: 모든 신청 정보 전체 보기) ---------- */
+const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
+const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
 const apShip = a => a.ship_addr ? `${a.ship_name || ""} ${a.ship_zip ? "(" + a.ship_zip + ") " : ""}${a.ship_addr} ${a.ship_addr2 || ""}`.trim() : "";
@@ -241,13 +243,14 @@ function drawApps() {
     return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
       <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
-      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
       <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
   }).join("")}</tbody>`;
 }
 // 운영자도 광고주와 같은 값으로 선정·탈락 처리 (광고주 화면에도 그대로 반영, 42 SQL)
 $("apps").onclick = async e => {
+  if (e.target.dataset.sm) { const id = e.target.dataset.sm, b = e.target; try { await navigator.clipboard.writeText(id); const o = b.textContent; b.textContent = "아이디 복사됨"; setTimeout(() => { b.textContent = o; }, 1500); } catch (_) { } window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer"); return; }
   const st = e.target.dataset.st, id = e.target.closest("td") && e.target.closest("td").dataset.id; if (!st || !id) return;
   const a = apRows.find(x => x.id === id); if (!a) return;
   const name = a.applicant_name || "신청자", label = { selected: "선정", rejected: "탈락", applied: "대기" }[st];

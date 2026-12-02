@@ -231,3 +231,7 @@ button,input,select{font-family:inherit}
 .ap-tabs button{border:0;background:none;padding:10px 16px;font:inherit;font-size:14px;font-weight:600;color:#777;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 .ap-tabs button b{font-weight:700;margin-left:2px;color:#999}
 .ap-tabs button.on{color:#1f4dff;border-bottom-color:#1f4dff}.ap-tabs button.on b{color:#1f4dff}
+
+/* 슈퍼멤버스 바로가기 */
+.sm-go{margin-top:4px;border:1px solid #e1304f;background:#fff;color:#e1304f;border-radius:6px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sm-go:hover{background:#fff1f3}
