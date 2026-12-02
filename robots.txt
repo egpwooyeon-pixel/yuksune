@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /my.html
+Disallow: /mypage.html
+Disallow: /register.html
+Disallow: /write.html
+Disallow: /login.html
+
+Sitemap: https://woori-chehumdan.netlify.app/sitemap.xml

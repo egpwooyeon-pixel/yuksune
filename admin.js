@@ -35,10 +35,10 @@ async function init() {
 function route() {
   const [s, qs] = (location.hash || "#dashboard").slice(1).split("?");
   if (s === "rank") rk.camp = new URLSearchParams(qs || "").get("c") || null;
-  const name = ["dashboard", "members", "campaigns", "apps", "rank", "posts", "inq", "place"].includes(s) ? s : "dashboard";
+  const name = ["dashboard", "members", "campaigns", "apps", "rank", "posts", "inq", "place", "seo"].includes(s) ? s : "dashboard";
   document.querySelectorAll("main section").forEach(x => x.hidden = x.id !== "s-" + name);
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.s === name));
-  ({ dashboard: loadDash, members: () => { loadMembers(true); loadCommunity(); }, campaigns: loadCamps, apps: loadApps, rank: loadRank, posts: loadPosts, inq: loadInq, place: loadPlace })[name]();
+  ({ dashboard: loadDash, members: () => { loadMembers(true); loadCommunity(); }, campaigns: loadCamps, apps: loadApps, rank: loadRank, posts: loadPosts, inq: loadInq, place: loadPlace, seo: loadSeo })[name]();
 }
 
 /* ---------- 대시보드 ---------- */
@@ -660,4 +660,37 @@ $("nt-del").onclick = async () => {
   if (!confirm("이 메모를 삭제할까요?")) return;
   const { data } = await sb.rpc("admin_delete_blog_note", { p_application: noteId });
   if (data && data.ok) { delete apNotes[noteId]; $("note-dlg").close(); drawApps(); } else $("nt-msg").textContent = "삭제하지 못했어요.";
+};
+
+/* ---------- SEO 설정 (44 SQL) ---------- */
+const SEO_PAGES = [["campaigns", "체험단 목록 (대표 페이지)", "campaigns.html"], ["pay-ai", "결제기반 AI 마케팅", "pay-ai.html"], ["board", "커뮤니티", "board.html"], ["privacy", "개인정보처리방침", "privacy.html"], ["terms", "이용약관", "terms.html"]];
+async function seoDefault(url) {   // 페이지 파일에 적힌 기본 제목·설명
+  try { const t = await (await fetch(url, { cache: "no-store" })).text(), d = new DOMParser().parseFromString(t, "text/html"); return { title: d.title || "", description: (d.querySelector('meta[name="description"]') || {}).content || "" }; } catch (_) { return { title: "", description: "" }; }
+}
+async function loadSeo() {
+  const box = $("seo-list"); box.innerHTML = '<p class="muted">불러오는 중…</p>';
+  const [{ data, error }, defs] = await Promise.all([sb.from("seo_settings").select("page,title,description,og_image"), Promise.all(SEO_PAGES.map(p => seoDefault(p[2])))]);
+  const saved = Object.fromEntries((data || []).map(r => [r.page, r]));
+  box.innerHTML = (error ? '<p class="note">저장된 설정을 불러오지 못했어요. (44 SQL 실행 여부를 확인해 주세요) 기본값만 보여요.</p>' : "") + SEO_PAGES.map(([k, label, url], i) => {
+    const s = saved[k] || {}, d = defs[i];
+    return `<div class="box seo-item" data-k="${k}"><h3>${esc(label)} <a class="muted small" href="${url}" target="_blank" rel="noopener">${url} ↗</a></h3>
+      <label>제목 (title) <small class="muted">· 보통 30~40자 안팎이 권장돼요 <span class="cnt"></span></small><input data-f="title" maxlength="120" value="${esc(s.title || "")}" placeholder="${esc(d.title)}"></label>
+      <label>설명 (description) <small class="muted">· 보통 80~120자 안팎이 권장돼요 <span class="cnt"></span></small><textarea data-f="description" rows="3" maxlength="300" placeholder="${esc(d.description)}">${esc(s.description || "")}</textarea></label>
+      <label>대표 이미지 주소 <small class="muted">(선택, https:// 로 시작, 공유할 때 보여요)</small><input data-f="og_image" maxlength="300" value="${esc(s.og_image || "")}" placeholder="https://..."></label>
+      <div class="ad-tools"><button type="button" class="btn" data-seo="save">저장</button><button type="button" class="btn" data-seo="reset">기본값으로 되돌리기</button><span class="muted small msg"></span></div></div>`;
+  }).join("");
+  box.querySelectorAll(".seo-item").forEach(el => seoCount(el));
+}
+const seoCount = el => el.querySelectorAll("[data-f=title],[data-f=description]").forEach(i => { const c = i.closest("label").querySelector(".cnt"), up = () => { c.textContent = (i.value || i.placeholder).length + "자"; }; i.oninput = up; up(); });
+$("seo-list").onclick = async e => {
+  const act = e.target.dataset.seo; if (!act) return;
+  const el = e.target.closest(".seo-item"), k = el.dataset.k, msg = el.querySelector(".msg"), v = f => el.querySelector(`[data-f=${f}]`).value.trim();
+  msg.textContent = "";
+  if (act === "reset") { if (!confirm("저장한 값을 지우고 기본값으로 되돌릴까요?")) return; const { error } = await sb.from("seo_settings").delete().eq("page", k); if (error) { msg.textContent = "되돌리지 못했어요."; return; } el.querySelectorAll("[data-f]").forEach(i => { i.value = ""; }); seoCount(el); msg.textContent = "기본값으로 되돌렸어요."; return; }
+  const og = v("og_image"); if (og && !/^https:\/\//i.test(og)) { msg.textContent = "이미지 주소는 https:// 로 시작해야 해요."; return; }
+  if (!v("title") && !v("description") && !og) { msg.textContent = "입력한 내용이 없어요. (되돌리려면 '기본값으로 되돌리기')"; return; }
+  e.target.disabled = true;
+  const { error } = await sb.from("seo_settings").upsert({ page: k, title: v("title") || null, description: v("description") || null, og_image: og || null, updated_at: new Date().toISOString() }, { onConflict: "page" });
+  e.target.disabled = false;
+  msg.textContent = error ? "저장하지 못했어요. (44 SQL 실행 여부를 확인해 주세요)" : "저장했어요. 사이트에는 새로고침하면 반영돼요.";
 };
