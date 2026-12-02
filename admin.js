@@ -206,6 +206,9 @@ $("campaigns").onclick = async e => {
 };
 
 /* ---------- 신청 (운영자 마스터: 모든 신청 정보 전체 보기) ---------- */
+const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
+const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
+let apNotes = {};   // 신청 id → 블로그 메모(순위·상위 %·분야 비율)
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
 const apShip = a => a.ship_addr ? `${a.ship_name || ""} ${a.ship_zip ? "(" + a.ship_zip + ") " : ""}${a.ship_addr} ${a.ship_addr2 || ""}`.trim() : "";
@@ -213,7 +216,10 @@ async function loadApps() {
   const cid = $("ap-camp").value || null;
   const { data, error } = await sb.rpc("admin_application_details", { p_campaign: cid, lim: 1000 });
   if (error) { apRows = []; drawApps(); $("a-empty").hidden = false; $("a-empty").textContent = /forbidden/.test(error.message || "") ? "운영자만 볼 수 있어요." : "신청을 불러오지 못했어요. (41 SQL 실행 여부를 확인해 주세요)"; return; }
-  apRows = data || []; drawApps();
+  apRows = data || [];
+  const nr = await sb.rpc("admin_blog_notes");     // 43 SQL 전이면 메모 없이 그대로 보여줌
+  apNotes = {}; ((nr && nr.data) || []).forEach(n => { apNotes[n.application_id] = n; });
+  drawApps();
   if ($("ap-camp").options.length === 1) {       // 체험단 선택 목록은 처음 한 번만 채움
     const { data: cs } = await sb.from("campaigns").select("id,title,biz").order("created_at", { ascending: false }).limit(500);
     (cs || []).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.biz} · ${c.title}`; $("ap-camp").append(o); });
@@ -221,6 +227,7 @@ async function loadApps() {
 }
 const apSearch = () => { const q = $("ap-q").value.trim().toLowerCase(); return apRows.filter(a => !q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)); };
 const apFiltered = () => apSearch().filter(a => !apTab || a.status === apTab);
+const noteSum = n => n ? `<div class="sm-sum">${[n.rank_no != null ? Number(n.rank_no).toLocaleString("ko-KR") + "위" : "", n.top_pct != null ? "상위 " + n.top_pct + "%" : "", (n.field_ratios || []).slice(0, 3).map(x => x.name + " " + x.pct + "%").join(" · "), n.memo || ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
 function drawApTabs() {   // 탭: 전체 / 대기 / 선정 / 탈락 (건수는 체험단 선택·검색 결과 기준)
   const base = apSearch(), n = s => base.filter(a => a.status === s).length;
   const tabs = [["", "전체", base.length], ["applied", "대기", n("applied")], ["selected", "선정", n("selected")], ["rejected", "탈락", n("rejected")]];
@@ -241,13 +248,15 @@ function drawApps() {
     return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
       <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
-      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
       <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
   }).join("")}</tbody>`;
 }
 // 운영자도 광고주와 같은 값으로 선정·탈락 처리 (광고주 화면에도 그대로 반영, 42 SQL)
 $("apps").onclick = async e => {
+  if (e.target.dataset.note) return openNote(e.target.dataset.note);
+  if (e.target.dataset.sm) { const id = e.target.dataset.sm, b = e.target; try { await navigator.clipboard.writeText(id); const o = b.textContent; b.textContent = "아이디 복사됨"; setTimeout(() => { b.textContent = o; }, 1500); } catch (_) { } window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer"); return; }
   const st = e.target.dataset.st, id = e.target.closest("td") && e.target.closest("td").dataset.id; if (!st || !id) return;
   const a = apRows.find(x => x.id === id); if (!a) return;
   const name = a.applicant_name || "신청자", label = { selected: "선정", rejected: "탈락", applied: "대기" }[st];
@@ -615,3 +624,40 @@ $("inq").onclick = async e => {
 async function inqBadge() { const { count } = await sb.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"); if (count) { $("inq-new").hidden = false; $("inq-new").textContent = count; } }
 $("logout").onclick = async () => { await sb.auth.signOut(); location.href = "admin-login.html"; };
 init();
+
+/* ---------- 블로그 메모 (운영자 전용, 43 SQL) ---------- */
+let noteId = null;
+function openNote(id) {
+  const a = apRows.find(x => x.id === id); if (!a) return; noteId = id;
+  const n = apNotes[id] || {};
+  $("nt-title").textContent = `${a.applicant_name || "신청자"} · ${blogIdOf(a.channel_url)}`;
+  $("nt-paste").value = ""; $("nt-parsemsg").textContent = ""; $("nt-msg").textContent = "";
+  $("nt-rank").value = n.rank_no != null ? n.rank_no : ""; $("nt-top").value = n.top_pct != null ? n.top_pct : "";
+  $("nt-ratios").value = ratiosToText(n.field_ratios); $("nt-memo").value = n.memo || ""; $("nt-del").hidden = !apNotes[id];
+  $("note-dlg").showModal();
+}
+$("nt-x").onclick = () => $("note-dlg").close();
+$("nt-parse").onclick = () => {
+  const r = parseSuperMembers($("nt-paste").value), got = [];
+  if (r.rank != null) { $("nt-rank").value = r.rank; got.push("순위"); }
+  if (r.topPct != null) { $("nt-top").value = r.topPct; got.push("상위 %"); }
+  if (r.ratios.length) { $("nt-ratios").value = ratiosToText(r.ratios); got.push("분야 비율 " + r.ratios.length + "개"); }
+  $("nt-parsemsg").textContent = got.length ? "읽은 값: " + got.join(", ") + " — 맞는지 확인해 주세요." : "읽지 못했어요. 아래 칸에 직접 입력해 주세요.";
+};
+$("nt-save").onclick = async () => {
+  const rank = $("nt-rank").value.replace(/[^0-9]/g, ""), top = $("nt-top").value.replace(/[^0-9.]/g, "");
+  const ratios = textToRatios($("nt-ratios").value), memo = $("nt-memo").value.trim();
+  if ($("nt-ratios").value.trim() && !ratios.length) { $("nt-msg").textContent = "분야 비율은 '음식점 60, IT/전자기기 13'처럼 적어 주세요."; return; }
+  if (!rank && !top && !ratios.length && !memo) { $("nt-msg").textContent = "입력한 내용이 없어요."; return; }
+  $("nt-save").disabled = true;
+  const { data, error } = await sb.rpc("admin_save_blog_note", { p_application: noteId, p_rank: rank ? Number(rank) : null, p_top: top ? Number(top) : null, p_ratios: ratios, p_memo: memo || null });
+  $("nt-save").disabled = false;
+  if (error || !data || !data.ok) { $("nt-msg").textContent = /forbidden/.test((error && error.message) || "") ? "운영자만 저장할 수 있어요." : "저장하지 못했어요. 값을 확인해 주세요. (43 SQL 실행 여부도 확인)"; return; }
+  apNotes[noteId] = { application_id: noteId, rank_no: rank ? Number(rank) : null, top_pct: top ? Number(top) : null, field_ratios: ratios, memo: memo || null };
+  $("note-dlg").close(); drawApps();
+};
+$("nt-del").onclick = async () => {
+  if (!confirm("이 메모를 삭제할까요?")) return;
+  const { data } = await sb.rpc("admin_delete_blog_note", { p_application: noteId });
+  if (data && data.ok) { delete apNotes[noteId]; $("note-dlg").close(); drawApps(); } else $("nt-msg").textContent = "삭제하지 못했어요.";
+};

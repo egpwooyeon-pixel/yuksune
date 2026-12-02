@@ -4,6 +4,13 @@ const EMAIL_ON = !!(window.WOORI && window.WOORI.EMAIL_NOTIFY);   // 선정 안�
 const todayStr = () => new Date().toISOString().slice(0, 10);
 let me = null, camps = [], counts = {}, openId = null, apps = [];
 
+// 슈퍼멤버스 바로가기: 네이버 블로그 아이디를 복사하고 그 사이트의 블로그 순위 조회 화면을 새 창으로 엽니다 (데이터를 가져오지는 않음)
+const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
+const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
+async function openSuperMembers(id, btn) {
+  try { await navigator.clipboard.writeText(id); const o = btn.textContent; btn.textContent = "아이디 복사됨"; setTimeout(() => { btn.textContent = o; }, 1500); } catch (_) { /* 복사가 안 돼도 사이트는 엽니다 */ }
+  window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer");
+}
 const ST = { applied: ["신청", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
 const isOpen = c => c.status === "open" && c.deadline >= todayStr();
@@ -81,7 +88,7 @@ async function showApps(id) {
   $("apps").innerHTML = apps.length ? `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + apps.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     return `<tr data-id="${a.id}"><td>${fmt(a.created_at)}</td><td><b>${esc(a.applicant_name || "-")}</b></td><td>${a.contact ? esc(a.contact) : '<span class="muted">선정 후 공개</span>'}</td><td>${a.kakao_id ? esc(a.kakao_id) : '<span class="muted">선정 후 공개</span>'}</td>${EMAIL_ON ? `<td>${a.email ? esc(a.email) : '<span class="muted">선정 후 공개</span>'}</td>` : ""}
-      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : "-"}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}` : "-"}</td>
       ${sns ? `<td>${a.followers != null ? Number(a.followers).toLocaleString("ko-KR") : "-"}</td>` : ""}
       ${visit ? `<td>${esc(a.visit_date || "-")} ${esc(a.visit_time || "")}<br>${a.party_size ? a.party_size + "명" : ""}</td>` : ""}
       ${blog ? `<td>${oxs(a.is_naver_influencer)}</td><td>${oxs(a.clip_ok)}</td>` : ""}
@@ -132,6 +139,7 @@ async function notify(id) {
   return !code;
 }
 $("apps").onclick = async e => {
+  if (e.target.dataset.sm) return openSuperMembers(e.target.dataset.sm, e.target);
   const id = e.target.closest("tr") && e.target.closest("tr").dataset.id;
   if (e.target.dataset.mail) { e.target.disabled = true; await notify(id); await showApps(openId); return; }
   const st = e.target.dataset.st; if (!st) return;
