@@ -42,21 +42,42 @@ function lock(text) { gate.hidden = false; gate.innerHTML = text; [...form.eleme
 
 const EDIT_ID = new URLSearchParams(location.search).get("edit") || "";   // 수정 모드: register.html?edit=<캠페인 id>
 let user = null;
+function fillFrom(c) {   // 기존 체험단 내용을 입력칸에 채움 (수정·재등록 공통)
+  const set = (n, v) => { const el = form.elements[n]; if (el && v != null) el.value = v; };
+  ["type", "mode", "region", "cat", "biz", "title", "reward", "slots", "deadline", "mission", "visit_start", "visit_end", "max_party", "address", "visit_times", "visit_notes",
+   "notice", "keywords", "shipping_info", "product_url", "review_deadline", "mission_photos", "mission_chars"].forEach(n => set(n, c[n]));
+  set("place", c.place_url); set("desc", c.description);
+  const wd = (c.visit_weekdays || "").split(","); form.querySelectorAll('input[name="wd"]').forEach(x => { x.checked = wd.includes(x.value); });
+  form.mission_link.checked = !!c.mission_link; form.mission_video.checked = !!c.mission_video; form.mission_disclosure.checked = c.mission_disclosure !== false;
+}
 async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수정. 실제 권한은 DB(RLS)가 다시 확인
   const { data: c } = await sb.from("campaigns").select("*").eq("id", EDIT_ID).maybeSingle();
   if (!c || (c.owner_id !== user.id && role !== "admin")) return lock("수정할 수 있는 체험단이 아니에요. <a href=\"my.html\"><b>내 체험단으로 →</b></a>");
   document.querySelector(".camp-head h1").textContent = "체험단 수정하기";
   form.querySelector(".submit").textContent = "수정 저장";
   dl.removeAttribute("min");
-  const set = (n, v) => { const el = form.elements[n]; if (el && v != null) el.value = v; };
-  ["type", "mode", "region", "cat", "biz", "title", "reward", "slots", "deadline", "mission", "visit_start", "visit_end", "max_party", "address", "visit_times", "visit_notes",
-   "notice", "keywords", "shipping_info", "product_url", "review_deadline", "mission_photos", "mission_chars"].forEach(n => set(n, c[n]));
-  set("place", c.place_url); set("desc", c.description);
+  fillFrom(c);
   form.elements.type.disabled = true; form.elements.mode.disabled = true;     // 신청자가 있을 수 있어 종류·방식은 못 바꿈
-  const wd = (c.visit_weekdays || "").split(","); form.querySelectorAll('input[name="wd"]').forEach(x => { x.checked = wd.includes(x.value); });
-  form.mission_link.checked = !!c.mission_link; form.mission_video.checked = !!c.mission_video; form.mission_disclosure.checked = c.mission_disclosure !== false;
   syncVisit();
   const note = document.createElement("p"); note.className = "notice-box"; note.textContent = "종류(블로그·인스타 등)와 진행 방식(방문·배송)은 바꿀 수 없어요. 사진은 새로 고를 때만 바뀌어요.";
+  form.insertBefore(note, form.children[1]);
+}
+const COPY_ID = new URLSearchParams(location.search).get("copy") || "";   // 재등록 모드: register.html?copy=<지난 체험단 id>
+let copyPhoto = null, copyDetail = null;
+async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 체험단)을 복사해서 새 체험단으로 올림. 신청자·선정 내용은 가져오지 않음
+  const { data: c } = await sb.from("campaigns").select("*").eq("id", COPY_ID).maybeSingle();
+  if (!c || (c.owner_id !== user.id && role !== "admin")) return;
+  document.querySelector(".camp-head h1").textContent = "체험단 재등록하기";
+  form.querySelector(".submit").textContent = "재등록하기";
+  fillFrom(c);
+  const today = new Date().toISOString().slice(0, 10);
+  form.deadline.value = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);          // 마감일은 새로 (기본 14일 뒤)
+  form.review_deadline.value = "";
+  if (c.visit_end && c.visit_end < today) { form.visit_start.value = ""; form.visit_end.value = ""; }   // 지난 방문 기간은 비움
+  copyPhoto = c.photo_url || null; copyDetail = c.detail_photo_url || null;
+  syncVisit();
+  const note = document.createElement("p"); note.className = "notice-box";
+  note.textContent = "지난 체험단의 내용을 불러왔어요. 신청자 정보는 가져오지 않아요. 모집 마감일과 방문 가능 기간을 꼭 새로 확인해 주세요." + (copyPhoto ? " 대표 사진은 그대로 쓰이고, 새로 고르면 바뀌어요." : "");
   form.insertBefore(note, form.children[1]);
 }
 (async () => {
@@ -66,7 +87,7 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   if (!user) return location.replace("login.html?next=" + encodeURIComponent("register.html" + location.search));
   const { data: p } = await sb.from("profiles").select("business_status,business_note,role").eq("id", user.id).maybeSingle();
   if (EDIT_ID) return startEdit(p && p.role);   // 수정 모드: 작성자 본인 또는 운영자 (운영자가 먼저 걸러지지 않게 이 줄이 위에 있어야 해요)
-  if (p && p.role === "admin") return;      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
+  if (p && p.role === "admin") { if (COPY_ID) await startCopy("admin"); return; }      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
   const st = p ? p.business_status : "none";
   if (st === "approved") {                                   // 페널티로 등록이 정지 중인지 확인
     const { data: pen } = await sb.from("advertiser_events").select("suspended_until").eq("owner_id", user.id).eq("kind", "penalty").not("suspended_until", "is", null);
@@ -74,7 +95,7 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
     if (act.length) {
       const perm = act.includes("infinity"), until = perm ? "" : new Date(Math.max(...act.map(v => +new Date(v)))).toLocaleDateString("ko-KR");
       lock(`페널티로 체험단 등록이 ${perm ? "<b>영구 정지</b>되었어요." : `<b>${until}</b>까지 정지되었어요.`} <a href="penalty.html"><b>내역 보기 →</b></a>`);
-    }
+    } else if (COPY_ID) await startCopy(p && p.role);
     return;
   }
   const msg = { none: "체험단은 <b>광고주 인증을 마친 사장님</b>만 등록할 수 있어요. <a href=\"biz.html\"><b>광고주 인증하러 가기 →</b></a> (사업자등록번호·대표자 이름만 입력하면 바로 돼요)",
@@ -95,8 +116,8 @@ form.addEventListener("submit", async e => {
       if (up.error) throw up.error;
       return sb.storage.from("campaign-photos").getPublicUrl(path).data.publicUrl;
     };
-    const photo_url = photoBlob ? await upload(photoBlob) : null;
-    const detail_photo_url = detailBlob ? await upload(detailBlob) : null;
+    const photo_url = photoBlob ? await upload(photoBlob) : (COPY_ID ? copyPhoto : null);
+    const detail_photo_url = detailBlob ? await upload(detailBlob) : (COPY_ID ? copyDetail : null);
     const visit = d.mode === "방문형";
     const row = {
       owner_id: user.id, type: d.type, mode: d.mode, region: d.region, cat: d.cat,
