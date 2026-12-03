@@ -145,12 +145,13 @@ drawChips(); drawTabs(); render(); load();
 // 주소가 있으면 누를 때 새 창으로 열고, 없으면 눌러도 아무 일도 없음. '광고 표시'는 항상 붙임.
 (async () => {
   const slot = $("ad-slot"); if (!slot || !window.sbReady) return;
+  const MOB = { "assets/snsguzo-card.png": "assets/snsguzo-strip.png" };   // 모바일에서는 얇은 가로 띠 이미지로 대체
   const { data, error } = await sb.from("ads").select("id,title,image_url,link_url").order("sort", { ascending: true }).order("created_at", { ascending: false }).limit(5);
   if (error || !data || !data.length) return;
   slot.innerHTML = data.map(a => {
     const link = /^https:\/\//i.test(a.link_url || "") ? a.link_url : "", img = /^(https:\/\/|assets\/)/.test(a.image_url || "") ? a.image_url : "";
     if (!img) return "";
-    return `<a class="sg-ad" data-ad="${esc(a.id)}"${link ? ` href="${esc(link)}" target="_blank"` : ""} rel="noopener noreferrer sponsored" aria-label="광고: ${esc(a.title)}${link ? " (새 창)" : ""}"><img src="${esc(img)}" alt="${esc(a.title)}" width="150" height="210" loading="lazy"><span class="sg-tag">AD</span></a>`;
+    return `<a class="sg-ad" data-ad="${esc(a.id)}"${link ? ` href="${esc(link)}" target="_blank"` : ""} rel="noopener noreferrer sponsored" aria-label="광고: ${esc(a.title)}${link ? " (새 창)" : ""}"><picture>${MOB[img] ? `<source media="(max-width:800px)" srcset="${MOB[img]}">` : ""}<img src="${esc(img)}" alt="${esc(a.title)}" width="150" height="210" loading="lazy"></picture><span class="sg-tag">AD</span></a>`;
   }).join("");
   // 클릭 수 세기: 주소가 있는 광고를 눌렀을 때만, 누른 사람 정보 없이 숫자만 올림 (47 SQL). 1.5초 안의 연속 클릭은 한 번으로 침. 실패해도 이동에는 영향 없음
   let last = 0;

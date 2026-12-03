@@ -913,3 +913,9 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .apps td.ap-addr{white-space:normal;min-width:190px;max-width:240px}
 .apps th:last-child,.apps td.ap-btns{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-1px 0 0 #eee}
 .apps td .tag{white-space:nowrap}
+
+/* 모바일: 광고 카드가 너무 커서 아래 배너(EGP·결제기반)와 비슷한 가로 띠로 보여줌 (전용 가로 이미지가 없는 광고는 윗부분만 잘라서 보여줌) */
+@media (max-width:800px){
+  .ad-slot .sg-ad{max-width:none}
+  .ad-slot .sg-ad img{max-width:none;width:100%;height:auto;max-height:84px;object-fit:cover;object-position:50% 24%}
+}
