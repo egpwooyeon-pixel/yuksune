@@ -11,8 +11,12 @@ async function openSuperMembers(id, btn) {
   try { await navigator.clipboard.writeText(id); const o = btn.textContent; btn.textContent = "아이디 복사됨"; setTimeout(() => { btn.textContent = o; }, 1500); } catch (_) { /* 복사가 안 돼도 사이트는 엽니다 */ }
   window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer");
 }
+// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 운송장 조회로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
+const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
+const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " 운송장 " + n);
 const ST = { applied: ["신청", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
 const isOpen = c => c.status === "open" && c.deadline >= todayStr();
 const msg = t => { $("my-msg").hidden = !t; $("my-msg").textContent = t || ""; };
 
@@ -48,6 +52,7 @@ async function loadCampaigns() {
         <a class="btn-line" href="register.html?edit=${encodeURIComponent(c.id)}">수정</a>
         <a class="btn-line" href="register.html?copy=${encodeURIComponent(c.id)}" title="이 체험단 내용을 불러와서 새 체험단으로 올려요">재등록</a>
         ${open ? '<button type="button" class="btn-line" data-act="close">모집 마감</button>' : ""}
+        ${!open && c.status === "closed" && c.deadline >= kstDay() ? '<button type="button" class="btn-line" data-act="reopen" title="마감일이 남아 있어서 모집을 다시 열 수 있어요">모집 재개</button>' : ""}
         <button type="button" class="btn-line danger" data-act="del">삭제</button>
       </div></li>`;
   }).join("");
@@ -58,6 +63,12 @@ $("my-list").onclick = async e => {
   const act = e.target.dataset.act; if (!act) return;
   const id = e.target.closest("li").dataset.id, c = camps.find(x => x.id === id);
   if (act === "apps") return showApps(id);
+  if (act === "reopen") {   // 마감일이 아직 남은 체험단만 다시 열 수 있음 (마감일이 지났으면 '재등록'을 이용)
+    if (c.deadline < kstDay()) return alert("마감일이 지나서 다시 열 수 없어요. '재등록'을 이용해 주세요.");
+    if (!confirm("모집을 다시 열까요? 마감일(" + c.deadline + ")까지 신청을 다시 받아요.")) return;
+    const { error } = await sb.from("campaigns").update({ status: "open" }).eq("id", id);
+    if (error) return alert("다시 열지 못했어요."); return loadCampaigns();
+  }
   if (act === "close") {
     if (!confirm("모집을 마감할까요? 마감하면 더 이상 신청을 받지 않아요.")) return;
     const { error } = await sb.from("campaigns").update({ status: "closed" }).eq("id", id);
@@ -85,7 +96,7 @@ async function showApps(id) {
   const oxs = v => v == null ? "-" : v ? "O" : "X";
   const ship = c.mode === "배송형", shipTxt = a => a.ship_addr ? `${esc(a.ship_name || "")}<br>${esc(a.ship_zip ? "(" + a.ship_zip + ") " : "")}${esc(a.ship_addr)} ${esc(a.ship_addr2 || "")}` : '<span class="muted">선정 후 공개</span>';
   const sns = c.type === "인스타" || c.type === "유튜브", folLabel = c.type === "유튜브" ? "구독자" : "팔로워";
-  const head = ["신청일", "이름", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지"] : []), "하고 싶은 말", "상태", "처리"];
+  const head = ["신청일", "이름", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지", "송장 입력"] : []), "하고 싶은 말", "상태", "처리"];
   $("apps").innerHTML = apps.length ? `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + apps.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     return `<tr data-id="${a.id}"><td>${fmt(a.created_at)}</td><td><b>${esc(a.applicant_name || "-")}</b></td><td>${a.contact ? esc(a.contact) : '<span class="muted">선정 후 공개</span>'}</td><td>${a.kakao_id ? esc(a.kakao_id) : '<span class="muted">선정 후 공개</span>'}</td>${EMAIL_ON ? `<td>${a.email ? esc(a.email) : '<span class="muted">선정 후 공개</span>'}</td>` : ""}
@@ -94,7 +105,7 @@ async function showApps(id) {
       ${visit ? `<td>${esc(a.visit_date || "-")} ${esc(a.visit_time || "")}<br>${a.party_size ? a.party_size + "명" : ""}</td>` : ""}
       ${blog ? `<td>${oxs(a.is_naver_influencer)}</td><td>${oxs(a.clip_ok)}</td>` : ""}
       ${c.mission ? `<td>${oxs(a.mission_agreed)}</td>` : ""}
-      ${ship ? `<td>${shipTxt(a)}</td>` : ""}
+      ${ship ? `<td>${shipTxt(a)}</td><td class="ship-cell" data-id="${esc(a.id)}">${a.status !== "selected" ? '<span class="muted">선정 후 입력</span>' : `<select data-f="courier" aria-label="택배사"><option value="">택배사</option>${COURIERS.map(c => `<option${a.courier === c ? " selected" : ""}>${c}</option>`).join("")}</select> <input data-f="tracking" inputmode="numeric" maxlength="24" placeholder="송장번호(숫자)" value="${esc(a.tracking_no || "")}" aria-label="송장번호"> <button type="button" data-ship="save">${a.tracking_no ? "수정" : "저장"}</button>${a.tracking_no ? `<div class="ship-saved">발송 입력됨 · <a href="${esc(trackUrl(a.courier, a.tracking_no))}" target="_blank" rel="noopener noreferrer">조회 ↗</a></div>` : ""}`}</td>` : ""}
       <td class="ap-msg">${esc(a.message || "")}</td><td><span class="tag ${k}">${t}</span>${EMAIL_ON && a.status === "selected" ? `<br><small class="muted">${a.notified_at ? "메일 발송됨" : "메일 미발송"}</small>` : ""}</td>
       <td class="ap-btns"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${EMAIL_ON && a.status === "selected" ? '<button type="button" data-mail="1">메일 보내기</button>' : ""}</td></tr>`;
   }).join("") + "</tbody>" : "";
@@ -141,6 +152,15 @@ async function notify(id) {
 }
 $("apps").onclick = async e => {
   if (e.target.dataset.sm) return openSuperMembers(e.target.dataset.sm, e.target);
+  if (e.target.dataset.ship) {   // 택배사·송장번호 저장 (49 SQL). 선정된 신청자에게만, 둘 다 비우고 저장하면 입력 취소
+    const cell = e.target.closest(".ship-cell"), id = cell.dataset.id, courier = cell.querySelector("[data-f=courier]").value, tr = cell.querySelector("[data-f=tracking]").value.trim();
+    if ((courier && !tr) || (!courier && tr)) return alert("택배사와 송장번호를 모두 입력해 주세요. (취소하려면 둘 다 비워서 저장)");
+    e.target.disabled = true;
+    const { data, error } = await sb.rpc("set_shipping", { p_application: id, p_courier: courier || null, p_tracking: tr });
+    e.target.disabled = false;
+    if (error || !data || !data.ok) return alert(({ bad_tracking: "송장번호는 숫자 8~20자리로 입력해 주세요.", bad_courier: "택배사를 골라 주세요.", not_selected: "선정된 신청자에게만 입력할 수 있어요.", not_shipping_campaign: "배송형 체험단에서만 입력할 수 있어요." })[data && data.error] || "저장하지 못했어요. (49 SQL 실행 여부를 확인해 주세요)");
+    return showApps(openId);
+  }
   const id = e.target.closest("tr") && e.target.closest("tr").dataset.id;
   if (e.target.dataset.mail) { e.target.disabled = true; await notify(id); await showApps(openId); return; }
   const st = e.target.dataset.st; if (!st) return;
@@ -158,7 +178,7 @@ $("csv").onclick = () => {
   const cols = [["신청일", a => fmt(a.created_at)], ["이름", a => a.applicant_name], ["핸드폰", a => a.contact], ["카카오톡", a => a.kakao_id], ...(EMAIL_ON ? [["이메일", a => a.email]] : []), ["채널 주소", a => a.channel_url], ["팔로워/구독자", a => a.followers],
     ["방문 희망일", a => a.visit_date], ["방문 희망 시간", a => a.visit_time], ["방문 인원", a => a.party_size],
     ["네이버 인플루언서", a => a.is_naver_influencer == null ? "" : a.is_naver_influencer ? "O" : "X"], ["클립 가능", a => a.clip_ok == null ? "" : a.clip_ok ? "O" : "X"],
-    ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ...(c.mode === "배송형" ? [["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")]] : []), ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]], ...(EMAIL_ON ? [["안내 메일", a => a.status === "selected" ? (a.notified_at ? "발송됨" : "미발송") : ""]] : [])];
+    ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ...(c.mode === "배송형" ? [["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")], ["택배사", a => a.courier], ["송장번호", a => a.tracking_no]] : []), ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]], ...(EMAIL_ON ? [["안내 메일", a => a.status === "selected" ? (a.notified_at ? "발송됨" : "미발송") : ""]] : [])];
   const csv = "﻿" + [cols.map(x => cell(x[0])).join(","), ...apps.map(a => cols.map(x => cell(x[1](a))).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a"); a.href = url; a.download = `신청자_${c.title.slice(0, 20).replace(/[\\/:*?"<>|]/g, "")}_${todayStr()}.csv`; document.body.appendChild(a); a.click(); a.remove();
