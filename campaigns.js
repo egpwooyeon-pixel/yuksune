@@ -150,6 +150,12 @@ drawChips(); drawTabs(); render(); load();
   slot.innerHTML = data.map(a => {
     const link = /^https:\/\//i.test(a.link_url || "") ? a.link_url : "", img = /^(https:\/\/|assets\/)/.test(a.image_url || "") ? a.image_url : "";
     if (!img) return "";
-    return `<a class="sg-ad"${link ? ` href="${esc(link)}" target="_blank"` : ""} rel="noopener noreferrer sponsored" aria-label="광고: ${esc(a.title)}${link ? " (새 창)" : ""}"><img src="${esc(img)}" alt="${esc(a.title)}" width="150" height="210" loading="lazy"><span class="sg-tag">AD</span></a>`;
+    return `<a class="sg-ad" data-ad="${esc(a.id)}"${link ? ` href="${esc(link)}" target="_blank"` : ""} rel="noopener noreferrer sponsored" aria-label="광고: ${esc(a.title)}${link ? " (새 창)" : ""}"><img src="${esc(img)}" alt="${esc(a.title)}" width="150" height="210" loading="lazy"><span class="sg-tag">AD</span></a>`;
   }).join("");
+  // 클릭 수 세기: 주소가 있는 광고를 눌렀을 때만, 누른 사람 정보 없이 숫자만 올림 (47 SQL). 1.5초 안의 연속 클릭은 한 번으로 침. 실패해도 이동에는 영향 없음
+  let last = 0;
+  slot.addEventListener("click", e => {
+    const a = e.target.closest("a[data-ad][href]"); if (!a || Date.now() - last < 1500) return; last = Date.now();
+    Promise.resolve(sb.rpc("ad_click", { p_ad: a.dataset.ad })).catch(() => {});
+  });
 })();
