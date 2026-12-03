@@ -48,7 +48,7 @@ function fillFrom(c) {   // 기존 체험단 내용을 입력칸에 채움 (수�
    "notice", "keywords", "shipping_info", "product_url", "review_deadline", "mission_photos", "mission_chars"].forEach(n => set(n, c[n]));
   set("place", c.place_url); set("desc", c.description);
   const wd = (c.visit_weekdays || "").split(","); form.querySelectorAll('input[name="wd"]').forEach(x => { x.checked = wd.includes(x.value); });
-  form.mission_link.checked = !!c.mission_link; form.mission_video.checked = !!c.mission_video; form.mission_disclosure.checked = c.mission_disclosure !== false;
+  form.mission_link.checked = !!c.mission_link; form.mission_video.checked = !!c.mission_video;
 }
 async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수정. 실제 권한은 DB(RLS)가 다시 확인
   const { data: c } = await sb.from("campaigns").select("*").eq("id", EDIT_ID).maybeSingle();
@@ -141,11 +141,10 @@ form.addEventListener("submit", async e => {
       if (!photo_url) delete row.photo_url;
       for (const k of Object.keys(extra)) if (!(k in row) && k !== "detail_photo_url") row[k] = null;
       if (visit === false) { row.visit_start = null; row.visit_end = null; }
-      row.mission_link = form.mission_link.checked; row.mission_video = form.mission_video.checked; row.mission_disclosure = form.mission_disclosure.checked;
+      row.mission_link = form.mission_link.checked; row.mission_video = form.mission_video.checked;
     }
     if (!EDIT_ID && form.mission_link.checked) row.mission_link = true;
     if (!EDIT_ID && form.mission_video.checked) row.mission_video = true;
-    if (!EDIT_ID && !form.mission_disclosure.checked) row.mission_disclosure = false;
     // 서버에 상세 항목 칸(003 SQL)이 아직 없으면, 그 항목만 빼고 다시 올림 (상세 항목은 선택 사항이라 등록은 되게 함)
     const LABEL = { keywords: "검색 키워드", shipping_info: "배송·방문 안내", product_url: "상품정보 주소", notice: "상단 안내", review_deadline: "후기 작성 마감일", mission_photos: "사진 수", mission_chars: "글자 수", mission_link: "링크 미션", mission_video: "영상 미션", mission_disclosure: "광고 표기", address: "방문 주소", visit_notes: "방문·예약 안내", visit_weekdays: "방문 가능 요일", visit_times: "방문 가능 시간대", detail_photo_url: "상세 이미지" };
     const dropped = []; let res;
