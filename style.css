@@ -885,3 +885,10 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .lv-head{display:flex;align-items:center;gap:10px;margin:10px 0 8px}.lv-head .lv{font-size:13px;padding:4px 12px}
 .lv-bar{height:10px;background:#eef0f4;border-radius:99px;overflow:hidden}.lv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f4dff,#6a3df0);border-radius:99px;transition:width .4s}
 .apps-sort{border:1px solid #d5d8de;border-radius:6px;padding:8px 10px;font:inherit;font-size:12px;background:#fff}
+
+/* 레벨 업 축하 */
+.lv-party{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:linear-gradient(90deg,#fff7d6,#f1ecff);border:1px solid #e8dcff;animation:lvpop .5s ease-out}
+.lv-party>div{flex:1;min-width:0}.lv-party b{font-size:15px}.lv-party p{margin:2px 0 0}.lv-conf{font-size:28px;animation:lvbounce 1s ease-out 2}
+.lv-party .btn-line{padding:6px 12px;font-size:12px;flex:none}
+@keyframes lvpop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes lvbounce{50%{transform:scale(1.25) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.lv-party,.lv-conf{animation:none}}

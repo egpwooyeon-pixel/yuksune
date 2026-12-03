@@ -41,6 +41,17 @@ function drawInfl() {   // 인플루언서 등록 상태 안내 (블로그·인�
     : has ? "이미 다른 회원이 등록한 주소라 자동 등록되지 않았어요. 인플루언서 커뮤니티에서 가입 신청을 해 주세요."
     : "블로그나 인스타그램 주소를 등록하면 바로 인플루언서로 등록돼요. (소유 인증은 아니에요)";
 }
+// 레벨이 오르면 축하 표시: 이 기기에서 마지막으로 본 레벨보다 높아졌을 때 한 번 보여줘요. (처음 보는 기기라면 Lv1 기준)
+// 기기별로 기억하므로 다른 기기에서는 한 번 더 보일 수 있어요.
+function celebrate(d) {
+  const key = "lv_seen_" + uid; let seen = 1;
+  try { seen = Number(localStorage.getItem(key)) || 1; } catch (_) { /* 저장 불가면 Lv1 기준 */ }
+  try { localStorage.setItem(key, String(d.level)); } catch (_) { }
+  if (d.level <= seen) return;
+  $("lv-party-t").textContent = `축하해요! Lv${d.level} ${d.name}(으)로 올랐어요`;
+  $("lv-party-s").textContent = d.next ? `다음 레벨까지 ${d.next - d.xp}점 남았어요.` : "최고 레벨이에요!";
+  $("lv-party").hidden = false; $("lv-party").className = "lv-party lvp" + d.level;
+}
 async function loadLevel() {   // 경험치·레벨 (51 SQL). 아직 경험치가 없고 인플루언서도 아니면 숨김
   const { data, error } = await sb.rpc("my_level");
   if (error || !data || data.error) return;
@@ -50,6 +61,7 @@ async function loadLevel() {   // 경험치·레벨 (51 SQL). 아직 경험치�
   $("lv-xp").textContent = `${Number(data.xp).toLocaleString("ko-KR")}점 · 후기 확인 완료 ${data.done}건`;
   const lo = [0, 0, 100, 300, 600, 1000][data.level], hi = data.next;
   $("lv-fill").style.width = (hi ? Math.round(((data.xp - lo) / (hi - lo)) * 100) : 100) + "%";
+  celebrate(data);
   $("lv-next").textContent = hi ? `다음 레벨까지 ${hi - data.xp}점 남았어요.` : "최고 레벨이에요!";
 }
 async function loadSns() {
@@ -173,3 +185,5 @@ $("apps").addEventListener("click", async e => {   // 송장번호 복사
   const b = e.target.closest("[data-copy]"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); const o = b.textContent; b.textContent = "복사됨"; setTimeout(() => { b.textContent = o; }, 1200); } catch (_) { prompt("아래 번호를 복사하세요", b.dataset.copy); }
 });
+
+$("lv-party-x").onclick = () => { $("lv-party").hidden = true; };
