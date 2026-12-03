@@ -5,6 +5,7 @@ const BOARDS = {
   ecom:   { title: "E-커머스 사장님 커뮤니티", cat: "E-커머스", desc: "스마트스토어·쿠팡 등 온라인 판매 사장님들이 정보를 나누는 공간이에요." },
   influencer: { title: "인플루언서 커뮤니티", cat: "인플루언서", only: "influencer", desc: "블로그·인스타그램·유튜브 인플루언서들이 체험단 정보와 콘텐츠 노하우를 나누는 공간이에요." },
   agency: { title: "대행사 커뮤니티", cat: "대행사", only: "agency", desc: "마케팅 대행사 분들이 운영 노하우와 협업 정보를 나누는 공간이에요." },
+  ads: { title: "광고", cat: "광고", only: "influencer", adminOnly: true, desc: "승인된 인플루언서만 볼 수 있는 광고·협찬 소식이에요. 관심 있는 광고는 댓글로 알려 주세요. (운영자가 글을 올려요)" },
   review: { title: "체험단 후기·노하우", cat: "후기·노하우", desc: "체험단에 참여한 후기와 선정·작성 노하우를 나누는 공간이에요." },
 };
 function boardKey(k) {
