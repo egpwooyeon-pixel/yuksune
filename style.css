@@ -853,3 +853,11 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 /* 슈퍼멤버스 바로가기 */
 .sm-go{margin-top:4px;border:1px solid #e1304f;background:#fff;color:#e1304f;border-radius:6px;padding:3px 8px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .sm-go:hover{background:#fff1f3}
+
+/* SNSGUZO 광고 카드 */
+.sg-ad{position:relative;display:block;border-radius:12px;overflow:hidden;border:1px solid #dfe3ff;background:#f5f6ff;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.sg-ad:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(74,53,224,.18);text-decoration:none}
+.sg-ad:focus-visible{outline:3px solid #4a35e0;outline-offset:2px}
+.sg-ad img{display:block;width:100%;height:auto;max-width:260px}
+.sg-tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;color:#4b4f72;background:rgba(255,255,255,.9);border:1px solid #d5dbe8;border-radius:4px;padding:0 6px}
+@media(min-width:1340px){.ad-rail .sg-ad img{max-width:none}}
