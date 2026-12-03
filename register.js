@@ -63,11 +63,11 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   if (!window.sbReady) return lock("서버 연결 키가 설정되지 않았습니다.");
   const { data } = await sb.auth.getSession();
   user = data.session && data.session.user;
-  if (!user) return location.replace("login.html?next=register.html");
+  if (!user) return location.replace("login.html?next=" + encodeURIComponent("register.html" + location.search));
   const { data: p } = await sb.from("profiles").select("business_status,business_note,role").eq("id", user.id).maybeSingle();
+  if (EDIT_ID) return startEdit(p && p.role);   // 수정 모드: 작성자 본인 또는 운영자 (운영자가 먼저 걸러지지 않게 이 줄이 위에 있어야 해요)
   if (p && p.role === "admin") return;      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
   const st = p ? p.business_status : "none";
-  if (EDIT_ID) { const { data: r } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle(); return startEdit(r && r.role); }
   if (st === "approved") {                                   // 페널티로 등록이 정지 중인지 확인
     const { data: pen } = await sb.from("advertiser_events").select("suspended_until").eq("owner_id", user.id).eq("kind", "penalty").not("suspended_until", "is", null);
     const now = new Date(), act = (pen || []).map(x => x.suspended_until).filter(v => v === "infinity" || new Date(v) > now);
