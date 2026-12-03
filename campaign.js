@@ -132,7 +132,7 @@ if (EMAIL_ON) {
   if (c.chars) icons.push(["✍️", `${c.chars}자`]);
   if (c.link) icons.push(["🔗", "링크 첨부"]);
   if (c.video) icons.push(["🎞️", "동영상 or GIF"]);
-  if (c.disclosure) icons.push(["⚠️", "공정위 표기"]);
+  // (공정위 표기 아이콘은 화면에서 뺐어요. 등록 화면의 "광고·협찬 표기" 체크 값은 그대로 저장돼요)
   if (c.type === "블로그") icons.push(['<img class="mk-logo" src="favicon.svg" alt="" width="30" height="30">', "우리들 마크 달기 (선택)", "mark.html", true]);   // 선택 안내 (필수 아님). 누르면 마크 달기 페이지
   $("d-micons").innerHTML = icons.map(([i, t, href]) => href ? `<li><a href="${href}" class="mk-mission" title="블로그에 우리들 마크(#협찬)를 달면 경험치를 받을 수 있어요"><span>${i}</span>${esc(t)}</a></li>` : `<li><span>${i}</span>${esc(t)}</li>`).join("");
   $("d-mextra").textContent = c.mission ? "추가 미션: " + c.mission : "";
