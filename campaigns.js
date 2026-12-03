@@ -145,7 +145,7 @@ drawChips(); drawTabs(); render(); load();
 // 주소가 있으면 누를 때 새 창으로 열고, 없으면 눌러도 아무 일도 없음. '광고 표시'는 항상 붙임.
 (async () => {
   const slot = $("ad-slot"); if (!slot || !window.sbReady) return;
-  const MOB = { "assets/snsguzo-card.png": "assets/snsguzo-strip.png" };   // 모바일에서는 얇은 가로 띠 이미지로 대체
+  const MOB = { "assets/snsguzo-card.png": "assets/snsguzo-strip.png", "assets/ad-clip.jpg": "assets/ad-clip-strip.png" };   // 모바일에서는 얇은 가로 띠 이미지로 대체
   const { data, error } = await sb.from("ads").select("id,title,image_url,link_url").order("sort", { ascending: true }).order("created_at", { ascending: false }).limit(5);
   if (error || !data || !data.length) return;
   slot.innerHTML = data.map(a => {
