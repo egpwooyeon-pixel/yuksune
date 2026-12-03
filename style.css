@@ -904,3 +904,4 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 @media(max-width:640px){.mk-grid{grid-template-columns:1fr}}
 
 .dv-micons .mk-mission{display:flex;flex-direction:column;align-items:center;gap:4px;color:inherit;text-decoration:none}.dv-micons .mk-mission:hover{text-decoration:underline}
+.dv-micons .mk-logo{display:block;width:30px;height:30px;border-radius:8px}
