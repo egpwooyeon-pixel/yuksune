@@ -64,7 +64,8 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   const { data } = await sb.auth.getSession();
   user = data.session && data.session.user;
   if (!user) return location.replace("login.html?next=register.html");
-  const { data: p } = await sb.from("profiles").select("business_status,business_note").eq("id", user.id).maybeSingle();
+  const { data: p } = await sb.from("profiles").select("business_status,business_note,role").eq("id", user.id).maybeSingle();
+  if (p && p.role === "admin") return;      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
   const st = p ? p.business_status : "none";
   if (EDIT_ID) { const { data: r } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle(); return startEdit(r && r.role); }
   if (st === "approved") {                                   // 페널티로 등록이 정지 중인지 확인
