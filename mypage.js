@@ -86,6 +86,9 @@ async function loadNaver() {
 // ---- 신청 내역: 신청 접수 → 선정 결과 → 체험 일정/배송 → 리뷰 제출
 // 데이터가 있는 것만 보여줘요. (선정 발표일·방문 확정일·배송 상태는 아직 저장하는 곳이 없어 표시하지 않음)
 const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 운송장 조회로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
+const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
+const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " 운송장 " + n);
 const RV = { submitted: "리뷰 제출됨 · 광고주 확인 대기", confirmed: "리뷰 확인 완료", revision: "광고주가 수정을 요청했어요" };
 
 // 상태값 매핑 (applications.status + 후기 제출 + 캠페인 정보 → 화면용)
@@ -101,6 +104,9 @@ function progress(a, rv, c) {
     return { ...base, done: 4, badge: ["리뷰 제출 완료", "ok"], next: "리뷰를 제출했어요", review: true, again: true };
   }
   const late = c.review_deadline && c.review_deadline < kstToday();
+  if (!visit && a.courier && a.tracking_no) return { ...base, done: 3, badge: ["배송 시작", "ok"], review: true, ship: true,
+    next: "택배가 발송됐어요. 송장번호를 확인하고 받으면 체험 후 리뷰를 작성해 주세요",
+    after: late ? "리뷰 마감일이 지났어요. 필요하면 광고주에게 문의해 주세요." : (c.review_deadline ? "리뷰 마감일까지 링크를 제출해 주세요." : "") };
   return { ...base, done: 2, badge: ["선정됨", "ok"], review: true,
     next: visit ? "광고주(대행사)가 직접 연락해 방문 일정을 정해요. 연락을 기다려 주세요" : "광고주(대행사)가 직접 연락해 배송 안내를 드려요. 연락을 기다려 주세요",
     after: late ? "리뷰 마감일이 지났어요. 필요하면 광고주에게 문의해 주세요." : "연락은 신청할 때 등록한 휴대폰번호(또는 카카오톡)로 와요. 일정이 정해진 뒤 체험하고, " + (c.review_deadline ? "리뷰 마감일까지 링크를 제출해 주세요." : "리뷰 링크를 제출해 주세요.") };
@@ -116,6 +122,7 @@ function card(a, rv, c) {
     <ol class="ap-steps">${p.steps.map((t, i) => `<li class="${i < p.done ? "done" : i === p.done && !p.stop ? "cur" : ""}${p.stop && i === 2 ? " off" : ""}"><i>${i < p.done ? "✓" : i + 1}</i><span>${t}</span></li>`).join("")}</ol>
     <p class="ap-next"><b>다음 할 일</b> ${esc(p.next)}</p>
     ${p.after ? `<p class="muted small">${esc(p.after)}</p>` : ""}
+    ${p.ship ? `<p class="ap-ship"><b>배송</b> ${esc(a.courier)} <span class="ap-trk">${esc(a.tracking_no)}</span> <a href="${esc(trackUrl(a.courier, a.tracking_no))}" target="_blank" rel="noopener noreferrer">배송 조회 ↗</a> <button type="button" class="btn-line ap-copy" data-copy="${esc(a.tracking_no)}">번호 복사</button></p>` : ""}
     ${p.note ? `<p class="rv-note"><b>광고주 수정 요청:</b> ${esc(p.note)}</p>` : ""}
     ${extra.length ? `<p class="muted small">${extra.join(" · ")}</p>` : ""}
     ${p.review ? `<a class="btn-line ap-act" href="review.html?c=${encodeURIComponent(a.campaign_id)}">${p.again ? "리뷰 확인·다시 제출" : "리뷰 링크 제출하기"}</a>` : ""}
@@ -123,8 +130,10 @@ function card(a, rv, c) {
 }
 async function loadApps() {
   const box = $("apps");
-  const { data, error } = await sb.from("applications").select("id,status,created_at,applied_channel,visit_date,campaign_id,campaigns(title,biz,type,mode,review_deadline)")
-    .eq("applicant_id", uid).order("created_at", { ascending: false });
+  const sel = f => sb.from("applications").select(f).eq("applicant_id", uid).order("created_at", { ascending: false });
+  const base = "id,status,created_at,applied_channel,visit_date,campaign_id,campaigns(title,biz,type,mode,review_deadline)";
+  let { data, error } = await sel(base + ",courier,tracking_no,shipped_at");
+  if (error) ({ data, error } = await sel(base));         // 49 SQL 전이면 송장 칸 없이 불러옴
   if (error) { box.innerHTML = `<p class="muted">신청 내역을 불러오지 못했어요. <button type="button" class="btn-line" id="apps-retry" style="padding:6px 12px;font-size:12px">다시 시도</button></p>`; $("apps-retry").onclick = loadApps; return; }
   if (!data.length) { box.innerHTML = `<p class="muted">아직 신청한 체험단이 없어요. <a href="campaigns.html">체험단 둘러보기 →</a></p>`; return; }
   let rvMap = {}, rvOk = true;      // 후기 제출 현황 (39 SQL). 못 불러오면 '리뷰 제출 여부'는 확인 불가로 안내
@@ -137,3 +146,8 @@ async function loadApps() {
     + `<h3 class="ap-h">진행 중 <small>${act.length}건</small></h3>${act.length ? html(act) : `<p class="muted small">진행 중인 신청이 없어요.</p>`}`
     + (end.length ? `<h3 class="ap-h">지난 신청 <small>${end.length}건 · 미선정·완료</small></h3>${html(end)}` : "");
 }
+
+$("apps").addEventListener("click", async e => {   // 송장번호 복사
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); const o = b.textContent; b.textContent = "복사됨"; setTimeout(() => { b.textContent = o; }, 1200); } catch (_) { prompt("아래 번호를 복사하세요", b.dataset.copy); }
+});

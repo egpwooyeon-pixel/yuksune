@@ -869,3 +869,10 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .ad-slot .sg-ad{display:block;width:100%;max-width:260px}
 .ad-slot .sg-ad:not([href]){cursor:default}.ad-slot .sg-ad:not([href]):hover{transform:none;box-shadow:none}
 .ad-tab{font-weight:800}.ad-badge{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#4a35e0;border-radius:4px;padding:1px 5px;margin-left:3px;vertical-align:2px}
+
+/* 송장 입력(광고주) · 송장 확인(체험단) */
+.ship-cell{white-space:nowrap}.ship-cell select,.ship-cell input{border:1px solid #d5d8de;border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;background:#fff;vertical-align:middle}
+.ship-cell input{width:130px}.ship-cell button{border:1px solid #cfd3da;background:#fff;border-radius:6px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;vertical-align:middle}
+.ship-saved{margin-top:4px;font-size:11px;color:#1c8f5a}
+.ap-ship{background:#f4fbf7;border-radius:6px;padding:9px 12px;font-size:13px}.ap-ship b{color:#1c8f5a;margin-right:6px}.ap-trk{font-weight:700;letter-spacing:.3px}
+.ap-ship .ap-copy{padding:3px 9px;font-size:11px;margin-left:4px}

@@ -249,7 +249,7 @@ function drawApps() {
     return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
       <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
-      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}</td><td class="ap-det">${esc(det) || "-"}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}${a.tracking_no ? `<br><small class="muted">택배 ${esc(a.courier)} ${esc(a.tracking_no)}</small>` : ""}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
       <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
   }).join("")}</tbody>`;
@@ -273,7 +273,7 @@ $("ap-csv").onclick = () => {
   const rows = apFiltered(); if (!rows.length) return;
   const cols = [["신청일", a => full(a.created_at)], ["체험단", a => a.campaign_title], ["업체", a => a.biz], ["광고주", a => a.owner_name], ["종류", a => a.type], ["유형", a => a.mode], ["신청자", a => a.applicant_name], ["회원여부", a => a.applicant_id ? "회원" : "비회원"],
     ["연락처", a => a.contact], ["카카오톡", a => a.kakao_id], ["이메일", a => a.email], ["신청 채널", a => apCh(a)], ["채널 주소", a => a.channel_url], ["팔로워", a => a.followers],
-    ["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")],
+    ["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")], ["택배사", a => a.courier], ["송장번호", a => a.tracking_no],
     ["방문 희망일", a => a.visit_date], ["방문 희망 시간", a => a.visit_time], ["인플루언서", a => a.is_naver_influencer == null ? "" : a.is_naver_influencer ? "O" : "X"], ["클립", a => a.clip_ok == null ? "" : a.clip_ok ? "O" : "X"],
     ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]]];
   const csv = "﻿" + [cols.map(c => apCell(c[0])).join(","), ...rows.map(a => cols.map(c => apCell(c[1](a))).join(","))].join("\r\n");
