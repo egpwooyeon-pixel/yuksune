@@ -193,13 +193,14 @@ async function loadCamps() {
   $("campaigns").innerHTML = (data || []).length ? `<thead><tr><th>등록일</th><th>체험단</th><th>업체</th><th>종류</th><th>등록자</th><th>신청/모집</th><th>마감일</th><th>상태</th><th>처리</th></tr></thead><tbody>${data.map(c => {
     const open = c.status === "open" && c.deadline >= today;
     return `<tr data-id="${c.id}"><td>${full(c.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(c.id)}"><b>${esc(c.title)}</b></a></td><td>${esc(c.biz)}</td><td><span class="tag">${esc(c.type)} · ${esc(c.mode)}</span></td><td>${esc(nickOf(c))}</td><td>${n[c.id] || 0} / ${c.slots}</td><td>${esc(c.deadline)}</td>
-      <td><span class="tag ${open ? "ok" : "mid"}">${open ? "모집 중" : "마감"}</span></td><td>${open ? '<button class="btn" data-ca="close">모집 마감</button>' : ""}<button class="btn" data-ca="rank">순위 추적</button><button class="btn bad" data-ca="del">삭제</button></td></tr>`;
+      <td><span class="tag ${open ? "ok" : "mid"}">${open ? "모집 중" : "마감"}</span></td><td>${open ? '<button class="btn" data-ca="close">모집 마감</button>' : (c.status === "closed" && c.deadline >= today ? '<button class="btn" data-ca="reopen">모집 재개</button>' : "")}<button class="btn" data-ca="rank">순위 추적</button><button class="btn bad" data-ca="del">삭제</button></td></tr>`;
   }).join("")}</tbody>` : "";
 }
 $("campaigns").onclick = async e => {
   const act = e.target.dataset.ca; if (!act) return;
   const tr = e.target.closest("tr"), id = tr.dataset.id, title = tr.children[1].textContent;
   if (act === "rank") { location.hash = "#rank?c=" + id; return; }
+  if (act === "reopen") { if (!confirm(`'${title}' 모집을 다시 열까요? 마감일까지 신청을 다시 받아요.`)) return; const { error } = await sb.from("campaigns").update({ status: "open" }).eq("id", id); if (error) return alert("다시 열지 못했어요."); }
   if (act === "close") { if (!confirm(`'${title}' 모집을 마감할까요?`)) return; const { error } = await sb.from("campaigns").update({ status: "closed" }).eq("id", id); if (error) return alert("마감하지 못했어요."); }
   if (act === "del") { if (!confirm(`'${title}' 체험단을 삭제할까요?\n신청자 정보도 함께 삭제되며 되돌릴 수 없어요.`)) return; const { error } = await sb.from("campaigns").delete().eq("id", id); if (error) return alert("삭제하지 못했어요."); }
   loadCamps();

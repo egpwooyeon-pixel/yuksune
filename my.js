@@ -13,6 +13,7 @@ async function openSuperMembers(id, btn) {
 }
 const ST = { applied: ["신청", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
 const isOpen = c => c.status === "open" && c.deadline >= todayStr();
 const msg = t => { $("my-msg").hidden = !t; $("my-msg").textContent = t || ""; };
 
@@ -48,6 +49,7 @@ async function loadCampaigns() {
         <a class="btn-line" href="register.html?edit=${encodeURIComponent(c.id)}">수정</a>
         <a class="btn-line" href="register.html?copy=${encodeURIComponent(c.id)}" title="이 체험단 내용을 불러와서 새 체험단으로 올려요">재등록</a>
         ${open ? '<button type="button" class="btn-line" data-act="close">모집 마감</button>' : ""}
+        ${!open && c.status === "closed" && c.deadline >= kstDay() ? '<button type="button" class="btn-line" data-act="reopen" title="마감일이 남아 있어서 모집을 다시 열 수 있어요">모집 재개</button>' : ""}
         <button type="button" class="btn-line danger" data-act="del">삭제</button>
       </div></li>`;
   }).join("");
@@ -58,6 +60,12 @@ $("my-list").onclick = async e => {
   const act = e.target.dataset.act; if (!act) return;
   const id = e.target.closest("li").dataset.id, c = camps.find(x => x.id === id);
   if (act === "apps") return showApps(id);
+  if (act === "reopen") {   // 마감일이 아직 남은 체험단만 다시 열 수 있음 (마감일이 지났으면 '재등록'을 이용)
+    if (c.deadline < kstDay()) return alert("마감일이 지나서 다시 열 수 없어요. '재등록'을 이용해 주세요.");
+    if (!confirm("모집을 다시 열까요? 마감일(" + c.deadline + ")까지 신청을 다시 받아요.")) return;
+    const { error } = await sb.from("campaigns").update({ status: "open" }).eq("id", id);
+    if (error) return alert("다시 열지 못했어요."); return loadCampaigns();
+  }
   if (act === "close") {
     if (!confirm("모집을 마감할까요? 마감하면 더 이상 신청을 받지 않아요.")) return;
     const { error } = await sb.from("campaigns").update({ status: "closed" }).eq("id", id);
