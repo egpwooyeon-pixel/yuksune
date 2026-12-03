@@ -11,9 +11,9 @@ async function openSuperMembers(id, btn) {
   try { await navigator.clipboard.writeText(id); const o = btn.textContent; btn.textContent = "아이디 복사됨"; setTimeout(() => { btn.textContent = o; }, 1500); } catch (_) { /* 복사가 안 돼도 사이트는 엽니다 */ }
   window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer");
 }
-// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 운송장 조회로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
+// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 택배 조회(택배사 이름 + 송장번호 검색)로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
 const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
-const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " 운송장 " + n);
+const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " " + n);
 const ST = { applied: ["신청", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜

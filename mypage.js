@@ -86,9 +86,9 @@ async function loadNaver() {
 // ---- 신청 내역: 신청 접수 → 선정 결과 → 체험 일정/배송 → 리뷰 제출
 // 데이터가 있는 것만 보여줘요. (선정 발표일·방문 확정일·배송 상태는 아직 저장하는 곳이 없어 표시하지 않음)
 const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 운송장 조회로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
+// 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 택배 조회(택배사 이름 + 송장번호 검색)로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
 const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
-const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " 운송장 " + n);
+const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " " + n);
 const RV = { submitted: "리뷰 제출됨 · 광고주 확인 대기", confirmed: "리뷰 확인 완료", revision: "광고주가 수정을 요청했어요" };
 
 // 상태값 매핑 (applications.status + 후기 제출 + 캠페인 정보 → 화면용)
