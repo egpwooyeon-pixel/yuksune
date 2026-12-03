@@ -33,9 +33,14 @@
       <span class="egp-cta">EGP AI 스튜디오 →</span>
     </a>
     <!-- 결제기반 AI 마케팅 소개 카드 (EGP 배너 아래). 누르면 신청 페이지(pay-ai.html)로 이동 -->
-    <a class="ws-ad" id="ws-ad" href="pay-ai.html" aria-label="결제기반 AI 마케팅 상담 신청">
+    <a class="ws-ad pay-link" id="ws-ad" href="pay-ai.html" hidden aria-label="결제기반 AI 마케팅 상담 신청">
       <span class="ws-t"><b>결제 기반 데이터로</b><br>마케팅하세요</span>
       <span class="ws-cta">결제기반 AI 마케팅 →</span>
+    </a>
+    <!-- 인플루언서용 광고 카드 (승인된 인플루언서에게만 보임) -->
+    <a class="ws-ad infl-link" id="infl-ad" href="board.html?b=ads" hidden aria-label="인플루언서 전용 광고 소식">
+      <span class="ws-t"><b>인플루언서 전용</b><br>광고·협찬 소식</span>
+      <span class="ws-cta">광고 소식 보기 →</span>
     </a>
     <!-- 체험단 문의하기 (카카오톡). 주소는 config.js 의 KAKAO_INQUIRY_URL 에 넣으면 나타나요 -->
     <a class="kk-ad" id="kk-ad" href="#" target="_blank" rel="noopener noreferrer" aria-label="체험단 문의하기 (카카오톡, 새 창)" hidden>

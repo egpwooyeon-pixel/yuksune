@@ -21,7 +21,8 @@ let me = null, isAdmin = false;
   }
   $("w-notice-row").hidden = !isAdmin;
   if (!isAdmin) {                                  // 공지사항은 운영자만: 선택칸에서 빼고, 주소로 들어와도 막음
-    $("opt-notice").remove();
+    $("opt-notice").remove(); const oa = $("opt-ads"); if (oa) oa.remove();
+    if (key === "ads") { $("w-board").value = "place"; $("w-gate").hidden = false; $("w-gate").textContent = "광고 게시판은 운영자만 글을 쓸 수 있어요."; $("w-cancel").href = "board.html?b=ads"; }
     if (key === "notice") { $("w-board").value = "place"; $("w-gate").hidden = false; $("w-gate").textContent = "공지사항은 운영자만 쓸 수 있어요."; $("w-cancel").href = "board.html?b=notice"; }
   }
 })();
