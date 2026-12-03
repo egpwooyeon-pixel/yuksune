@@ -141,5 +141,15 @@ drawChips(); drawTabs(); render(); load();
 // 카카오톡 문의 배너: 주소가 설정돼 있을 때만 보임 (config.js 의 KAKAO_INQUIRY_URL, https:// 주소만 허용)
 (() => { const u = String((window.WOORI || {}).KAKAO_INQUIRY_URL || "").trim(), a = $("kk-ad"); if (a && /^https:\/\//i.test(u)) { a.href = u; a.hidden = false; } })();
 
-// SNSGUZO 광고 카드: 항상 보임. 주소(config.js 의 SNSGUZO_URL, https:// 만 허용)가 있으면 누를 때 새 창으로 열고, 없으면 눌러도 아무 일도 없음
-(() => { const u = String((window.WOORI || {}).SNSGUZO_URL || "").trim(), a = $("sg-ad"); if (a && /^https:\/\//i.test(u)) { a.href = u; a.target = "_blank"; a.setAttribute("aria-label", "광고: SNSGUZO 인스타그램 팔로워·좋아요 (새 창)"); } })();
+// 광고 카드: 관리자 '광고 관리'에서 올린 광고 중, 지금 이 사람에게 보여줄 것만 DB가 내려줌(44가 아닌 46 SQL).
+// 주소가 있으면 누를 때 새 창으로 열고, 없으면 눌러도 아무 일도 없음. '광고 표시'는 항상 붙임.
+(async () => {
+  const slot = $("ad-slot"); if (!slot || !window.sbReady) return;
+  const { data, error } = await sb.from("ads").select("id,title,image_url,link_url").order("sort", { ascending: true }).order("created_at", { ascending: false }).limit(5);
+  if (error || !data || !data.length) return;
+  slot.innerHTML = data.map(a => {
+    const link = /^https:\/\//i.test(a.link_url || "") ? a.link_url : "", img = /^(https:\/\/|assets\/)/.test(a.image_url || "") ? a.image_url : "";
+    if (!img) return "";
+    return `<a class="sg-ad"${link ? ` href="${esc(link)}" target="_blank"` : ""} rel="noopener noreferrer sponsored" aria-label="광고: ${esc(a.title)}${link ? " (새 창)" : ""}"><img src="${esc(img)}" alt="${esc(a.title)}" width="150" height="210" loading="lazy"><span class="sg-tag">AD</span></a>`;
+  }).join("");
+})();
