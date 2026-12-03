@@ -13,7 +13,7 @@
     followers_required: "팔로워 수를 입력해 주세요.", visit_required: "방문 희망 날짜와 시간을 선택해 주세요.", visit_out_of_range: "선택한 방문 날짜는 신청할 수 없어요. 방문 가능 기간을 확인해 주세요.",
     visit_time_invalid: "선택할 수 없는 방문 시간이에요.", party_invalid: "방문 인원을 확인해 주세요.", duplicate: "이미 신청한 캠페인이에요.", ship_required: "배송 받을 분 이름, 주소, 상세주소를 모두 입력해 주세요. (상세주소가 없으면 '없음'이라고 적어 주세요)", no_profile: "회원 정보를 찾을 수 없어요." };
   const ssel = s => document.querySelector(s);
-  let user = null, phone = "", snsRows = {}, applied = false, busy = false, chan = null, ship = {};
+  let inflNote = false, user = null, phone = "", snsRows = {}, applied = false, busy = false, chan = null, ship = {};
 
   // ---- 대화창 두 개를 한 번만 만들어 둠
   const choose = document.createElement("dialog"); choose.className = "apply-dialog"; choose.id = "sa-choose";
@@ -74,7 +74,7 @@
             <div id="sa-edit" hidden style="margin-top:8px"><input id="sa-new" maxlength="200" placeholder="${ch.ph}"><button type="button" class="btn-line" id="sa-save" style="margin-top:6px;padding:8px 14px;font-size:12px">저장</button></div>`
           : `<div class="sa-line"><span><b>${ch.name}</b>를 등록해 주세요 <small class="sa-opt">(처음 한 번만)</small></span></div>
             <div style="margin-top:8px"><input id="sa-new" maxlength="200" placeholder="${ch.ph}"><button type="button" class="btn-line" id="sa-save" style="margin-top:6px;padding:8px 14px;font-size:12px">등록하고 계속</button></div>`}
-          <p class="mp-msg" id="sa-amsg" role="alert"></p></div>
+          <p class="mp-msg${inflNote ? " ok" : ""}" id="sa-amsg" role="alert">${inflNote ? "✓ 인플루언서로도 등록됐어요. 인플루언서 커뮤니티와 AI 리뷰 원고를 쓸 수 있어요." : ""}</p></div>
         <label>휴대폰번호 <small>(선정 안내용 · 수정할 수 있어요)</small><input name="phone" inputmode="tel" maxlength="13" autocomplete="tel" placeholder="010-0000-0000" value="${esc(kept.phone != null ? kept.phone : fmt(phone))}"></label>
         ${camp.mode === "배송형" ? `<div class="sa-sec sa-ship"><b style="font-size:13px">배송 받을 곳 <small class="sa-opt">(필수 · 선정되면 광고주에게만 전달돼요)</small></b>
           <label>받는 분 이름<input name="ship_name" maxlength="30" autocomplete="name" value="${esc(kept.ship_name != null ? kept.ship_name : (ship.name || ""))}"></label>
@@ -97,6 +97,7 @@
     <div class="sent" id="sa-done" hidden><div class="sent-ico">🎉</div><h2>신청 완료</h2>
       <p>신청이 접수됐어요. <b>선정 여부는 광고주가 확인한 뒤</b> 안내드려요.</p>
       <a class="btn-primary submit" href="mypage.html" style="display:block">마이페이지에서 신청 내역 보기</a></div>`;
+    inflNote = false;
     wire(visit, times);
   }
   const vals = () => { const f = $("sa-form"); return f ? { phone: f.phone.value, message: f.message.value, ...(f.ship_addr ? { ship_name: f.ship_name.value, ship_zip: f.ship_zip.value, ship_addr: f.ship_addr.value, ship_addr2: f.ship_addr2.value } : {}) } : {}; };
@@ -110,6 +111,7 @@
       b.disabled = true;
       const { data, error } = await sb.rpc("save_sns", { p_platform: chan, p_value: $("sa-new").value, p_followers: null });
       if (error || !data || data.error) { b.disabled = false; m.textContent = { bad_blog: "네이버 블로그 주소를 확인해 주세요. 예) blog.naver.com/내아이디", bad_instagram: "인스타그램 아이디(@아이디) 또는 프로필 주소를 확인해 주세요." }[data && data.error] || "저장하지 못했어요. 잠시 후 다시 시도해 주세요."; return; }
+      inflNote = !!data.influencer;
       const { data: r } = await sb.from("member_sns").select("platform,url,followers,verified").eq("user_id", user.id); snsRows = {}; (r || []).forEach(x => snsRows[x.platform] = x);
       renderSimple(vals());
     };
