@@ -861,3 +861,5 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .sg-ad img{display:block;width:100%;height:auto;max-width:260px}
 .sg-tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;color:#4b4f72;background:rgba(255,255,255,.9);border:1px solid #d5dbe8;border-radius:4px;padding:0 6px}
 @media(min-width:1340px){.ad-rail .sg-ad img{max-width:none}}
+
+.sg-ad:not([href]){cursor:default}.sg-ad:not([href]):hover{transform:none;box-shadow:none}
