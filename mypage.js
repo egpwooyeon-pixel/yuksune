@@ -5,7 +5,7 @@ const KO = { login_required: "로그인이 필요해요.", bad_phone: "휴대폰
   bad_instagram: "인스타그램 아이디(@아이디) 또는 프로필 주소를 확인해 주세요.", bad_followers: "팔로워 수는 0 이상의 숫자로 입력해 주세요.", only_login_method: "네이버로만 만든 계정은 연결을 해제할 수 없어요. 먼저 이메일·비밀번호 로그인을 만든 뒤 해제해 주세요." };
 const fmtPhone = d => d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d;
 const say = (id, text, ok) => { const e = $(id); e.textContent = text || ""; e.classList.toggle("ok", !!ok); };
-let uid = null, sns = {};
+let uid = null, sns = {}, myComm = null;
 
 (async function init() {
   const q = new URLSearchParams(location.search);
@@ -33,9 +33,19 @@ $("phone-form").onsubmit = async e => {
 };
 
 // ---- SNS (블로그 · 인스타그램). 소유 인증은 하지 않으므로 '등록'으로만 표시
+function drawInfl() {   // 인플루언서 등록 상태 안내 (블로그·인스타 주소를 등록하면 바로 인플루언서로 등록됨)
+  const el = $("infl-note"), has = Object.keys(sns).length > 0;
+  el.className = "infl-note" + (myComm === "influencer" ? " ok" : "");
+  el.textContent = myComm === "influencer" ? "✓ 인플루언서로 등록되어 있어요. 인플루언서 커뮤니티와 AI 리뷰 원고를 쓸 수 있어요."
+    : myComm === "agency" ? "대행사 회원으로 등록되어 있어요."
+    : has ? "이미 다른 회원이 등록한 주소라 자동 등록되지 않았어요. 인플루언서 커뮤니티에서 가입 신청을 해 주세요."
+    : "블로그나 인스타그램 주소를 등록하면 바로 인플루언서로 등록돼요. (소유 인증은 아니에요)";
+}
 async function loadSns() {
   const { data } = await sb.from("member_sns").select("platform,url,handle,followers,verified").eq("user_id", uid);
   sns = {}; (data || []).forEach(r => sns[r.platform] = r);
+  { const { data: pf } = await sb.from("profiles").select("community").eq("id", uid).maybeSingle(); myComm = pf && pf.community || null; }
+  drawInfl();
   paint("naver_blog", "blog", "등록된 블로그"); paint("instagram", "insta", "프로필 등록 완료");
 }
 function paint(platform, k, doneLabel) {
@@ -57,7 +67,8 @@ function bind(platform, k) {
     b.disabled = false;
     if (error || !data || data.error) return say(k + "-msg", KO[data && data.error] || "저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
     $(k + "-in").value = ""; if (k === "insta") $("insta-fol").value = "";
-    await loadSns(); say(k + "-msg", "등록했어요.", true);
+    await loadSns(); say(k + "-msg", data.influencer ? "등록했어요. 인플루언서로도 등록됐어요!" : "등록했어요.", true);
+    if (data.influencer) flash("인플루언서로 등록됐어요! 인플루언서 커뮤니티와 AI 리뷰 원고를 쓸 수 있어요. (메뉴는 새로고침하면 나타나요)");
   };
   $(k + "-rm").onclick = async () => {
     if (!confirm("등록한 주소를 삭제할까요? 이미 낸 신청에는 영향이 없어요.")) return;
