@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>우리들 마크 달기 - 우리들 체험단</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body data-page="mypage">
+<div id="header-slot"></div>
+
+<main class="wrap camp mk-page">
+  <section class="panel mk-box">
+    <h1>우리들 마크 달기</h1>
+    <p class="muted">내 블로그에 <b>우리들 마크</b>를 달면, 방문자에게 우리들체험단에서 활동하는 블로그라는 것을 보여 줄 수 있어요. 마크를 단 블로그에서 <b>첫 방문이 들어오면 경험치 +50점</b>이 쌓여요. (한 번만, 본인 방문은 제외)</p>
+    <p class="notice-box" id="mk-gate" hidden></p>
+
+    <div id="mk-body" hidden>
+      <p class="mk-state" id="mk-state"></p>
+      <div class="mk-grid">
+        <div class="mk-card">
+          <h2>밝은 배경용</h2>
+          <div class="mk-prev light"><img src="assets/mark-light.png" alt="우리들 마크 (밝은 배경)" width="160" height="50"></div>
+          <textarea id="code-light" readonly rows="4" aria-label="밝은 배경용 코드"></textarea>
+          <button type="button" class="btn-primary mk-copy" data-for="code-light">코드 복사하기</button>
+        </div>
+        <div class="mk-card">
+          <h2>어두운 배경용</h2>
+          <div class="mk-prev dark"><img src="assets/mark-dark.png" alt="우리들 마크 (어두운 배경)" width="160" height="50"></div>
+          <textarea id="code-dark" readonly rows="4" aria-label="어두운 배경용 코드"></textarea>
+          <button type="button" class="btn-primary mk-copy" data-for="code-dark">코드 복사하기</button>
+        </div>
+      </div>
+
+      <h2 class="mk-h">네이버 블로그에 다는 순서</h2>
+      <ol class="mk-steps">
+        <li><b>코드 복사</b> — 위에서 블로그 배경에 맞는 마크의 [코드 복사하기]를 눌러요.</li>
+        <li><b>블로그 관리 열기</b> — 내 블로그에서 [관리] → [꾸미기 설정]으로 들어가요.</li>
+        <li><b>위젯 직접 등록</b> — [레이아웃·위젯 설정]에서 [위젯 직접 등록]을 눌러요.</li>
+        <li><b>코드 붙여넣기</b> — 위젯 이름(예: 우리들 마크)을 쓰고, 코드 칸에 복사한 코드를 붙여넣은 뒤 [다음]을 눌러요.</li>
+        <li><b>미리보기 확인 후 등록</b> — 마크가 보이면 [등록]하고, 자리를 정해 [적용]해 주세요.</li>
+      </ol>
+      <p class="muted small">※ 네이버 블로그의 메뉴 이름과 위치는 네이버가 바꿀 수 있어요. 코드가 막히면 그대로 알려 주세요. 체험단 후기에는 광고·협찬(체험단) 표기를 함께 지켜 주세요.</p>
+    </div>
+  </section>
+</main>
+
+<div id="footer-slot"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script src="mark.js"></script>
+</body>
+</html>

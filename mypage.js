@@ -62,6 +62,7 @@ async function loadLevel() {   // 경험치·레벨 (51 SQL). 아직 경험치�
   const lo = [0, 0, 100, 300, 600, 1000][data.level], hi = data.next;
   $("lv-fill").style.width = (hi ? Math.round(((data.xp - lo) / (hi - lo)) * 100) : 100) + "%";
   celebrate(data);
+  $("lv-mark").hidden = myComm !== "influencer";
   $("lv-next").textContent = hi ? `다음 레벨까지 ${hi - data.xp}점 남았어요.` : "최고 레벨이에요!";
 }
 async function loadSns() {

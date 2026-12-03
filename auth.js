@@ -11,6 +11,11 @@
   sb.auth.getSession().then(async ({ data }) => {
     const user = data.session && data.session.user;
     window.currentUser = user || null;
+    { // 우리들 마크로 들어온 방문이면(?m=코드) 방문 수를 올림 — 세션당 한 번, 실패해도 화면에는 영향 없음 (52 SQL)
+      const mk = new URLSearchParams(location.search).get("m");
+      if (/^[a-z0-9]{8}$/.test(mk || "")) { let seen = false; try { seen = sessionStorage.getItem("mk_" + mk) === "1"; sessionStorage.setItem("mk_" + mk, "1"); } catch (_) { }
+        if (!seen) Promise.resolve(sb.rpc("mark_visit", { p_ref: mk })).catch(() => {}); }
+    }
     if (user) {   // 메뉴 노출: 'AI 리뷰 원고'·'광고' = 승인된 인플루언서(+운영자), '결제기반 AI 마케팅' = 광고주·대행사(+운영자). 실제 접근 제한은 서버가 따로 확인함
       let { data: p, error: pe } = await sb.from("profiles").select("role,community,business_status").eq("id", user.id).maybeSingle();
       if (pe) ({ data: p } = await sb.from("profiles").select("role,community").eq("id", user.id).maybeSingle());
