@@ -75,7 +75,7 @@
     <!-- 광고 관리 -->
     <section id="s-ads" hidden>
       <div class="ad-top"><div><small class="kick">ADS</small><h1>광고 관리</h1></div><button type="button" class="btn" id="adm-new">+ 광고 추가</button></div>
-      <p class="note">체험단 목록 왼쪽에 나오는 광고 카드를 관리해요. <b>보여줄 대상</b>이 '인플루언서'면 승인된 인플루언서(와 운영자)에게만 보이고 서버가 그렇게 걸러서 내려줘요. 이동 주소를 비우면 눌러도 아무 일도 없어요. 카드에는 항상 <b>AD</b> 표시가 붙어요. 이동 주소가 있는 광고는 <b>클릭 수</b>(누른 사람 정보 없이 숫자만, 참고용)를 보여 줘요. 권장 이미지는 세로로 긴 300×420(JPG·PNG·WebP, 2MB 이하)이에요.</p>
+      <p class="note">체험단 목록 왼쪽에 나오는 광고 카드를 관리해요. <b>보여줄 대상</b>을 정하면 해당 회원(인플루언서 또는 광고주·사업자)과 운영자에게만 보이고 서버가 그렇게 걸러서 내려줘요. 이동 주소를 비우면 눌러도 아무 일도 없어요. 카드에는 항상 <b>AD</b> 표시가 붙어요. 이동 주소가 있는 광고는 <b>클릭 수</b>(누른 사람 정보 없이 숫자만, 참고용)를 보여 줘요. 권장 이미지는 세로로 긴 300×420(JPG·PNG·WebP, 2MB 이하)이에요.</p>
       <div class="box" style="overflow-x:auto"><table class="tb" id="adm-list"></table><p class="empty" id="adm-empty" hidden>등록된 광고가 없어요.</p></div>
       <dialog id="adm-dlg" class="np-dlg">
         <div class="np-dh"><b id="adm-title">광고</b><button type="button" class="btn" id="adm-x" aria-label="닫기">✕</button></div>
@@ -83,7 +83,7 @@
         <div class="nt-l">이미지 <input id="adm-file" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">새로 올리면 바뀌고, 안 올리면 지금 이미지가 유지돼요.</small><img id="adm-prev" alt="" style="display:none;max-width:150px;border-radius:10px;border:1px solid #e5e7eb;margin-top:6px"></div>
         <label class="nt-l">이동 주소 <small class="muted">(선택, https:// 로 시작. 비우면 눌러도 아무 일 없음)</small><input id="adm-link" maxlength="400" placeholder="https://..."></label>
         <div class="nt-grid">
-          <label>보여줄 대상<select id="adm-aud"><option value="influencer">승인된 인플루언서만</option><option value="all">모두</option></select></label>
+          <label>보여줄 대상<select id="adm-aud"><option value="influencer">승인된 인플루언서만</option><option value="advertiser">광고주·사업자만</option><option value="all">모두</option></select></label>
           <label>순서 <small class="muted">(작을수록 위)</small><input id="adm-sort" type="number" min="0" max="100000" value="100"></label>
           <label>시작일 <small class="muted">(선택)</small><input id="adm-from" type="date"></label>
           <label>종료일 <small class="muted">(선택)</small><input id="adm-to" type="date"></label>

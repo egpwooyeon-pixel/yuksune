@@ -702,7 +702,7 @@ $("seo-list").onclick = async e => {
 
 /* ---------- 광고 관리 (46 SQL) ---------- */
 let adRows = [], adEdit = null, adStats = {};
-const AUD = { influencer: "인플루언서만", all: "모두" };
+const AUD = { influencer: "인플루언서만", advertiser: "광고주·사업자만", all: "모두" };
 const adImg = u => (/^https:\/\//.test(u) ? u : "/" + String(u).replace(/^\/+/, ""));
 async function loadAds() {
   const [{ data, error }, st] = await Promise.all([sb.from("ads").select("*").order("sort", { ascending: true }).order("created_at", { ascending: false }), sb.rpc("admin_ad_stats")]);
