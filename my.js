@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const EMAIL_ON = !!(window.WOORI && window.WOORI.EMAIL_NOTIFY);   // 선정 안내 메일 기능 스위치 (config.js)
 const todayStr = () => new Date().toISOString().slice(0, 10);
-let me = null, camps = [], counts = {}, openId = null, apps = [];
+let me = null, camps = [], counts = {}, openId = null, apps = [], lvMap = {};
 
 // 슈퍼멤버스 바로가기: 네이버 블로그 아이디를 복사하고 그 사이트의 블로그 순위 조회 화면을 새 창으로 엽니다 (데이터를 가져오지는 않음)
 const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
@@ -14,6 +14,8 @@ async function openSuperMembers(id, btn) {
 // 택배사(자주 쓰는 7곳)와 배송 조회 링크. 조회 링크는 네이버 검색의 택배 조회(택배사 이름 + 송장번호 검색)로 연결돼요(택배사 사이트 주소를 직접 쓰지 않음).
 const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
 const trackUrl = (c, n) => "https://search.naver.com/search.naver?query=" + encodeURIComponent(c + " " + n);
+// 레벨 배지: Lv1 새싹 · Lv2 성장 · Lv3 실력자 · Lv4 프로 · Lv5 베테랑 (경험치 51 SQL). 신청자 레벨은 광고주가 선정 판단에 참고하는 자료예요.
+const lvBadge = l => l ? `<span class="lv lv${l.level}" title="경험치 ${Number(l.xp).toLocaleString("ko-KR")}점">Lv${l.level} ${l.level_name}</span>` : "";
 const ST = { applied: ["신청", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 const fmt = iso => { const d = new Date(iso); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);   // 한국 날짜
@@ -87,6 +89,9 @@ async function showApps(id) {
   const { data, error } = await sb.rpc("owner_applications", { cid: id });   // 연락처는 선정된 신청자만 채워져 옴
   if (error) return alert("신청자를 불러오지 못했어요.");
   apps = data || [];
+  { const lv = await sb.rpc("applicant_levels", { p_campaign: id });   // 신청자 레벨 (51 SQL 전이면 표시 없이 진행)
+    lvMap = {}; ((lv && lv.data) || []).forEach(r => { lvMap[r.application_id] = r; });
+    if ($("apps-sort") && $("apps-sort").value === "level") apps = apps.slice().sort((x, y) => ((lvMap[y.id] || {}).xp || 0) - ((lvMap[x.id] || {}).xp || 0) || new Date(y.created_at) - new Date(x.created_at)); }
   const visit = c.mode === "방문형", blog = c.type === "블로그";
   $("apps-wrap").hidden = false;
   $("apps-title").textContent = c.title;
@@ -96,10 +101,10 @@ async function showApps(id) {
   const oxs = v => v == null ? "-" : v ? "O" : "X";
   const ship = c.mode === "배송형", shipTxt = a => a.ship_addr ? `${esc(a.ship_name || "")}<br>${esc(a.ship_zip ? "(" + a.ship_zip + ") " : "")}${esc(a.ship_addr)} ${esc(a.ship_addr2 || "")}` : '<span class="muted">선정 후 공개</span>';
   const sns = c.type === "인스타" || c.type === "유튜브", folLabel = c.type === "유튜브" ? "구독자" : "팔로워";
-  const head = ["신청일", "이름", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지", "송장 입력"] : []), "하고 싶은 말", "상태", "처리"];
+  const head = ["신청일", "이름", "레벨", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지", "송장 입력"] : []), "하고 싶은 말", "상태", "처리"];
   $("apps").innerHTML = apps.length ? `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + apps.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
-    return `<tr data-id="${a.id}"><td>${fmt(a.created_at)}</td><td><b>${esc(a.applicant_name || "-")}</b></td><td>${a.contact ? esc(a.contact) : '<span class="muted">선정 후 공개</span>'}</td><td>${a.kakao_id ? esc(a.kakao_id) : '<span class="muted">선정 후 공개</span>'}</td>${EMAIL_ON ? `<td>${a.email ? esc(a.email) : '<span class="muted">선정 후 공개</span>'}</td>` : ""}
+    return `<tr data-id="${a.id}"><td>${fmt(a.created_at)}</td><td><b>${esc(a.applicant_name || "-")}</b></td><td>${lvBadge(lvMap[a.id]) || '<span class="muted">-</span>'}</td><td>${a.contact ? esc(a.contact) : '<span class="muted">선정 후 공개</span>'}</td><td>${a.kakao_id ? esc(a.kakao_id) : '<span class="muted">선정 후 공개</span>'}</td>${EMAIL_ON ? `<td>${a.email ? esc(a.email) : '<span class="muted">선정 후 공개</span>'}</td>` : ""}
       <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}` : "-"}</td>
       ${sns ? `<td>${a.followers != null ? Number(a.followers).toLocaleString("ko-KR") : "-"}</td>` : ""}
       ${visit ? `<td>${esc(a.visit_date || "-")} ${esc(a.visit_time || "")}<br>${a.party_size ? a.party_size + "명" : ""}</td>` : ""}
@@ -175,7 +180,7 @@ $("apps").onclick = async e => {
 const cell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 $("csv").onclick = () => {
   const c = camps.find(x => x.id === openId); if (!c) return;
-  const cols = [["신청일", a => fmt(a.created_at)], ["이름", a => a.applicant_name], ["핸드폰", a => a.contact], ["카카오톡", a => a.kakao_id], ...(EMAIL_ON ? [["이메일", a => a.email]] : []), ["채널 주소", a => a.channel_url], ["팔로워/구독자", a => a.followers],
+  const cols = [["신청일", a => fmt(a.created_at)], ["이름", a => a.applicant_name], ["레벨", a => lvMap[a.id] ? "Lv" + lvMap[a.id].level + " " + lvMap[a.id].level_name : ""], ["핸드폰", a => a.contact], ["카카오톡", a => a.kakao_id], ...(EMAIL_ON ? [["이메일", a => a.email]] : []), ["채널 주소", a => a.channel_url], ["팔로워/구독자", a => a.followers],
     ["방문 희망일", a => a.visit_date], ["방문 희망 시간", a => a.visit_time], ["방문 인원", a => a.party_size],
     ["네이버 인플루언서", a => a.is_naver_influencer == null ? "" : a.is_naver_influencer ? "O" : "X"], ["클립 가능", a => a.clip_ok == null ? "" : a.clip_ok ? "O" : "X"],
     ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ...(c.mode === "배송형" ? [["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")], ["택배사", a => a.courier], ["송장번호", a => a.tracking_no]] : []), ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]], ...(EMAIL_ON ? [["안내 메일", a => a.status === "selected" ? (a.notified_at ? "발송됨" : "미발송") : ""]] : [])];
@@ -185,3 +190,5 @@ $("csv").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 init();
+
+$("apps-sort").onchange = () => { if (openId) showApps(openId); };   // 신청순 ↔ 레벨 높은순

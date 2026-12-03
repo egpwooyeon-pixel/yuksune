@@ -878,3 +878,10 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .ap-ship .ap-copy{padding:3px 9px;font-size:11px;margin-left:4px}
 
 .infl-note{margin:10px 0 0;font-size:13px;color:#555;background:#f4f7ff;border-radius:6px;padding:9px 12px}.infl-note.ok{background:#f1faf5;color:#1c8f5a;font-weight:600}
+
+/* 인플루언서 레벨 */
+.lv{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap;background:#eef0f4;color:#667}
+.lv1{background:#eef0f4;color:#667}.lv2{background:#e3f6ec;color:#1c8f5a}.lv3{background:#e6efff;color:#1f4dff}.lv4{background:#efe6ff;color:#6a3df0}.lv5{background:#fff1cc;color:#a86b00}
+.lv-head{display:flex;align-items:center;gap:10px;margin:10px 0 8px}.lv-head .lv{font-size:13px;padding:4px 12px}
+.lv-bar{height:10px;background:#eef0f4;border-radius:99px;overflow:hidden}.lv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f4dff,#6a3df0);border-radius:99px;transition:width .4s}
+.apps-sort{border:1px solid #d5d8de;border-radius:6px;padding:8px 10px;font:inherit;font-size:12px;background:#fff}

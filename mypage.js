@@ -16,7 +16,7 @@ let uid = null, sns = {}, myComm = null;
   if (q.get("naver") === "linked") flash("네이버 로그인이 연결됐어요. (블로그 소유 인증은 아니에요)");
   if (q.get("naver_error")) flash(naverErr(q.get("naver_error")));
   if (q.get("naver") || q.get("naver_error")) history.replaceState(null, "", location.pathname);
-  await Promise.all([loadPhone(), loadSns(), loadNaver(), loadApps()]);
+  await Promise.all([loadPhone(), loadSns().then(loadLevel), loadNaver(), loadApps()]);
 })();
 function flash(t) { const e = $("mp-flash"); e.hidden = false; e.textContent = t; }
 
@@ -40,6 +40,17 @@ function drawInfl() {   // 인플루언서 등록 상태 안내 (블로그·인�
     : myComm === "agency" ? "대행사 회원으로 등록되어 있어요."
     : has ? "이미 다른 회원이 등록한 주소라 자동 등록되지 않았어요. 인플루언서 커뮤니티에서 가입 신청을 해 주세요."
     : "블로그나 인스타그램 주소를 등록하면 바로 인플루언서로 등록돼요. (소유 인증은 아니에요)";
+}
+async function loadLevel() {   // 경험치·레벨 (51 SQL). 아직 경험치가 없고 인플루언서도 아니면 숨김
+  const { data, error } = await sb.rpc("my_level");
+  if (error || !data || data.error) return;
+  if (!(data.xp > 0 || myComm === "influencer")) return;
+  $("lv-box").hidden = false;
+  $("lv-badge").innerHTML = `<span class="lv lv${data.level}">Lv${data.level} ${esc(data.name)}</span>`;
+  $("lv-xp").textContent = `${Number(data.xp).toLocaleString("ko-KR")}점 · 후기 확인 완료 ${data.done}건`;
+  const lo = [0, 0, 100, 300, 600, 1000][data.level], hi = data.next;
+  $("lv-fill").style.width = (hi ? Math.round(((data.xp - lo) / (hi - lo)) * 100) : 100) + "%";
+  $("lv-next").textContent = hi ? `다음 레벨까지 ${hi - data.xp}점 남았어요.` : "최고 레벨이에요!";
 }
 async function loadSns() {
   const { data } = await sb.from("member_sns").select("platform,url,handle,followers,verified").eq("user_id", uid);

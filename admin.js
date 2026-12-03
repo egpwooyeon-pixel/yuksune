@@ -74,6 +74,8 @@ function drawChart(rows) {
   let ax = $("chart").nextElementSibling; if (!ax || !ax.classList.contains("axis")) { ax = document.createElement("div"); ax.className = "axis"; $("chart").after(ax); }
   ax.innerHTML = g.length ? `<span>${g[0].l}</span><span>${g[Math.floor(g.length / 2)].l}</span><span>${g[g.length - 1].l}</span>` : "";
 }
+// 레벨 배지: Lv1 새싹 · Lv2 성장 · Lv3 실력자 · Lv4 프로 · Lv5 베테랑 (경험치 51 SQL). 신청자 레벨은 광고주가 선정 판단에 참고하는 자료예요.
+const lvBadge = l => l ? `<span class="lv lv${l.level}" title="경험치 ${Number(l.xp).toLocaleString("ko-KR")}점">Lv${l.level} ${l.level_name}</span>` : "";
 const ST = { applied: ["대기", "mid"], selected: ["선정", "ok"], rejected: ["탈락", "bad"] };
 function drawRecent(rows, el, short5) {
   el.innerHTML = `<thead><tr><th>신청일</th><th>이름</th><th>체험단</th><th>업체</th><th>종류</th><th>상태</th></tr></thead><tbody>${rows.map(a => {
@@ -209,6 +211,7 @@ $("campaigns").onclick = async e => {
 /* ---------- 신청 (운영자 마스터: 모든 신청 정보 전체 보기) ---------- */
 const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
 const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
+let apLv = {};   // 신청 id → 신청자 레벨
 let apNotes = {};   // 신청 id → 블로그 메모(순위·상위 %·분야 비율)
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
@@ -220,6 +223,7 @@ async function loadApps() {
   apRows = data || [];
   const nr = await sb.rpc("admin_blog_notes");     // 43 SQL 전이면 메모 없이 그대로 보여줌
   apNotes = {}; ((nr && nr.data) || []).forEach(n => { apNotes[n.application_id] = n; });
+  { const lv = await sb.rpc("applicant_levels", { p_campaign: null }); apLv = {}; ((lv && lv.data) || []).forEach(r => { apLv[r.application_id] = r; }); }
   drawApps();
   if ($("ap-camp").options.length === 1) {       // 체험단 선택 목록은 처음 한 번만 채움
     const { data: cs } = await sb.from("campaigns").select("id,title,biz").order("created_at", { ascending: false }).limit(500);
@@ -247,7 +251,7 @@ function drawApps() {
     const det = [apCh(a), a.followers != null ? "팔로워 " + Number(a.followers).toLocaleString("ko-KR") : "", a.is_naver_influencer != null ? "인플루언서 " + oxs(a.is_naver_influencer) : "", a.clip_ok != null ? "클립 " + oxs(a.clip_ok) : "",
       a.visit_date ? "방문 " + a.visit_date + " " + (a.visit_time || "") : "", a.message ? "“" + a.message + "”" : ""].filter(Boolean).join(" · ");
     return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
-      <td><b>${esc(a.applicant_name || "-")}</b><br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
+      <td><b>${esc(a.applicant_name || "-")}</b> ${lvBadge(apLv[a.id])}<br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
       <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}${a.tracking_no ? `<br><small class="muted">택배 ${esc(a.courier)} ${esc(a.tracking_no)}</small>` : ""}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
