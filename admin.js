@@ -696,18 +696,20 @@ $("seo-list").onclick = async e => {
 };
 
 /* ---------- 광고 관리 (46 SQL) ---------- */
-let adRows = [], adEdit = null;
+let adRows = [], adEdit = null, adStats = {};
 const AUD = { influencer: "인플루언서만", all: "모두" };
 const adImg = u => (/^https:\/\//.test(u) ? u : "/" + String(u).replace(/^\/+/, ""));
 async function loadAds() {
-  const { data, error } = await sb.from("ads").select("*").order("sort", { ascending: true }).order("created_at", { ascending: false });
+  const [{ data, error }, st] = await Promise.all([sb.from("ads").select("*").order("sort", { ascending: true }).order("created_at", { ascending: false }), sb.rpc("admin_ad_stats")]);
+  adStats = {}; ((st && st.data) || []).forEach(s => { adStats[s.ad_id] = s; });   // 47 SQL 전이면 클릭 수는 '-'
   if (error) { adRows = []; $("adm-list").innerHTML = ""; $("adm-empty").hidden = false; $("adm-empty").textContent = "광고를 불러오지 못했어요. (46 SQL 실행 여부를 확인해 주세요)"; return; }
   adRows = data || []; $("adm-empty").hidden = adRows.length > 0; $("adm-empty").textContent = "등록된 광고가 없어요.";
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-  $("adm-list").innerHTML = adRows.length ? `<thead><tr><th>이미지</th><th>이름</th><th>대상</th><th>이동 주소</th><th>기간</th><th>순서</th><th>상태</th><th>관리</th></tr></thead><tbody>${adRows.map(a => {
+  $("adm-list").innerHTML = adRows.length ? `<thead><tr><th>이미지</th><th>이름</th><th>대상</th><th>이동 주소</th><th>기간</th><th>순서</th><th>클릭 (오늘 / 7일 / 누적)</th><th>상태</th><th>관리</th></tr></thead><tbody>${adRows.map(a => {
     const live = a.active && (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today);
     return `<tr data-id="${esc(a.id)}"><td><img src="${esc(adImg(a.image_url))}" alt="" style="width:54px;border-radius:8px;border:1px solid #e5e7eb"></td><td class="t">${esc(a.title)}</td><td>${AUD[a.audience] || ""}</td>
       <td>${a.link_url ? `<a href="${esc(a.link_url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : '<span class="muted">없음</span>'}</td><td>${esc(a.starts_on || "~")} ~ ${esc(a.ends_on || "")}</td><td>${a.sort}</td>
+      <td>${!a.link_url ? '<span class="muted">주소 없음</span>' : adStats[a.id] ? `${num(adStats[a.id].today)} / ${num(adStats[a.id].last7)} / <b>${num(adStats[a.id].total)}</b>` : (st && st.error ? "-" : "0 / 0 / <b>0</b>")}</td>
       <td><span class="tag ${live ? "ok" : "mid"}">${live ? "노출 중" : a.active ? "기간 밖" : "꺼짐"}</span></td>
       <td class="ap-btns"><button type="button" data-ad="edit">수정</button><button type="button" data-ad="toggle">${a.active ? "끄기" : "켜기"}</button><button type="button" data-ad="del">삭제</button></td></tr>`;
   }).join("")}</tbody>` : "";
