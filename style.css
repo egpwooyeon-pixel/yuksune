@@ -863,3 +863,9 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 @media(min-width:1340px){.ad-rail .sg-ad img{max-width:none}}
 
 .sg-ad:not([href]){cursor:default}.sg-ad:not([href]):hover{transform:none;box-shadow:none}
+
+/* 광고 자리: 왼쪽 줄 맨 위 */
+.ad-slot{display:flex;flex-direction:column;gap:10px}.ad-slot:empty{display:none}
+.ad-slot .sg-ad{display:block;width:100%;max-width:260px}
+.ad-slot .sg-ad:not([href]){cursor:default}.ad-slot .sg-ad:not([href]):hover{transform:none;box-shadow:none}
+.ad-tab{font-weight:800}.ad-badge{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#4a35e0;border-radius:4px;padding:1px 5px;margin-left:3px;vertical-align:2px}

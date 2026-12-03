@@ -26,6 +26,7 @@
       <a href="#rank" data-s="rank">순위 추적</a>
       <a href="#place" data-s="place">네이버 플레이스</a>
       <a href="#posts" data-s="posts">게시판 관리</a>
+      <a href="#ads" data-s="ads">광고 관리</a>
       <a href="#seo" data-s="seo">SEO 설정</a>
       <a href="#inq" data-s="inq">상담 문의 <i id="inq-new" hidden></i></a>
       <a href="admin-inquiries.html">상담 접수 (EGP)</a>
@@ -69,6 +70,28 @@
     <section id="s-campaigns" hidden>
       <div class="ad-top"><div><small class="kick">CAMPAIGNS</small><h1>체험단 관리</h1></div></div>
       <div class="box"><table class="tb" id="campaigns"></table><p class="empty" id="c-empty" hidden>등록된 체험단이 없어요.</p></div>
+    </section>
+
+    <!-- 광고 관리 -->
+    <section id="s-ads" hidden>
+      <div class="ad-top"><div><small class="kick">ADS</small><h1>광고 관리</h1></div><button type="button" class="btn" id="adm-new">+ 광고 추가</button></div>
+      <p class="note">체험단 목록 왼쪽에 나오는 광고 카드를 관리해요. <b>보여줄 대상</b>이 '인플루언서'면 승인된 인플루언서(와 운영자)에게만 보이고 서버가 그렇게 걸러서 내려줘요. 이동 주소를 비우면 눌러도 아무 일도 없어요. 카드에는 항상 <b>AD</b> 표시가 붙어요. 권장 이미지는 세로로 긴 300×420(JPG·PNG·WebP, 2MB 이하)이에요.</p>
+      <div class="box" style="overflow-x:auto"><table class="tb" id="adm-list"></table><p class="empty" id="adm-empty" hidden>등록된 광고가 없어요.</p></div>
+      <dialog id="adm-dlg" class="np-dlg">
+        <div class="np-dh"><b id="adm-title">광고</b><button type="button" class="btn" id="adm-x" aria-label="닫기">✕</button></div>
+        <label class="nt-l">관리용 이름 (이미지 설명으로도 쓰여요)<input id="adm-name" maxlength="60" placeholder="예) SNSGUZO 인스타그램 팔로워·좋아요"></label>
+        <div class="nt-l">이미지 <input id="adm-file" type="file" accept="image/jpeg,image/png,image/webp"><small class="muted">새로 올리면 바뀌고, 안 올리면 지금 이미지가 유지돼요.</small><img id="adm-prev" alt="" style="display:none;max-width:150px;border-radius:10px;border:1px solid #e5e7eb;margin-top:6px"></div>
+        <label class="nt-l">이동 주소 <small class="muted">(선택, https:// 로 시작. 비우면 눌러도 아무 일 없음)</small><input id="adm-link" maxlength="400" placeholder="https://..."></label>
+        <div class="nt-grid">
+          <label>보여줄 대상<select id="adm-aud"><option value="influencer">승인된 인플루언서만</option><option value="all">모두</option></select></label>
+          <label>순서 <small class="muted">(작을수록 위)</small><input id="adm-sort" type="number" min="0" max="100000" value="100"></label>
+          <label>시작일 <small class="muted">(선택)</small><input id="adm-from" type="date"></label>
+          <label>종료일 <small class="muted">(선택)</small><input id="adm-to" type="date"></label>
+        </div>
+        <label class="nt-l" style="display:flex;gap:8px;align-items:center"><input id="adm-on" type="checkbox" style="width:auto" checked> 지금 노출하기</label>
+        <p class="muted small" id="adm-msg" role="alert"></p>
+        <div class="np-acts"><button type="button" class="btn" id="adm-save">저장</button></div>
+      </dialog>
     </section>
 
     <!-- SEO 설정 -->

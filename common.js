@@ -15,7 +15,7 @@ document.getElementById("header-slot").outerHTML = `<!-- 1. 헤더 -->
       <button class="burger" id="burger" aria-label="전체 메뉴" aria-expanded="false"><svg width="14" height="12" viewBox="0 0 14 12" stroke="currentColor" stroke-width="1.3"><path d="M0 1h14M0 6h9M0 11h14"/></svg></button>
       <div class="gnb-dd"><a href="campaigns.html" data-key="campaigns">체험단모집</a><ul class="dd"><li><a href="campaigns.html?type=블로그">블로그체험단</a></li><li><a href="campaigns.html?type=인스타">인스타그램체험단</a></li><li><a href="campaigns.html?type=유튜브">유튜브체험단</a></li><li><a href="campaigns.html?type=구매평">구매평체험단</a></li></ul></div>
       <a href="pay-ai.html" data-key="pay-ai" class="pay-link" hidden>결제기반 AI 마케팅</a>
-      <a href="board.html?b=ads" data-key="ads" class="infl-link" hidden>광고</a>
+      <a href="board.html?b=ads" data-key="ads" class="infl-link ad-tab" hidden>광고 <em class="ad-badge">AD</em></a>
       <a href="place.html" data-key="place">플레이스 무료 진단<em class="wip">개발중</em></a>
       <a href="rank.html" data-key="rank">내 플레이스 순위확인하기<em class="wip">개발중</em></a>
       <a href="review-draft.html" data-key="review-draft" id="gnb-rd" hidden>AI 리뷰 원고</a>

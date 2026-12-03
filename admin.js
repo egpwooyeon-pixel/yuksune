@@ -35,10 +35,10 @@ async function init() {
 function route() {
   const [s, qs] = (location.hash || "#dashboard").slice(1).split("?");
   if (s === "rank") rk.camp = new URLSearchParams(qs || "").get("c") || null;
-  const name = ["dashboard", "members", "campaigns", "apps", "rank", "posts", "inq", "place", "seo"].includes(s) ? s : "dashboard";
+  const name = ["dashboard", "members", "campaigns", "apps", "rank", "posts", "inq", "place", "seo", "ads"].includes(s) ? s : "dashboard";
   document.querySelectorAll("main section").forEach(x => x.hidden = x.id !== "s-" + name);
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.s === name));
-  ({ dashboard: loadDash, members: () => { loadMembers(true); loadCommunity(); }, campaigns: loadCamps, apps: loadApps, rank: loadRank, posts: loadPosts, inq: loadInq, place: loadPlace, seo: loadSeo })[name]();
+  ({ dashboard: loadDash, members: () => { loadMembers(true); loadCommunity(); }, campaigns: loadCamps, apps: loadApps, rank: loadRank, posts: loadPosts, inq: loadInq, place: loadPlace, seo: loadSeo, ads: loadAds })[name]();
 }
 
 /* ---------- 대시보드 ---------- */
@@ -693,4 +693,61 @@ $("seo-list").onclick = async e => {
   const { error } = await sb.from("seo_settings").upsert({ page: k, title: v("title") || null, description: v("description") || null, og_image: og || null, updated_at: new Date().toISOString() }, { onConflict: "page" });
   e.target.disabled = false;
   msg.textContent = error ? "저장하지 못했어요. (44 SQL 실행 여부를 확인해 주세요)" : "저장했어요. 사이트에는 새로고침하면 반영돼요.";
+};
+
+/* ---------- 광고 관리 (46 SQL) ---------- */
+let adRows = [], adEdit = null;
+const AUD = { influencer: "인플루언서만", all: "모두" };
+const adImg = u => (/^https:\/\//.test(u) ? u : "/" + String(u).replace(/^\/+/, ""));
+async function loadAds() {
+  const { data, error } = await sb.from("ads").select("*").order("sort", { ascending: true }).order("created_at", { ascending: false });
+  if (error) { adRows = []; $("adm-list").innerHTML = ""; $("adm-empty").hidden = false; $("adm-empty").textContent = "광고를 불러오지 못했어요. (46 SQL 실행 여부를 확인해 주세요)"; return; }
+  adRows = data || []; $("adm-empty").hidden = adRows.length > 0; $("adm-empty").textContent = "등록된 광고가 없어요.";
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  $("adm-list").innerHTML = adRows.length ? `<thead><tr><th>이미지</th><th>이름</th><th>대상</th><th>이동 주소</th><th>기간</th><th>순서</th><th>상태</th><th>관리</th></tr></thead><tbody>${adRows.map(a => {
+    const live = a.active && (!a.starts_on || a.starts_on <= today) && (!a.ends_on || a.ends_on >= today);
+    return `<tr data-id="${esc(a.id)}"><td><img src="${esc(adImg(a.image_url))}" alt="" style="width:54px;border-radius:8px;border:1px solid #e5e7eb"></td><td class="t">${esc(a.title)}</td><td>${AUD[a.audience] || ""}</td>
+      <td>${a.link_url ? `<a href="${esc(a.link_url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>` : '<span class="muted">없음</span>'}</td><td>${esc(a.starts_on || "~")} ~ ${esc(a.ends_on || "")}</td><td>${a.sort}</td>
+      <td><span class="tag ${live ? "ok" : "mid"}">${live ? "노출 중" : a.active ? "기간 밖" : "꺼짐"}</span></td>
+      <td class="ap-btns"><button type="button" data-ad="edit">수정</button><button type="button" data-ad="toggle">${a.active ? "끄기" : "켜기"}</button><button type="button" data-ad="del">삭제</button></td></tr>`;
+  }).join("")}</tbody>` : "";
+}
+function openAd(a) {
+  adEdit = a || null; $("adm-title").textContent = a ? "광고 수정" : "광고 추가"; $("adm-msg").textContent = "";
+  $("adm-name").value = a ? a.title : ""; $("adm-link").value = a && a.link_url || ""; $("adm-aud").value = a ? a.audience : "influencer"; $("adm-sort").value = a ? a.sort : 100;
+  $("adm-from").value = a && a.starts_on || ""; $("adm-to").value = a && a.ends_on || ""; $("adm-on").checked = a ? a.active : true; $("adm-file").value = "";
+  const pv = $("adm-prev"); if (a) { pv.src = adImg(a.image_url); pv.style.display = "block"; } else pv.style.display = "none";
+  $("adm-dlg").showModal();
+}
+$("adm-new").onclick = () => openAd(null); $("adm-x").onclick = () => $("adm-dlg").close();
+$("adm-file").onchange = e => { const f = e.target.files[0], pv = $("adm-prev"); if (f) { pv.src = URL.createObjectURL(f); pv.style.display = "block"; } };
+const sniffImg = async f => { const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), t = i => String.fromCharCode(...b.slice(i, i + 4)); return b[0] === 0xFF && b[1] === 0xD8 ? "jpg" : b[0] === 0x89 && t(1).startsWith("PNG") ? "png" : t(0) === "RIFF" && t(8) === "WEBP" ? "webp" : null; };
+$("adm-save").onclick = async () => {
+  const m = $("adm-msg"), name = $("adm-name").value.trim(), link = $("adm-link").value.trim(), f = $("adm-file").files[0]; m.textContent = "";
+  if (!name) return (m.textContent = "관리용 이름을 입력해 주세요.");
+  if (link && !/^https:\/\//i.test(link)) return (m.textContent = "이동 주소는 https:// 로 시작해야 해요. (없으면 비워 두세요)");
+  if (!adEdit && !f) return (m.textContent = "이미지를 올려 주세요.");
+  const from = $("adm-from").value || null, to = $("adm-to").value || null; if (from && to && from > to) return (m.textContent = "종료일이 시작일보다 빨라요.");
+  $("adm-save").disabled = true;
+  try {
+    let image_url = adEdit && adEdit.image_url;
+    if (f) {
+      if (f.size > 2 * 1024 * 1024) throw new Error("이미지는 2MB 이하만 올릴 수 있어요.");
+      const ext = await sniffImg(f); if (!ext) throw new Error("JPG·PNG·WebP 이미지만 올릴 수 있어요.");
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`, up = await sb.storage.from("ad-images").upload(path, f, { contentType: { jpg: "image/jpeg", png: "image/png", webp: "image/webp" }[ext] });
+      if (up.error) throw new Error("이미지를 올리지 못했어요. (46 SQL 실행 여부를 확인해 주세요)");
+      image_url = sb.storage.from("ad-images").getPublicUrl(path).data.publicUrl;
+    }
+    const row = { title: name, image_url, link_url: link || null, audience: $("adm-aud").value, sort: Math.max(0, Math.min(100000, Number($("adm-sort").value) || 100)), starts_on: from, ends_on: to, active: $("adm-on").checked };
+    const r = adEdit ? await sb.from("ads").update(row).eq("id", adEdit.id) : await sb.from("ads").insert(row);
+    if (r.error) throw new Error("저장하지 못했어요. 입력값을 확인해 주세요.");
+    $("adm-dlg").close(); await loadAds();
+  } catch (e) { m.textContent = e.message; }
+  $("adm-save").disabled = false;
+};
+$("adm-list").onclick = async e => {
+  const act = e.target.dataset.ad; if (!act) return; const id = e.target.closest("tr").dataset.id, a = adRows.find(x => x.id === id); if (!a) return;
+  if (act === "edit") return openAd(a);
+  if (act === "toggle") { const { error } = await sb.from("ads").update({ active: !a.active }).eq("id", id); if (error) return alert("바꾸지 못했어요."); return loadAds(); }
+  if (act === "del") { if (!confirm(`'${a.title}' 광고를 삭제할까요?`)) return; const { error } = await sb.from("ads").delete().eq("id", id); if (error) return alert("삭제하지 못했어요."); loadAds(); }
 };
