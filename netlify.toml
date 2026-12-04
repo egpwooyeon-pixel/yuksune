@@ -2,3 +2,17 @@
 [build]
   publish = "."
   command = "echo static site"
+
+# 폰 앱 안 브라우저(카카오·인스타 등)가 예전 화면 파일을 붙들고 있지 않도록, 매번 새 파일인지 확인하게 함
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "no-cache"
