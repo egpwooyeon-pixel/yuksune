@@ -252,3 +252,8 @@ button,input,select{font-family:inherit}
 .lv-head{display:flex;align-items:center;gap:10px;margin:10px 0 8px}.lv-head .lv{font-size:13px;padding:4px 12px}
 .lv-bar{height:10px;background:#eef0f4;border-radius:99px;overflow:hidden}.lv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1f4dff,#6a3df0);border-radius:99px;transition:width .4s}
 .apps-sort{border:1px solid #d5d8de;border-radius:6px;padding:8px 10px;font:inherit;font-size:12px;background:#fff}
+
+/* 회원 목록: 신청 내역 펼침 */
+tr.m-apps>td{background:#f7f9ff;padding:10px 14px}
+tr.m-apps table.apps{width:100%;border-collapse:collapse;font-size:12px}
+tr.m-apps table.apps th,tr.m-apps table.apps td{padding:6px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid #e6eaf5}

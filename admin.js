@@ -134,20 +134,28 @@ let mTimer; $("m-q").oninput = e => { clearTimeout(mTimer); mTimer = setTimeout(
 $("m-more").onclick = () => loadMembers(false);
 $("m-st").onchange = e => { mStatus = e.target.value; loadMembers(true); };
 $("pend").onclick = e => { e.preventDefault(); mStatus = "pending"; $("m-st").value = "pending"; location.hash = "#members"; if (location.hash === "#members") loadMembers(true); };
+// 가입 화면에서 고른 유형(안내용)과 지금 커뮤니티 상태. 가입 유형은 회원이 고른 값이고 실제 권한은 승인 상태가 정함 (054 SQL 전이면 '-')
+const KIND_TXT = { business: "개인사업자(광고주)", influencer: "인플루언서", agency: "대행사" }, COMM_TXT = { influencer: "인플루언서", agency: "대행사" };
+const signupKind = m => {
+  const k = m.signup_kind ? esc(KIND_TXT[m.signup_kind] || m.signup_kind) : '<span class="muted">미선택·예전 가입</span>';
+  const now = m.community ? `<br><small>현재 ${esc(COMM_TXT[m.community] || m.community)} 승인됨</small>` : (m.community_req ? `<br><small>${esc(COMM_TXT[m.community_req] || m.community_req)} 신청 대기</small>` : "");
+  return `<b>${k}</b>${now}`;
+};
 const BS = { none: ["미인증", ""], pending: ["서류 확인 중(예전 방식)", "mid"], approved: ["인증됨", "ok"], rejected: ["제한", "bad"] };
 async function loadMembers(reset) {
   if (reset) { mPage = 0; $("members").innerHTML = ""; await sb.rpc("process_expired_campaigns"); await loadPenMap(); }
   const { data, error } = await sb.rpc("admin_members", { p_search: mQuery || null, p_lim: 50, p_off: mPage * 50, p_status: mStatus || null });
   if (error) { $("m-empty").hidden = false; $("m-empty").textContent = "회원을 불러오지 못했어요. (008, 010 SQL 실행 여부를 확인해 주세요)"; return; }
   const rows = data || [];
-  if (reset) $("members").innerHTML = `<thead><tr><th>가입일</th><th>닉네임</th><th>이메일</th><th>권한</th><th>광고주 상태</th><th>페널티</th><th>처리</th></tr></thead><tbody></tbody>`;
+  if (reset) $("members").innerHTML = `<thead><tr><th>가입일</th><th>닉네임</th><th>이메일</th><th>권한</th><th>가입 유형</th><th>광고주 상태</th><th>페널티</th><th>처리</th></tr></thead><tbody></tbody>`;
   $("members").querySelector("tbody").insertAdjacentHTML("beforeend", rows.map(m => {
     const [t, k] = BS[m.business_status] || BS.none, admin = m.role === "admin";
     const doc = m.business_doc_path ? `<button class="btn" data-bs="doc" data-path="${esc(m.business_doc_path)}">서류 보기</button>` : "";
     return `<tr data-id="${m.id}"><td>${full(m.created_at)}</td><td><b>${esc(m.nickname)}</b></td><td>${esc(m.email)}</td><td>${admin ? '<span class="tag blue">관리자</span>' : "회원"}</td>
+      <td>${signupKind(m)}</td>
       <td><span class="tag ${k}">${t}</span>${m.business_no ? `<br><small>${esc(m.business_no.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"))} · ${esc(m.business_ceo || "")}${m.business_phone ? " · " + esc(m.business_phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3")) : ""}</small>` : ""}${m.business_note ? `<br><small class="muted">${esc(m.business_note)}</small>` : ""}</td>
       <td>${admin ? "" : penBadge(m.id)}</td>
-      <td>${admin ? "" : `${doc}<button class="btn ok" data-bs="approved" ${m.business_status === "approved" ? "disabled" : ""}>인증</button><button class="btn bad" data-bs="rejected" ${m.business_status === "rejected" ? "disabled" : ""}>제한</button><button class="btn" data-bs="none" ${m.business_status === "none" ? "disabled" : ""}>해제</button><button class="btn" data-bs="pen">페널티</button>${m.business_doc_path ? '<button class="btn bad" data-bs="deldoc">서류 삭제</button>' : ""}`}</td></tr>`;
+      <td>${admin ? "" : `${doc}<button class="btn ok" data-bs="approved" ${m.business_status === "approved" ? "disabled" : ""}>인증</button><button class="btn bad" data-bs="rejected" ${m.business_status === "rejected" ? "disabled" : ""}>제한</button><button class="btn" data-bs="none" ${m.business_status === "none" ? "disabled" : ""}>해제</button><button class="btn" data-bs="apps">신청 내역</button><button class="btn" data-bs="pen">페널티</button>${m.business_doc_path ? '<button class="btn bad" data-bs="deldoc">서류 삭제</button>' : ""}`}</td></tr>`;
   }).join(""));
   $("m-empty").hidden = reset ? rows.length > 0 : true; $("m-empty").textContent = "회원이 없어요.";
   $("m-more").hidden = rows.length < 50; mPage++;
@@ -156,6 +164,19 @@ $("members").onclick = async e => {
   const st = e.target.dataset.bs; if (!st) return;
   const tr = e.target.closest("tr"), name = tr.children[1].textContent, id = tr.dataset.id;
   if (st === "pen") return openPen(id, name);
+  if (st === "apps") {                      // 이 회원이 지금까지 신청한 체험단 (054 SQL). 같은 버튼을 다시 누르면 접힘
+    const nx = tr.nextElementSibling;
+    if (nx && nx.classList.contains("m-apps")) return nx.remove();
+    const row = document.createElement("tr"); row.className = "m-apps"; row.innerHTML = `<td colspan="8" class="muted">불러오는 중…</td>`; tr.after(row);
+    const { data, error } = await sb.rpc("admin_member_applications", { p_user: id });
+    if (error) { row.firstChild.textContent = "신청 내역을 불러오지 못했어요. (054 SQL 실행 여부를 확인해 주세요)"; return; }
+    const AC = { blog: "블로그", instagram: "인스타그램", threads: "스레드" };
+    row.firstChild.className = "";
+    row.firstChild.innerHTML = !data || !data.length ? `<span class="muted">아직 신청한 체험단이 없어요.</span>` :
+      `<table class="apps"><thead><tr><th>신청일</th><th>체험단</th><th>업체</th><th>유형</th><th>채널</th><th>신청 결과</th><th>체험단 상태</th></tr></thead><tbody>` +
+      data.map(r => { const [t, k] = ST[r.status] || [r.status || "-", ""]; return `<tr><td>${full(r.applied_at)}</td><td>${r.campaign_id ? `<a href="campaign.html?id=${encodeURIComponent(r.campaign_id)}" target="_blank" rel="noopener">${esc(r.title || "(삭제된 체험단)")}</a>` : esc(r.title || "-")}</td><td>${esc(r.biz || "-")}</td><td>${esc([r.type, r.mode].filter(Boolean).join(" · ") || "-")}</td><td>${esc(AC[r.applied_channel] || r.applied_channel || "-")}</td><td><span class="tag ${k}">${esc(t)}</span></td><td>${esc(r.campaign_status === "open" ? "모집 중" : r.campaign_status === "closed" ? "마감" : r.campaign_status || "-")}</td></tr>`; }).join("") + `</tbody></table>`;
+    return;
+  }
   if (st === "doc") {                       // 사업자등록증: 60초짜리 임시 주소로 열기 (운영자만 가능)
     const { data, error } = await sb.storage.from("business-docs").createSignedUrl(e.target.dataset.path, 60);
     if (error || !data) return alert("서류를 열지 못했어요.");
