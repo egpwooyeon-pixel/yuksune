@@ -927,3 +927,9 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .rv-card-form{display:flex;gap:8px;margin-top:8px}.rv-card-form input{flex:1;min-width:0;border:1px solid #d5d8de;border-radius:8px;padding:11px 12px;font:inherit;font-size:14px}
 .rv-card-form button{flex:none;white-space:nowrap}
 #rv-legacy{margin-top:14px}#rv-legacy>summary{cursor:pointer;font-weight:700;font-size:13px;color:#555;padding:8px 0}
+.rv-card-form button{border:0;cursor:pointer;border-radius:10px;padding:0 18px;min-height:46px;font:inherit;font-size:14px;font-weight:800;background:var(--primary);color:#fff;transition:background .15s,transform .1s}
+.rv-card-form button:hover{background:var(--primary-dark)}.rv-card-form button:active{transform:scale(.97)}
+.rv-card-form button:disabled{opacity:.6;cursor:default}
+.rv-card-form input{min-height:46px;border-radius:10px;box-sizing:border-box}
+.rv-card-form input:focus{outline:2px solid #bcd0ff;border-color:var(--primary)}
+@media(max-width:480px){.rv-card-form{flex-direction:column}.rv-card-form button{width:100%}}
