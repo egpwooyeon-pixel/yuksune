@@ -16,7 +16,7 @@ document.getElementById("header-slot").outerHTML = `<!-- 1. 헤더 -->
       <div class="gnb-dd"><a href="campaigns.html" data-key="campaigns">체험단모집</a><ul class="dd"><li><a href="campaigns.html?type=블로그">블로그체험단</a></li><li><a href="campaigns.html?type=인스타">인스타그램체험단</a></li><li><a href="campaigns.html?type=유튜브">유튜브체험단</a></li><li><a href="campaigns.html?type=구매평">구매평체험단</a></li></ul></div>
       <a href="pay-ai.html" data-key="pay-ai" class="pay-link" hidden>결제기반 AI 마케팅</a>
       <a href="place.html" data-key="place">플레이스 무료 진단<em class="wip">개발중</em></a>
-      <a href="rank.html" data-key="rank">내 플레이스 순위확인하기<em class="wip">개발중</em></a>
+      <a href="https://snsguzo.com/place_rank" data-key="rank" target="_blank" rel="noopener">내 플레이스 순위확인하기</a>
       <a href="review-draft.html" data-key="review-draft" id="gnb-rd" hidden>AI 리뷰 원고</a>
       <div class="gnb-dd sepwrap"><a href="board.html?b=place" class="sep" data-key="community">커뮤니티</a><ul class="dd"><li><a href="board.html?b=notice">공지사항</a></li><li><a href="board.html?b=place">플레이스 사장님 커뮤니티</a></li><li><a href="board.html?b=ecom">E-커머스 사장님 커뮤니티</a></li><li><a href="board.html?b=influencer">인플루언서 커뮤니티</a></li><li><a href="board.html?b=agency">대행사 커뮤니티</a></li><li><a href="board.html?b=review">체험단 후기·노하우</a></li></ul></div>
     </nav>
