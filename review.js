@@ -8,6 +8,7 @@ const ERR = {
   deadline_passed: "후기 작성 마감일이 지나서 제출할 수 없어요. 광고주에게 문의해 주세요.",
   already_confirmed: "광고주가 이미 확인 완료한 후기라 바꿀 수 없어요.",
 };
+const MERR = Object.assign({}, ERR, { not_found: "내 계정으로 신청해서 선정된 체험단만 제출할 수 있어요.", login_required: "로그인이 필요해요." });
 const ST = { submitted: ["제출됨 · 광고주 확인 대기", "mid"], confirmed: ["확인 완료", "ok"], revision: ["수정 요청", "bad"] };
 let busy = false;
 const say = (t, ok) => { const m = $("rv-msg"); m.textContent = t || ""; m.style.color = ok ? "#0c8f66" : ""; };
@@ -51,4 +52,47 @@ $("rv-check").onclick = () => run("check");
   const sel = $("rv-camp");
   (data || []).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.biz} · ${c.title}`; sel.append(o); });
   if (want && [...sel.options].some(o => o.value === want)) { sel.value = want; sel.disabled = false; }
+})();
+
+// 로그인 회원: 내가 선정된 체험단만 목록으로 보여주고, 후기 주소만 입력해 제출 (055 SQL). 비회원·055 전에는 위의 기존 방식을 그대로 씀
+(async () => {
+  if (!window.sbReady) return;
+  const { data: s } = await sb.auth.getSession(); if (!(s && s.session)) return;
+  const { data, error } = await sb.rpc("my_review_targets"); if (error) return;           // 055 SQL 전이면 기존 방식
+  const box = $("rv-mine"), leg = $("rv-legacy"), list = data || [];
+  $("rv-legacy-sum").hidden = false; leg.open = false;
+  const want = new URLSearchParams(location.search).get("c") || "";
+  if (!list.length) {
+    box.hidden = false;
+    box.innerHTML = `<p class="notice-box">내 계정으로 신청해서 <b>선정된 체험단</b>이 아직 없어요. 선정되면 여기에 나타나요.<br><a href="mypage.html">내 신청 현황 보기 →</a></p>`;
+    $("rv-intro").innerHTML = `선정된 체험단의 후기 글 주소를 제출하는 곳이에요. 로그인한 계정으로 신청한 건만 보여요.`; return;
+  }
+  $("rv-intro").innerHTML = `<b>내가 선정된 체험단</b>이에요. 후기 글(블로그·인스타그램·유튜브 등)의 주소만 입력해 제출하세요.`;
+  const LST = { submitted: ["제출됨 · 광고주 확인 대기", "mid"], confirmed: ["확인 완료", "ok"], revision: ["수정 요청", "bad"] };
+  box.hidden = false;
+  box.innerHTML = list.map(c => {
+    const [t, k] = c.submitted ? (LST[c.review_status] || LST.submitted) : ["제출 전", ""];
+    const locked = c.closed || c.review_status === "confirmed";
+    const note = c.review_status === "revision" ? `<p class="rv-note"><b>광고주 수정 요청:</b> ${esc(c.revision_note || "")}</p>` : "";
+    return `<div class="rv-card${want === c.campaign_id ? " on" : ""}" data-c="${esc(c.campaign_id)}">
+      <div class="rv-card-top"><b>${esc(c.biz)} · ${esc(c.title)}</b> <span class="tag ${k}">${t}</span></div>
+      <p class="muted small">${c.review_deadline ? `후기 작성 마감 ${esc(c.review_deadline)}${c.closed ? " (마감됨)" : ""}` : "후기 작성 마감일 없음"}</p>${note}
+      ${locked ? (c.url ? `<p class="small"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.url)}</a></p>` : `<p class="muted small">마감되어 제출할 수 없어요. 광고주에게 문의해 주세요.</p>`)
+        : `<div class="rv-card-form"><input maxlength="500" inputmode="url" placeholder="예) blog.naver.com/내아이디/123456789" autocomplete="off" aria-label="후기 글 주소" value="${esc(c.url || "")}"><button type="button" class="btn-primary" data-go>${c.submitted ? "다시 제출" : "제출하기"}</button></div><p class="rv-msg small" role="alert"></p>`}
+    </div>`;
+  }).join("");
+  const target = want && box.querySelector(`.rv-card[data-c="${CSS.escape(want)}"]`); if (target) target.scrollIntoView({ block: "center" });
+  box.onclick = async e => {
+    const b = e.target.closest("[data-go]"); if (!b || b.disabled) return;
+    const card = b.closest(".rv-card"), inp = card.querySelector("input"), m = card.querySelector(".rv-msg");
+    if (!inp.value.trim()) { m.style.color = ""; m.textContent = "후기 글 주소를 입력해 주세요."; return; }
+    b.disabled = true; m.style.color = ""; m.textContent = "제출하는 중이에요…";
+    const { data: r, error: er } = await sb.rpc("submit_my_review", { p_campaign: card.dataset.c, p_url: inp.value });
+    b.disabled = false;
+    if (er || !r) { m.textContent = "처리하지 못했어요. 잠시 후 다시 시도해 주세요."; return; }
+    if (r.error) { m.textContent = MERR[r.error] || "처리하지 못했어요."; return; }
+    m.style.color = "#0c8f66"; m.textContent = r.resubmitted ? "후기 주소를 다시 제출했어요. 광고주가 확인할 거예요." : "후기 주소를 제출했어요. 광고주가 확인할 거예요.";
+    inp.value = r.url; b.textContent = "다시 제출";
+    const top = card.querySelector(".tag"); top.className = "tag mid"; top.textContent = LST.submitted[0];
+  };
 })();

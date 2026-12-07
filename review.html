@@ -18,7 +18,9 @@
 <main class="wrap camp rv-page">
   <section class="panel rv-box">
     <h1>후기 링크 제출</h1>
-    <p class="muted">체험단에 <b>선정된 분</b>이 쓴 후기 글(블로그·인스타그램·유튜브 등)의 주소를 제출해 주세요. 로그인은 필요 없어요. 신청할 때 쓴 <b>이름과 연락처</b>로 본인 확인을 해요.</p>
+    <p class="muted" id="rv-intro">체험단에 <b>선정된 분</b>이 쓴 후기 글(블로그·인스타그램·유튜브 등)의 주소를 제출해 주세요. 로그인은 필요 없어요. 신청할 때 쓴 <b>이름과 연락처</b>로 본인 확인을 해요.</p>
+    <div id="rv-mine" hidden></div>
+    <details id="rv-legacy" open><summary id="rv-legacy-sum" hidden>회원이 아니라 비회원으로 신청했나요? 이름·연락처로 제출하기</summary>
     <form id="rv-form" class="rv-form" novalidate>
       <label>체험단 <select id="rv-camp" required><option value="">체험단을 선택해 주세요</option></select></label>
       <label>이름 <small>(신청할 때 쓴 이름)</small> <input id="rv-name" maxlength="50" autocomplete="name" required></label>
@@ -28,6 +30,7 @@
       <div class="rv-acts"><button class="btn-primary" id="rv-go" type="submit">제출하기</button><button class="btn-line" id="rv-check" type="button">내 제출 확인하기</button></div>
     </form>
     <div class="rv-state" id="rv-state" hidden></div>
+    </details>
     <ul class="muted small rv-tips">
       <li>마감일(후기 작성 마감일)까지는 <b>다시 제출해서 주소를 바꿀 수 있어요.</b></li>
       <li>광고주가 <b>수정 요청</b>을 하면 사유가 보여요. 고친 뒤 다시 제출해 주세요.</li>

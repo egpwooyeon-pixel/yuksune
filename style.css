@@ -919,3 +919,11 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
   .ad-slot .sg-ad{max-width:none}
   .ad-slot .sg-ad img{max-width:none;width:100%;height:auto;max-height:84px;object-fit:cover;object-position:50% 24%}
 }
+
+/* 후기 제출: 내가 선정된 체험단 카드 */
+.rv-card{border:1px solid #e1e5ee;border-radius:12px;padding:14px 16px;margin:10px 0;background:#fff}
+.rv-card.on{border-color:#1f4dff;box-shadow:0 0 0 2px rgba(31,77,255,.12)}
+.rv-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rv-card-form{display:flex;gap:8px;margin-top:8px}.rv-card-form input{flex:1;min-width:0;border:1px solid #d5d8de;border-radius:8px;padding:11px 12px;font:inherit;font-size:14px}
+.rv-card-form button{flex:none;white-space:nowrap}
+#rv-legacy{margin-top:14px}#rv-legacy>summary{cursor:pointer;font-weight:700;font-size:13px;color:#555;padding:8px 0}
