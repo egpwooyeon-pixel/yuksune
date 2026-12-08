@@ -233,6 +233,7 @@ $("campaigns").onclick = async e => {
 const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
 const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
 let apLv = {};   // 신청 id → 신청자 레벨
+let apRvOk = false, apRv = {};   // 신청 id → 후기 제출(주소·상태)
 let apNotes = {};   // 신청 id → 블로그 메모(순위·상위 %·분야 비율)
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
@@ -244,6 +245,7 @@ async function loadApps() {
   apRows = data || [];
   const nr = await sb.rpc("admin_blog_notes");     // 43 SQL 전이면 메모 없이 그대로 보여줌
   apNotes = {}; ((nr && nr.data) || []).forEach(n => { apNotes[n.application_id] = n; });
+  { const rv = await sb.rpc("admin_reviews"); apRvOk = !!rv && !rv.error; apRv = {}; ((rv && rv.data) || []).forEach(r => { apRv[r.application_id] = r; }); }   // 56 SQL 전이면 후기 칸은 비어 있음
   { const lv = await sb.rpc("applicant_levels", { p_campaign: null }); apLv = {}; ((lv && lv.data) || []).forEach(r => { apLv[r.application_id] = r; }); }
   drawApps();
   if ($("ap-camp").options.length === 1) {       // 체험단 선택 목록은 처음 한 번만 채움
@@ -251,6 +253,14 @@ async function loadApps() {
     (cs || []).forEach(c => { const o = document.createElement("option"); o.value = c.id; o.textContent = `${c.biz} · ${c.title}`; $("ap-camp").append(o); });
   }
 }
+const RV_ST = { submitted: ["제출 완료", "ok"], confirmed: ["확인 완료", "ok"], revision: ["수정 요청", "bad"] };
+const rvCell = a => {   // 후기 칸: 선정된 사람이 후기 주소를 내면 '제출 완료'로 뜨고, 누르면 그 글이 새 창으로 열림
+  const r = apRv[a.id];
+  if (!apRvOk) return '<span class="muted" title="56 SQL 실행 후 표시돼요">-</span>';   // 후기 정보를 못 불러왔을 땐 '대기'로 잘못 보이지 않게 비움
+  if (r) { const [t, k] = RV_ST[r.review_status] || RV_ST.submitted, u = /^https?:\/\//.test(r.url || "") ? r.url : "";
+    return `${u ? `<a class="tag ${k} rv-open" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${t} ↗</a>` : `<span class="tag ${k}">${t}</span>`}<br><small class="muted">${esc(full(r.submitted_at))}</small>${r.review_status === "revision" && r.revision_note ? `<br><small class="muted">${esc(r.revision_note)}</small>` : ""}`; }
+  return a.status === "selected" ? '<span class="tag mid">후기 대기</span>' : '<span class="muted">-</span>';
+};
 const apSearch = () => { const q = $("ap-q").value.trim().toLowerCase(); return apRows.filter(a => !q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)); };
 const apFiltered = () => apSearch().filter(a => !apTab || a.status === apTab);
 const noteSum = n => n ? `<div class="sm-sum">${[n.rank_no != null ? Number(n.rank_no).toLocaleString("ko-KR") + "위" : "", n.top_pct != null ? "상위 " + n.top_pct + "%" : "", (n.field_ratios || []).slice(0, 3).map(x => x.name + " " + x.pct + "%").join(" · "), n.memo || ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
@@ -267,7 +277,7 @@ function drawApps() {
   $("a-empty").hidden = rows.length > 0; if (rows.length) $("a-empty").textContent = "";
   if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = apTab ? `${({ applied: "대기 중인", selected: "선정된", rejected: "탈락한" })[apTab]} 신청이 없어요.` : "조건에 맞는 신청이 없어요."; return; }
   const oxs = v => v == null ? "-" : v ? "O" : "X";
-  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
+  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th><th>후기</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     const det = [apCh(a), a.followers != null ? "팔로워 " + Number(a.followers).toLocaleString("ko-KR") : "", a.is_naver_influencer != null ? "인플루언서 " + oxs(a.is_naver_influencer) : "", a.clip_ok != null ? "클립 " + oxs(a.clip_ok) : "",
       a.visit_date ? "방문 " + a.visit_date + " " + (a.visit_time || "") : "", a.message ? "“" + a.message + "”" : ""].filter(Boolean).join(" · ");
@@ -276,6 +286,7 @@ function drawApps() {
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
       <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}${a.tracking_no ? `<br><small class="muted">택배 ${esc(a.courier)} ${esc(a.tracking_no)}</small>` : ""}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
+      <td>${rvCell(a)}</td>
       <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
   }).join("")}</tbody>`;
 }
@@ -300,7 +311,7 @@ $("ap-csv").onclick = () => {
     ["연락처", a => a.contact], ["카카오톡", a => a.kakao_id], ["이메일", a => a.email], ["신청 채널", a => apCh(a)], ["채널 주소", a => a.channel_url], ["팔로워", a => a.followers],
     ["받는 분", a => a.ship_name], ["우편번호", a => a.ship_zip], ["배송 주소", a => [a.ship_addr, a.ship_addr2].filter(Boolean).join(" ")], ["택배사", a => a.courier], ["송장번호", a => a.tracking_no],
     ["방문 희망일", a => a.visit_date], ["방문 희망 시간", a => a.visit_time], ["인플루언서", a => a.is_naver_influencer == null ? "" : a.is_naver_influencer ? "O" : "X"], ["클립", a => a.clip_ok == null ? "" : a.clip_ok ? "O" : "X"],
-    ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]]];
+    ["미션 동의", a => a.mission_agreed == null ? "" : a.mission_agreed ? "O" : "X"], ["하고 싶은 말", a => a.message], ["상태", a => (ST[a.status] || ST.applied)[0]], ["후기 상태", a => apRv[a.id] ? (RV_ST[apRv[a.id].review_status] || RV_ST.submitted)[0] : ""], ["후기 주소", a => apRv[a.id] ? apRv[a.id].url : ""]];
   const csv = "﻿" + [cols.map(c => apCell(c[0])).join(","), ...rows.map(a => cols.map(c => apCell(c[1](a))).join(","))].join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })), l = document.createElement("a");
   l.href = url; l.download = `전체_신청정보_${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
