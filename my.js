@@ -86,14 +86,14 @@ $("my-list").onclick = async e => {
 
 const ddayOf = dl => dl ? Math.round((new Date(dl + "T00:00:00Z") - new Date(new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) + "T00:00:00Z")) / 864e5) : null;
 const ddayTxt = d => d == null ? "" : d < 0 ? "마감 " + (-d) + "일 지남" : d === 0 ? "오늘 마감" : "D-" + d;
-// 신청자 표의 '후기' 칸: 선정된 사람이 후기 주소를 내면 '제출 완료'로 뜨고 누르면 글이 열림. 아직이면 마감까지 남은 날 표시(3일 이내는 빨강)
+// 신청자 표의 '후기' 칸: 선정된 사람이 후기 주소를 내면 '제출 완료'로 뜨고 누르면 글이 열림. 아직이면 마감까지 남은 날 표시(5일 이내는 빨강)
 const rvCol = a => {
   if (a.status !== "selected") return '<span class="muted">-</span>';
   const r = rvMap[a.id];
   if (r && r.url) { const k = r.review_status === "revision" ? "bad" : "ok", t = r.review_status === "confirmed" ? "확인 완료" : r.review_status === "revision" ? "수정 요청" : "제출 완료", u = /^https?:\/\//.test(r.url) ? r.url : "";
     return `${u ? `<a class="tag ${k}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${t} ↗</a>` : `<span class="tag ${k}">${t}</span>`}`; }
   const d = ddayOf(rvDl);
-  return `<span class="tag ${d != null && d <= 3 ? "bad" : "mid"}">미제출</span>${d != null ? `<br><small class="${d <= 3 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
+  return `<span class="tag ${d != null && d <= 5 ? "bad" : "mid"}">미제출</span>${d != null ? `<br><small class="${d <= 5 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
 };
 const paintRv = () => { document.querySelectorAll("#apps tbody tr").forEach(tr => { const a = apps.find(x => x.id === tr.dataset.id), td = tr.querySelector("td.rv-col"); if (a && td) td.innerHTML = rvCol(a); }); };
 async function showApps(id) {
@@ -142,7 +142,7 @@ async function loadReviews(cid) {
   rvMap = {}; (data || []).forEach(r => { rvMap[r.application_id] = r; if (r.deadline) rvDl = r.deadline; }); paintRv();   // 확인 완료·수정 요청 처리 후 신청자 표의 후기 칸도 바로 갱신
   const rows = (data || []).slice().sort((x, y) => (x.url ? 1 : 0) - (y.url ? 1 : 0)), done = rows.filter(r => r.url).length, ok = rows.filter(r => r.review_status === "confirmed").length;
   $("rv-empty").hidden = rows.length > 0;
-  const dd = ddayOf(rows[0] && rows[0].deadline), urgent = rows.length - done > 0 && dd != null && dd <= 3;
+  const dd = ddayOf(rows[0] && rows[0].deadline), urgent = rows.length - done > 0 && dd != null && dd <= 5;
   $("rv-sum").textContent = rows.length ? `선정 ${rows.length}명 · 제출 ${done}명 · 확인 완료 ${ok}명${rows[0].deadline ? " · 후기 작성 마감 " + rows[0].deadline + " (" + ddayTxt(dd) + ")" : ""}${urgent ? " · ⚠ 미제출 " + (rows.length - done) + "명, 마감이 가까워요" : ""}` : "";
   const late = rows[0] && rows[0].deadline && rows[0].deadline < todayStr();
   $("rv-table").innerHTML = rows.length ? `<thead><tr><th>이름</th><th>상태</th><th>후기 링크</th><th>제출·수정</th><th>처리</th></tr></thead><tbody>` + rows.map(r => {
