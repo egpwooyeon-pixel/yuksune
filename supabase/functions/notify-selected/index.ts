@@ -1,5 +1,9 @@
 // Supabase Edge Function: 선정된 신청자에게 안내 이메일 발송 (Resend 이용)
-// 필요한 비밀값(Edge Functions > Secrets): RESEND_API_KEY, MAIL_FROM  (예: 우리들 체험단 <no-reply@내도메인.com>)
+// 메일 보내는 방법 2가지 (Edge Functions > Secrets 에 넣은 값에 따라 자동 선택)
+//  · SMTP (내 네이버·구글 메일 계정으로 직접 발송): SMTP_HOST, SMTP_PORT(기본 465), SMTP_USER, SMTP_PASS(애플리케이션 비밀번호), MAIL_FROM
+//  · Resend (메일 발송 서비스): RESEND_API_KEY, MAIL_FROM  (예: 우리들 체험단 <no-reply@내도메인.com>)
+//  SMTP_HOST 가 있으면 SMTP 를 쓰고, 없으면 Resend 를 씁니다. 비밀값은 화면·DB가 아니라 Secrets 에만 둡니다.
+//  주의: 네이버는 보내는 사람 주소가 SMTP_USER 계정 주소와 같아야 해요 (MAIL_FROM = 우리들 체험단 <내아이디@naver.com>).
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY 는 Supabase 가 함수에 자동으로 넣어 줍니다.
 // 아직 실제 Supabase/Resend 에서 실행해 검증하지 않은 초안입니다 (로직은 모의 서버로 시험함).
 
@@ -74,6 +78,13 @@ function realDeps() {
       return rows[0] || null;
     },
     async sendMail({ to, subject, html, text }) {
+      if (env("SMTP_HOST")) {   // SMTP 직접 발송. 포트 465 = 처음부터 암호화(SSL). 그 밖의 포트는 서버가 허용하면 연결 중 암호화로 전환
+        const { SMTPClient } = await import("https://deno.land/x/denomailer@1.6.0/mod.ts");
+        const port = Number(env("SMTP_PORT") || 465);
+        const client = new SMTPClient({ connection: { hostname: env("SMTP_HOST"), port, tls: port === 465, auth: { username: env("SMTP_USER"), password: env("SMTP_PASS") } } });
+        try { await client.send({ from: env("MAIL_FROM"), to, subject, content: text, html }); } finally { try { await client.close(); } catch (_) { /* 이미 닫힘 */ } }
+        return;
+      }
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST", headers: { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" },
         body: JSON.stringify({ from: env("MAIL_FROM"), to: [to], subject, html, text }),
