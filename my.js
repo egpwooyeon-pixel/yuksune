@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const EMAIL_ON = !!(window.WOORI && window.WOORI.EMAIL_NOTIFY);   // 선정 안내 메일 기능 스위치 (config.js)
 const todayStr = () => new Date().toISOString().slice(0, 10);
+let rvMap = {}, rvDl = null;   // 신청 id → 후기 제출 / 후기 작성 마감일
 let me = null, camps = [], counts = {}, openId = null, apps = [], lvMap = {};
 
 // 슈퍼멤버스 바로가기: 네이버 블로그 아이디를 복사하고 그 사이트의 블로그 순위 조회 화면을 새 창으로 엽니다 (데이터를 가져오지는 않음)
@@ -83,6 +84,18 @@ $("my-list").onclick = async e => {
   }
 };
 
+const ddayOf = dl => dl ? Math.round((new Date(dl + "T00:00:00Z") - new Date(new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) + "T00:00:00Z")) / 864e5) : null;
+const ddayTxt = d => d == null ? "" : d < 0 ? "마감 " + (-d) + "일 지남" : d === 0 ? "오늘 마감" : "D-" + d;
+// 신청자 표의 '후기' 칸: 선정된 사람이 후기 주소를 내면 '제출 완료'로 뜨고 누르면 글이 열림. 아직이면 마감까지 남은 날 표시(3일 이내는 빨강)
+const rvCol = a => {
+  if (a.status !== "selected") return '<span class="muted">-</span>';
+  const r = rvMap[a.id];
+  if (r && r.url) { const k = r.review_status === "revision" ? "bad" : "ok", t = r.review_status === "confirmed" ? "확인 완료" : r.review_status === "revision" ? "수정 요청" : "제출 완료", u = /^https?:\/\//.test(r.url) ? r.url : "";
+    return `${u ? `<a class="tag ${k}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${t} ↗</a>` : `<span class="tag ${k}">${t}</span>`}`; }
+  const d = ddayOf(rvDl);
+  return `<span class="tag ${d != null && d <= 3 ? "bad" : "mid"}">미제출</span>${d != null ? `<br><small class="${d <= 3 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
+};
+const paintRv = () => { document.querySelectorAll("#apps tbody tr").forEach(tr => { const a = apps.find(x => x.id === tr.dataset.id), td = tr.querySelector("td.rv-col"); if (a && td) td.innerHTML = rvCol(a); }); };
 async function showApps(id) {
   openId = id;
   const c = camps.find(x => x.id === id);
@@ -92,6 +105,8 @@ async function showApps(id) {
   { const lv = await sb.rpc("applicant_levels", { p_campaign: id });   // 신청자 레벨 (51 SQL 전이면 표시 없이 진행)
     lvMap = {}; ((lv && lv.data) || []).forEach(r => { lvMap[r.application_id] = r; });
     if ($("apps-sort") && $("apps-sort").value === "level") apps = apps.slice().sort((x, y) => ((lvMap[y.id] || {}).xp || 0) - ((lvMap[x.id] || {}).xp || 0) || new Date(y.created_at) - new Date(x.created_at)); }
+  { const rr = await sb.rpc("owner_reviews", { cid: id }); rvMap = {}; rvDl = (c && c.review_deadline) || null;   // 032 SQL 전이면 후기 칸은 비어 있음
+    ((rr && rr.data) || []).forEach(r => { rvMap[r.application_id] = r; if (r.deadline) rvDl = r.deadline; }); }
   const visit = c.mode === "방문형", blog = c.type === "블로그";
   $("apps-wrap").hidden = false;
   $("apps-title").textContent = c.title;
@@ -101,7 +116,7 @@ async function showApps(id) {
   const oxs = v => v == null ? "-" : v ? "O" : "X";
   const ship = c.mode === "배송형", shipTxt = a => a.ship_addr ? `${esc(a.ship_name || "")}<br>${esc(a.ship_zip ? "(" + a.ship_zip + ") " : "")}${esc(a.ship_addr)} ${esc(a.ship_addr2 || "")}` : '<span class="muted">선정 후 공개</span>';
   const sns = c.type === "인스타" || c.type === "유튜브", folLabel = c.type === "유튜브" ? "구독자" : "팔로워";
-  const head = ["신청일", "이름", "레벨", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지", "송장 입력"] : []), "하고 싶은 말", "상태", "처리"];
+  const head = ["신청일", "이름", "레벨", "핸드폰", "카카오톡", ...(EMAIL_ON ? ["이메일"] : []), "채널", ...(sns ? [folLabel] : []), ...(visit ? ["방문 희망"] : []), ...(blog ? ["인플루언서", "클립"] : []), ...(c.mission ? ["미션"] : []), ...(ship ? ["배송지", "송장 입력"] : []), "하고 싶은 말", "상태", "후기", "처리"];
   $("apps").innerHTML = apps.length ? `<thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` + apps.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     return `<tr data-id="${a.id}"><td>${fmt(a.created_at)}</td><td><b>${esc(a.applicant_name || "-")}</b></td><td>${lvBadge(lvMap[a.id]) || '<span class="muted">-</span>'}</td><td>${a.contact ? esc(a.contact) : '<span class="muted">선정 후 공개</span>'}</td><td>${a.kakao_id ? esc(a.kakao_id) : '<span class="muted">선정 후 공개</span>'}</td>${EMAIL_ON ? `<td>${a.email ? esc(a.email) : '<span class="muted">선정 후 공개</span>'}</td>` : ""}
@@ -112,6 +127,7 @@ async function showApps(id) {
       ${c.mission ? `<td>${oxs(a.mission_agreed)}</td>` : ""}
       ${ship ? `<td class="ap-addr">${shipTxt(a)}</td><td class="ship-cell" data-id="${esc(a.id)}">${a.status !== "selected" ? '<span class="muted">선정 후 입력</span>' : `<select data-f="courier" aria-label="택배사"><option value="">택배사</option>${COURIERS.map(c => `<option${a.courier === c ? " selected" : ""}>${c}</option>`).join("")}</select> <input data-f="tracking" inputmode="numeric" maxlength="24" placeholder="송장번호(숫자)" value="${esc(a.tracking_no || "")}" aria-label="송장번호"> <button type="button" data-ship="save">${a.tracking_no ? "수정" : "저장"}</button>${a.tracking_no ? `<div class="ship-saved">발송 입력됨 · <a href="${esc(trackUrl(a.courier, a.tracking_no))}" target="_blank" rel="noopener noreferrer">조회 ↗</a></div>` : ""}`}</td>` : ""}
       <td class="ap-msg">${esc(a.message || "")}</td><td><span class="tag ${k}">${t}</span>${EMAIL_ON && a.status === "selected" ? `<br><small class="muted">${a.notified_at ? "메일 발송됨" : "메일 미발송"}</small>` : ""}</td>
+      <td class="rv-col">${rvCol(a)}</td>
       <td class="ap-btns"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${EMAIL_ON && a.status === "selected" ? '<button type="button" data-mail="1">메일 보내기</button>' : ""}</td></tr>`;
   }).join("") + "</tbody>" : "";
   loadReviews(id);
@@ -123,9 +139,11 @@ async function loadReviews(cid) {
   const w = $("rv-wrap"); w.hidden = false; $("rv-link").textContent = location.origin.replace(/^file:.*/, "") + "/review.html?c=" + cid;
   const { data, error } = await sb.rpc("owner_reviews", { cid });
   if (error) { w.hidden = true; return; }                                  // 032 SQL 이 없으면 숨김
-  const rows = data || [], done = rows.filter(r => r.url).length, ok = rows.filter(r => r.review_status === "confirmed").length;
+  rvMap = {}; (data || []).forEach(r => { rvMap[r.application_id] = r; if (r.deadline) rvDl = r.deadline; }); paintRv();   // 확인 완료·수정 요청 처리 후 신청자 표의 후기 칸도 바로 갱신
+  const rows = (data || []).slice().sort((x, y) => (x.url ? 1 : 0) - (y.url ? 1 : 0)), done = rows.filter(r => r.url).length, ok = rows.filter(r => r.review_status === "confirmed").length;
   $("rv-empty").hidden = rows.length > 0;
-  $("rv-sum").textContent = rows.length ? `선정 ${rows.length}명 · 제출 ${done}명 · 확인 완료 ${ok}명${rows[0].deadline ? " · 후기 작성 마감 " + rows[0].deadline : ""}` : "";
+  const dd = ddayOf(rows[0] && rows[0].deadline), urgent = rows.length - done > 0 && dd != null && dd <= 3;
+  $("rv-sum").textContent = rows.length ? `선정 ${rows.length}명 · 제출 ${done}명 · 확인 완료 ${ok}명${rows[0].deadline ? " · 후기 작성 마감 " + rows[0].deadline + " (" + ddayTxt(dd) + ")" : ""}${urgent ? " · ⚠ 미제출 " + (rows.length - done) + "명, 마감이 가까워요" : ""}` : "";
   const late = rows[0] && rows[0].deadline && rows[0].deadline < todayStr();
   $("rv-table").innerHTML = rows.length ? `<thead><tr><th>이름</th><th>상태</th><th>후기 링크</th><th>제출·수정</th><th>처리</th></tr></thead><tbody>` + rows.map(r => {
     const [t, k] = r.url ? RV[r.review_status] || RV.submitted : [late ? "마감 지남 · 미제출" : "미제출", late ? "bad" : "mid"];

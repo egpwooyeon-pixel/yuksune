@@ -233,7 +233,11 @@ $("campaigns").onclick = async e => {
 const blogIdOf = u => { u = String(u || ""); const m = /^https?:\/\/(?:m\.)?blog\.naver\.com\/(?:[^?#]*[?&]blogId=)?([A-Za-z0-9_-]{2,40})(?:[/?#&]|$)/i.exec(u) || /^https?:\/\/(?:m\.)?blog\.naver\.com\/[^?#]*\?(?:[^#]*&)?blogId=([A-Za-z0-9_-]{2,40})/i.exec(u); return m ? m[1] : ""; };
 const smBtn = u => { const id = blogIdOf(u); return id ? ` <button type="button" class="sm-go" data-sm="${id}" title="블로그 아이디를 복사하고 슈퍼멤버스 순위 조회 화면을 열어요">지수 보기</button>` : ""; };
 let apLv = {};   // 신청 id → 신청자 레벨
-let apRvOk = false, apRv = {};   // 신청 id → 후기 제출(주소·상태)
+let apRvOk = false, apRv = {}, apDl = {};   // apDl: 체험단 id → 후기 작성 마감일
+const kstToday = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const ddayOf = dl => dl ? Math.round((new Date(dl + "T00:00:00Z") - new Date(kstToday() + "T00:00:00Z")) / 864e5) : null;   // 남은 일수(오늘 0, 지남 음수)
+const ddayTxt = d => d == null ? "" : d < 0 ? "마감 " + (-d) + "일 지남" : d === 0 ? "오늘 마감" : "D-" + d;
+   // 신청 id → 후기 제출(주소·상태)
 let apNotes = {};   // 신청 id → 블로그 메모(순위·상위 %·분야 비율)
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
@@ -245,6 +249,7 @@ async function loadApps() {
   apRows = data || [];
   const nr = await sb.rpc("admin_blog_notes");     // 43 SQL 전이면 메모 없이 그대로 보여줌
   apNotes = {}; ((nr && nr.data) || []).forEach(n => { apNotes[n.application_id] = n; });
+  { const cs = await sb.from("campaigns").select("id,review_deadline").limit(2000); apDl = {}; ((cs && cs.data) || []).forEach(c => { apDl[c.id] = c.review_deadline; }); }
   { const rv = await sb.rpc("admin_reviews"); apRvOk = !!rv && !rv.error; apRv = {}; ((rv && rv.data) || []).forEach(r => { apRv[r.application_id] = r; }); }   // 56 SQL 전이면 후기 칸은 비어 있음
   { const lv = await sb.rpc("applicant_levels", { p_campaign: null }); apLv = {}; ((lv && lv.data) || []).forEach(r => { apLv[r.application_id] = r; }); }
   drawApps();
@@ -259,14 +264,24 @@ const rvCell = a => {   // 후기 칸: 선정된 사람이 후기 주소를 내�
   if (!apRvOk) return '<span class="muted" title="56 SQL 실행 후 표시돼요">-</span>';   // 후기 정보를 못 불러왔을 땐 '대기'로 잘못 보이지 않게 비움
   if (r) { const [t, k] = RV_ST[r.review_status] || RV_ST.submitted, u = /^https?:\/\//.test(r.url || "") ? r.url : "";
     return `${u ? `<a class="tag ${k} rv-open" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${t} ↗</a>` : `<span class="tag ${k}">${t}</span>`}<br><small class="muted">${esc(full(r.submitted_at))}</small>${r.review_status === "revision" && r.revision_note ? `<br><small class="muted">${esc(r.revision_note)}</small>` : ""}`; }
-  return a.status === "selected" ? '<span class="tag mid">후기 대기</span>' : '<span class="muted">-</span>';
+  if (a.status !== "selected") return '<span class="muted">-</span>';
+  const d = ddayOf(apDl[a.campaign_id]);   // 후기 작성 마감일이 가까우면(3일 이내) 빨갛게
+  return `<span class="tag ${d != null && d <= 3 ? "bad" : "mid"}">후기 대기</span>${d != null ? `<br><small class="${d <= 3 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
 };
 const apSearch = () => { const q = $("ap-q").value.trim().toLowerCase(); return apRows.filter(a => !q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)); };
-const apFiltered = () => apSearch().filter(a => !apTab || a.status === apTab);
+// 탭 조건: 후기 제출 = 선정된 사람 중 후기 주소를 낸 사람 / 후기 미제출 = 선정됐는데 아직 안 낸 사람 / 후기 독촉 필요 = 미제출이면서 마감 3일 이내(지난 것 포함)
+const apTabOk = (a, t) => {
+  if (!t) return true;
+  if (t === "rv_done") return a.status === "selected" && !!apRv[a.id];
+  if (t === "rv_wait" || t === "rv_urgent") { if (a.status !== "selected" || apRv[a.id]) return false; if (t === "rv_wait") return true; const d = ddayOf(apDl[a.campaign_id]); return d != null && d <= 3; }
+  return a.status === t;
+};
+const apFiltered = () => apSearch().filter(a => apTabOk(a, apTab));
 const noteSum = n => n ? `<div class="sm-sum">${[n.rank_no != null ? Number(n.rank_no).toLocaleString("ko-KR") + "위" : "", n.top_pct != null ? "상위 " + n.top_pct + "%" : "", (n.field_ratios || []).slice(0, 3).map(x => x.name + " " + x.pct + "%").join(" · "), n.memo || ""].filter(Boolean).map(esc).join(" · ")}</div>` : "";
 function drawApTabs() {   // 탭: 전체 / 대기 / 선정 / 탈락 (건수는 체험단 선택·검색 결과 기준)
   const base = apSearch(), n = s => base.filter(a => a.status === s).length;
   const tabs = [["", "전체", base.length], ["applied", "대기", n("applied")], ["selected", "선정", n("selected")], ["rejected", "탈락", n("rejected")]];
+  if (apRvOk) tabs.push(["rv_done", "후기 제출", base.filter(a => apTabOk(a, "rv_done")).length], ["rv_wait", "후기 미제출", base.filter(a => apTabOk(a, "rv_wait")).length], ["rv_urgent", "후기 독촉 필요", base.filter(a => apTabOk(a, "rv_urgent")).length]);
   $("ap-tabs").innerHTML = tabs.map(([v, t, c]) => `<button type="button" role="tab" aria-selected="${apTab === v}" class="${apTab === v ? "on" : ""}" data-t="${v}">${t} <b>${c}</b></button>`).join("");
 }
 $("ap-tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; apTab = b.dataset.t; drawApps(); };
@@ -275,7 +290,7 @@ function drawApps() {
   const rows = apFiltered(), el = $("apps");
   $("ap-count").textContent = `${rows.length}건` + (apRows.length >= 1000 ? " (최근 1,000건까지)" : "");
   $("a-empty").hidden = rows.length > 0; if (rows.length) $("a-empty").textContent = "";
-  if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = apTab ? `${({ applied: "대기 중인", selected: "선정된", rejected: "탈락한" })[apTab]} 신청이 없어요.` : "조건에 맞는 신청이 없어요."; return; }
+  if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = apTab ? `${({ applied: "대기 중인", selected: "선정된", rejected: "탈락한", rv_done: "후기를 제출한", rv_wait: "후기를 아직 내지 않은", rv_urgent: "후기 마감이 임박했는데 내지 않은" })[apTab]} 신청이 없어요.` : "조건에 맞는 신청이 없어요."; return; }
   const oxs = v => v == null ? "-" : v ? "O" : "X";
   el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th><th>후기</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";

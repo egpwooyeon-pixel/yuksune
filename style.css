@@ -933,3 +933,5 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 .rv-card-form input{min-height:46px;border-radius:10px;box-sizing:border-box}
 .rv-card-form input:focus{outline:2px solid #bcd0ff;border-color:var(--primary)}
 @media(max-width:480px){.rv-card-form{flex-direction:column}.rv-card-form button{width:100%}}
+
+.rv-urgent{color:#d6293e;font-weight:700}
