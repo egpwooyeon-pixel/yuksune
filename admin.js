@@ -29,7 +29,7 @@ async function init() {
   $("gate").hidden = true; $("app").hidden = false;
   const nick = p.nickname || u.email.split("@")[0];
   $("me-av").textContent = nick.slice(0, 1).toUpperCase(); $("me-name").textContent = nick; $("me-mail").textContent = u.email;
-  window.addEventListener("hashchange", route); route(); inqBadge();
+  window.addEventListener("hashchange", route); route(); inqBadge(); newBadges(); setInterval(newBadges, 60000);
 }
 
 function route() {
@@ -38,6 +38,7 @@ function route() {
   const name = ["dashboard", "members", "campaigns", "apps", "rank", "posts", "inq", "place", "seo", "ads"].includes(s) ? s : "dashboard";
   document.querySelectorAll("main section").forEach(x => x.hidden = x.id !== "s-" + name);
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.s === name));
+  if (NB[name]) { seenSet(name); const b = $("nb-" + name); if (b) b.hidden = true; }
   ({ dashboard: loadDash, members: () => { loadMembers(true); loadCommunity(); }, campaigns: loadCamps, apps: loadApps, rank: loadRank, posts: loadPosts, inq: loadInq, place: loadPlace, seo: loadSeo, ads: loadAds })[name]();
 }
 
@@ -805,3 +806,20 @@ $("adm-list").onclick = async e => {
   if (act === "toggle") { const { error } = await sb.from("ads").update({ active: !a.active }).eq("id", id); if (error) return alert("바꾸지 못했어요."); return loadAds(); }
   if (act === "del") { if (!confirm(`'${a.title}' 광고를 삭제할까요?`)) return; const { error } = await sb.from("ads").delete().eq("id", id); if (error) return alert("삭제하지 못했어요."); loadAds(); }
 };
+
+
+/* ---------- 왼쪽 메뉴 '새 글' 숫자 (마지막으로 그 메뉴를 연 이후 들어온 건수) ---------- */
+var NB = { members: 1, campaigns: 1, apps: 1 };
+var seenKey = n => "adm-seen-" + n;
+function seenGet(n) { try { const v = localStorage.getItem(seenKey(n)); if (v) return v; const now = new Date().toISOString(); localStorage.setItem(seenKey(n), now); return now; } catch (e) { return new Date(Date.now() - 864e5).toISOString(); } }
+function seenSet(n) { try { localStorage.setItem(seenKey(n), new Date().toISOString()); } catch (e) {} }
+function nbShow(n, c) { const b = $("nb-" + n); if (!b) return; const on = c > 0 && (location.hash || "#dashboard").slice(1).split("?")[0] !== n; b.hidden = !on; b.textContent = c > 99 ? "99+" : c; }
+async function newBadges() {
+  try {
+    const cnt = async (t, n) => { const r = await sb.from(t).select("id", { count: "exact", head: true }).gt("created_at", seenGet(n)); return r.error ? 0 : (r.count || 0); };
+    nbShow("members", await cnt("profiles", "members"));
+    nbShow("campaigns", await cnt("campaigns", "campaigns"));
+    const since = seenGet("apps"), r = await sb.rpc("admin_recent_applications", { lim: 200 });
+    nbShow("apps", r.error ? 0 : (r.data || []).filter(x => x.created_at > since).length);
+  } catch (e) { /* 배지는 부가 기능이라 실패해도 조용히 넘어감 */ }
+}

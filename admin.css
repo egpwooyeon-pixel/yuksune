@@ -89,6 +89,8 @@ button,input,select{font-family:inherit}
 
 .flt{display:flex;gap:8px}.flt select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;font-size:13px}
 #pend{cursor:pointer}
+#nav i.nb{background:#e8f1ff;color:#1d5fd6;margin-left:2px}
+#nav i[hidden]{display:none}
 
 .pn-dlg{border:0;border-radius:14px;padding:22px 24px;width:min(560px,94vw);max-height:90vh;overflow:auto}
 .pn-dlg::backdrop{background:rgba(0,0,0,.4)}
