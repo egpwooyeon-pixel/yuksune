@@ -257,3 +257,5 @@ button,input,select{font-family:inherit}
 tr.m-apps>td{background:#f7f9ff;padding:10px 14px}
 tr.m-apps table.apps{width:100%;border-collapse:collapse;font-size:12px}
 tr.m-apps table.apps th,tr.m-apps table.apps td{padding:6px 8px;text-align:left;white-space:nowrap;border-bottom:1px solid #e6eaf5}
+
+.rv-urgent{color:#d6293e;font-weight:700}
