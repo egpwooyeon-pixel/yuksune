@@ -265,15 +265,15 @@ const rvCell = a => {   // 후기 칸: 선정된 사람이 후기 주소를 내�
   if (r) { const [t, k] = RV_ST[r.review_status] || RV_ST.submitted, u = /^https?:\/\//.test(r.url || "") ? r.url : "";
     return `${u ? `<a class="tag ${k} rv-open" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="${esc(u)}">${t} ↗</a>` : `<span class="tag ${k}">${t}</span>`}<br><small class="muted">${esc(full(r.submitted_at))}</small>${r.review_status === "revision" && r.revision_note ? `<br><small class="muted">${esc(r.revision_note)}</small>` : ""}`; }
   if (a.status !== "selected") return '<span class="muted">-</span>';
-  const d = ddayOf(apDl[a.campaign_id]);   // 후기 작성 마감일이 가까우면(3일 이내) 빨갛게
-  return `<span class="tag ${d != null && d <= 3 ? "bad" : "mid"}">후기 대기</span>${d != null ? `<br><small class="${d <= 3 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
+  const d = ddayOf(apDl[a.campaign_id]);   // 후기 작성 마감일이 가까우면(5일 이내) 빨갛게
+  return `<span class="tag ${d != null && d <= 5 ? "bad" : "mid"}">후기 대기</span>${d != null ? `<br><small class="${d <= 5 ? "rv-urgent" : "muted"}">${esc(ddayTxt(d))}</small>` : ""}`;
 };
 const apSearch = () => { const q = $("ap-q").value.trim().toLowerCase(); return apRows.filter(a => !q || [a.applicant_name, a.contact, a.kakao_id, a.email, a.channel_url, a.biz, a.campaign_title, apShip(a), a.message].join(" ").toLowerCase().includes(q)); };
-// 탭 조건: 후기 제출 = 선정된 사람 중 후기 주소를 낸 사람 / 후기 미제출 = 선정됐는데 아직 안 낸 사람 / 후기 독촉 필요 = 미제출이면서 마감 3일 이내(지난 것 포함)
+// 탭 조건: 후기 제출 = 선정된 사람 중 후기 주소를 낸 사람 / 후기 미제출 = 선정됐는데 아직 안 낸 사람 / 후기 독촉 필요 = 미제출이면서 마감 5일 이내(지난 것 포함)
 const apTabOk = (a, t) => {
   if (!t) return true;
   if (t === "rv_done") return a.status === "selected" && !!apRv[a.id];
-  if (t === "rv_wait" || t === "rv_urgent") { if (a.status !== "selected" || apRv[a.id]) return false; if (t === "rv_wait") return true; const d = ddayOf(apDl[a.campaign_id]); return d != null && d <= 3; }
+  if (t === "rv_wait" || t === "rv_urgent") { if (a.status !== "selected" || apRv[a.id]) return false; if (t === "rv_wait") return true; const d = ddayOf(apDl[a.campaign_id]); return d != null && d <= 5; }
   return a.status === t;
 };
 const apFiltered = () => apSearch().filter(a => apTabOk(a, apTab));
