@@ -62,6 +62,9 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   const note = document.createElement("p"); note.className = "notice-box"; note.textContent = "종류(블로그·인스타 등)와 진행 방식(방문·배송)은 바꿀 수 없어요. 사진은 새로 고를 때만 바뀌어요.";
   form.insertBefore(note, form.children[1]);
 }
+/* 메일 초대 링크(?invite=코드): 코드를 기억해 뒀다가 로그인한 뒤 광고주 인증을 자동으로 승인받아요 (SQL 057) */
+const INVITE = (() => { try { const q = new URLSearchParams(location.search).get("invite"); if (q) localStorage.setItem("woori-invite", q.slice(0, 64)); return localStorage.getItem("woori-invite") || ""; } catch (e) { return new URLSearchParams(location.search).get("invite") || ""; } })();
+const INVITE_ERR = { bad_code: "초대 링크가 만료됐거나 올바르지 않아요.", rejected: "광고주 인증이 제한된 계정이에요.", no_profile: "회원 정보를 찾지 못했어요." };
 const COPY_ID = new URLSearchParams(location.search).get("copy") || "";   // 재등록 모드: register.html?copy=<지난 체험단 id>
 let copyPhoto = null, copyDetail = null;
 async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 체험단)을 복사해서 새 체험단으로 올림. 신청자·선정 내용은 가져오지 않음
@@ -88,7 +91,13 @@ async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 �
   const { data: p } = await sb.from("profiles").select("business_status,business_note,role").eq("id", user.id).maybeSingle();
   if (EDIT_ID) return startEdit(p && p.role);   // 수정 모드: 작성자 본인 또는 운영자 (운영자가 먼저 걸러지지 않게 이 줄이 위에 있어야 해요)
   if (p && p.role === "admin") { if (COPY_ID) await startCopy("admin"); return; }      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
-  const st = p ? p.business_status : "none";
+  let st = p ? p.business_status : "none";
+  let inviteMsg = "";
+  if (st !== "approved" && st !== "rejected" && INVITE) {      // 초대 링크로 들어온 사장님: 사업자 인증 없이 바로 승인
+    const { data: iv, error: ie } = await sb.rpc("redeem_biz_invite", { p_code: INVITE });
+    if (!ie && iv && iv.ok) { st = "approved"; try { localStorage.removeItem("woori-invite"); } catch (e) {} }
+    else inviteMsg = (iv && INVITE_ERR[iv.error]) || "초대 링크를 확인하지 못했어요. 아래 방법으로 인증해 주세요.";
+  }
   if (st === "approved") {                                   // 페널티로 등록이 정지 중인지 확인
     const { data: pen } = await sb.from("advertiser_events").select("suspended_until").eq("owner_id", user.id).eq("kind", "penalty").not("suspended_until", "is", null);
     const now = new Date(), act = (pen || []).map(x => x.suspended_until).filter(v => v === "infinity" || new Date(v) > now);
@@ -101,7 +110,7 @@ async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 �
   const msg = { none: "체험단은 <b>광고주 인증을 마친 사장님</b>만 등록할 수 있어요. <a href=\"biz.html\"><b>광고주 인증하러 가기 →</b></a> (사업자등록번호·대표자 이름만 입력하면 바로 돼요)",
     pending: "이전에 낸 서류를 확인하는 중이에요. <a href=\"biz.html\"><b>사업자등록번호·대표자 이름을 입력하면 바로 인증돼요 →</b></a>",
     rejected: "광고주 인증이 제한된 계정이에요." + (p && p.business_note ? " 사유: " + esc(p.business_note) : "") + " 운영자에게 문의해 주세요. <a href=\"biz.html\">상태 보기</a>" };
-  lock(msg[st] || msg.none);
+  lock((inviteMsg ? inviteMsg + "<br>" : "") + (msg[st] || msg.none));
 })();
 
 form.addEventListener("submit", async e => {
