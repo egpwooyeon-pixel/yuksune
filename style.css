@@ -940,3 +940,15 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 input[type=file]{font-size:13px;color:var(--muted,#6b7280)}
 input[type=file]::file-selector-button{margin-right:12px;padding:8px 16px;border:0;border-radius:8px;background:#eef4ff;color:#1d5fd6;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;transition:background .15s}
 input[type=file]:hover::file-selector-button{background:#dce9ff}
+
+/* 체험단 등록 폼: 한 줄 4칸 배치, 필수 표시, 안내 박스 */
+.reg{max-width:820px}
+.reg .reg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.reg label.req .lt::after{content:"*";color:#e5484d;margin-left:3px}
+.reg label.req small{display:inline}
+.reg textarea:disabled{background:#f4f5f7;color:#8a8f98}
+.reg-rules{margin:4px 0 18px;padding:16px 18px 16px 34px;background:#eef2ff;border:1px solid #d5ddff;border-radius:8px;font-size:13px;line-height:1.7;color:#333}
+.reg-rules li{margin-bottom:6px}.reg-rules li:last-child{margin-bottom:0}
+.reg-rules .warn{color:#b3261e}
+.reg-band{margin:6px 0 18px;padding:14px 16px;background:#eef2ff;border:1px solid #d5ddff;border-radius:8px;font-weight:700;font-size:14px}
+@media(max-width:640px){.reg .reg-grid{grid-template-columns:1fr 1fr}.reg .row.two{grid-template-columns:1fr}}

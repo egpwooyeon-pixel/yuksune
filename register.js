@@ -14,6 +14,9 @@ const syncMode = () => {      // 배송형: 지역·분야 칸을 숨기고, 제
   const ship = form.mode.value === "배송형";
   $("rc-row").hidden = ship;
   $("reward-label").textContent = ship ? "제공 서비스/물품" : "제공 혜택";
+  const vn = $("visit-notes");   // 방문 예약: 배송형은 해당 없음
+  if (ship) { if (!vn.disabled) vn.dataset.prev = vn.value; vn.value = "해당없음"; vn.disabled = true; }
+  else if (vn.disabled) { vn.disabled = false; vn.value = vn.dataset.prev || ""; }
   $("reward").placeholder = ship ? "예) 닥터언 프로 혈행엔 EPA 900 rTG 오메가3 30일분, 35,000원" : "예) 음료 2잔 + 디저트";
 };
 form.mode.addEventListener("change", () => { syncVisit(); syncMode(); }); syncVisit(); syncMode();
@@ -51,8 +54,9 @@ let user = null;
 function fillFrom(c) {   // 기존 체험단 내용을 입력칸에 채움 (수정·재등록 공통)
   const set = (n, v) => { const el = form.elements[n]; if (el && v != null) el.value = v; };
   ["type", "mode", "region", "cat", "biz", "title", "reward", "slots", "deadline", "mission", "visit_start", "visit_end", "max_party", "address", "visit_times", "visit_notes",
-   "notice", "keywords", "shipping_info", "product_url", "review_deadline", "mission_photos", "mission_chars"].forEach(n => set(n, c[n]));
+   "notice", "shipping_info", "product_url", "review_deadline", "mission_photos", "mission_chars"].forEach(n => set(n, c[n]));
   set("place", c.place_url); set("desc", c.description);
+  { const ks = (c.keywords || "").split(",").map(k => k.trim()).filter(Boolean); set("kw_main", ks[0] || ""); set("kw_sub", ks.slice(1).join(", ")); }
   const wd = (c.visit_weekdays || "").split(","); form.querySelectorAll('input[name="wd"]').forEach(x => { x.checked = wd.includes(x.value); });
   form.mission_link.checked = !!c.mission_link; form.mission_video.checked = !!c.mission_video;
 }
@@ -92,6 +96,7 @@ async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 �
   user = data.session && data.session.user;
   if (!user) return location.replace("login.html?next=" + encodeURIComponent("register.html" + location.search));
   const { data: p } = await sb.from("profiles").select("business_status,business_note,role").eq("id", user.id).maybeSingle();
+  if (EDIT_ID) form.elements.kw_main.required = false;   // 예전에 올린 체험단은 키워드가 없을 수 있어요
   if (EDIT_ID) return startEdit(p && p.role);   // 수정 모드: 작성자 본인 또는 운영자 (운영자가 먼저 걸러지지 않게 이 줄이 위에 있어야 해요)
   if (p && p.role === "admin") { if (COPY_ID) await startCopy("admin"); return; }      // 운영자는 광고주 인증 없이 등록 가능 (체험단 주인은 운영자 계정)
   const st = p ? p.business_status : "none";
@@ -114,6 +119,8 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   const btn = form.querySelector(".submit"); btn.disabled = true;
   const d = Object.fromEntries(new FormData(form));
+  d.keywords = [d.kw_main, d.kw_sub].map(k => (k || "").trim()).filter(Boolean).join(", ");
+  d.reward = (d.reward || "").replace(/\s*\n\s*/g, " ");
   if (EDIT_ID) { d.type = form.elements.type.value; d.mode = form.elements.mode.value; }   // 잠긴 칸은 FormData 에 안 실려서 직접 읽음
   try {
     const upload = async blob => {

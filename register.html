@@ -21,27 +21,43 @@
   <form class="panel reg" id="reg-form">
     <p class="notice-box" id="gate" hidden></p>
 
-    <div class="row two">
-      <label>체험단 종류
+    <div class="reg-grid">
+      <label class="req"><span class="lt">체험단 종류</span>
         <select name="type"><option value="블로그">블로그</option><option value="인스타">인스타그램</option><option value="유튜브">유튜브</option><option value="구매평">구매평</option></select></label>
-      <label>진행 방식
+      <label class="req"><span class="lt">진행 방식</span>
         <select name="mode" id="mode"><option>방문형</option><option>배송형</option></select></label>
+      <label class="req"><span class="lt">모집 마감일</span> <input name="deadline" type="date" required></label>
+      <label class="req"><span class="lt">모집 인원</span> <input name="slots" type="number" min="1" max="999" value="5" required placeholder="숫자"></label>
     </div>
 
     <div class="row two" id="rc-row">
-      <label>지역
+      <label class="req"><span class="lt">지역</span>
         <select name="region" id="region"><option>서울</option><option>경기</option><option>인천</option><option>강원</option><option>대전</option><option>세종</option><option>충남</option><option>충북</option><option>부산</option><option>울산</option><option>경남</option><option>경북</option><option>대구</option><option>광주</option><option>전남</option><option>전북</option><option>제주</option></select></label>
-      <label>분야
+      <label class="req"><span class="lt">분야</span>
         <select name="cat"><option>맛집</option><option>카페</option><option>뷰티</option><option>숙박</option><option>놀이</option><option>생활</option><option>기타</option></select></label>
     </div>
 
-    <label>업체명 <input name="biz" required maxlength="20" placeholder="예) 성수루프"></label>
-    <label>모집글 제목 <input name="title" required maxlength="60" placeholder="예) 성수동 루프탑 카페 신메뉴 체험단 모집"></label>
-    <label><span id="reward-label">제공 혜택</span> <input name="reward" id="reward" required maxlength="80" placeholder="예) 음료 2잔 + 디저트"></label>
+    <label class="req"><span class="lt">업체명</span> <input name="biz" required maxlength="20" placeholder="예) 성수루프"></label>
+    <label class="req"><span class="lt">모집글 제목</span> <input name="title" required maxlength="60" placeholder="예) 성수동 루프탑 카페 신메뉴 체험단 모집"></label>
+
+    <label id="place-row">주소 URL <small>(선택) 네이버 플레이스·지도 등 관련 주소를 붙여 넣어 주세요. https:// 없이 써도 돼요.</small>
+      <input name="place" type="text" inputmode="url" placeholder="예) naver.me/... 또는 map.naver.com/..."></label>
+    <label id="product-row">주소 URL <small>(선택) 스마트스토어 등 상품 정보 주소를 붙여 넣어 주세요. https:// 없이 써도 돼요.</small>
+      <input name="product_url" type="text" inputmode="url" placeholder="예) smartstore.naver.com/..."></label>
+
+    <label class="req"><span class="lt" id="reward-label">제공 혜택</span>
+      <textarea name="reward" id="reward" required rows="2" maxlength="80" placeholder="예) 음료 2잔 + 디저트"></textarea></label>
 
     <div class="row two">
-      <label>모집 인원 <input name="slots" type="number" min="1" max="999" value="5" required></label>
-      <label>모집 마감일 <input name="deadline" type="date" required></label>
+      <label class="req"><span class="lt">메인 키워드</span> <input name="kw_main" required maxlength="40" placeholder="메인키워드"></label>
+      <label>서브 키워드 <input name="kw_sub" maxlength="60" placeholder="서브키워드 (쉼표로 구분)"></label>
+    </div>
+
+    <div class="row two">
+      <label>필수 정보 <small>(기본양식)</small>
+        <textarea name="mission" rows="4" maxlength="300" placeholder="포스팅 시 필수 정보&#10;ex) 사진 최소 15장 이상, 동영상 1개, 텍스트 1500자 이상 작성해 주세요."></textarea></label>
+      <label id="vn-row">방문 예약 <small>(기본양식)</small>
+        <textarea name="visit_notes" id="visit-notes" rows="4" maxlength="1500" placeholder="매일 OO시~OO시&#10;연중무휴&#10;제안 인원: 블로거 포함 총 OO인&#10;100% 예약제 (최소 OO일 전에 예약 문자 후 방문 시간 조율)&#10;주차장은 OOO주차장에 주차하시고 방문해 주세요."></textarea></label>
     </div>
 
     <div id="visit-box">
@@ -54,18 +70,11 @@
       <fieldset class="ox"><legend>방문 가능 요일 <small>(아무것도 안 고르면 모든 요일)</small></legend>
         <label><input type="checkbox" name="wd" value="1"> 월</label><label><input type="checkbox" name="wd" value="2"> 화</label><label><input type="checkbox" name="wd" value="3"> 수</label><label><input type="checkbox" name="wd" value="4"> 목</label><label><input type="checkbox" name="wd" value="5"> 금</label><label><input type="checkbox" name="wd" value="6"> 토</label><label><input type="checkbox" name="wd" value="0"> 일</label></fieldset>
       <label>방문 가능 시간대 <small>(쉼표로 구분, 비우면 신청자가 직접 입력)</small> <input name="visit_times" maxlength="80" placeholder="11:00, 14:00, 16:00"></label>
-      <label>방문 및 예약 안내 <small>(선택)</small> <textarea name="visit_notes" rows="4" maxlength="1500" placeholder="예) 방문 전 예약 필수, 노쇼 시 패널티, 주차 안내 등"></textarea></label>
     </div>
 
-    <label>추가 미션 <small>(선택 · 예: 방문 후 24시간 내 후기 작성)</small>
-      <input name="mission" maxlength="100"></label>
-    <p class="muted small" style="margin-top:-8px">※ 대가를 받고 작성하는 후기에는 <b>광고·협찬 표기</b>가 필요합니다. 추가 미션에 표기 문구를 넣어 주세요.</p>
-
     <details class="reg-more">
-      <summary>상세 안내 입력 (선택)</summary>
-      <label>키워드 <small>(쉼표로 구분)</small> <input name="keywords" maxlength="100" placeholder="맛집, 서울맛집, 체험단"></label>
+      <summary>후기 조건 자세히 설정 (선택)</summary>
       <label>배송 안내 <small>(배송형일 때)</small> <textarea name="shipping_info" rows="3" maxlength="800"></textarea></label>
-      <label id="product-row">상품정보 주소 <small>(배송형 · 선택)</small> <input name="product_url" type="text" inputmode="url" placeholder="예) smartstore.naver.com/... (https:// 없이 써도 돼요)"></label>
       <label>후기 작성 마감일 <input name="review_deadline" type="date"></label>
       <div class="row two">
         <label>사진 최소 장수 <input name="mission_photos" type="number" min="0" max="100" placeholder="예) 15"></label>
@@ -74,21 +83,25 @@
       <fieldset class="ox"><legend>미션 조건</legend>
         <label><input type="checkbox" name="mission_link"> 링크 첨부</label>
         <label><input type="checkbox" name="mission_video"> 동영상 또는 GIF</label></fieldset>
-      <label>상세 이미지 <small>(포스터 등, 선택)</small> <input id="detail-photo" type="file" accept="image/*"></label>
     </details>
 
-    <label id="place-row">네이버 플레이스 주소 <small>(방문형 · 선택)</small>
-      <input name="place" type="text" inputmode="url" placeholder="예) naver.me/... 또는 map.naver.com/... (https:// 없이 써도 돼요)"></label>
+    <ol class="reg-rules">
+      <li>대가를 받고 작성하는 후기에는 <b>광고·협찬 표기</b>가 필요합니다. 필수 정보에 표기 문구를 넣어 주세요.</li>
+      <li>신청자는 광고주가 <b>직접 선정</b>합니다.</li>
+      <li class="warn">마감일까지 신청자를 <b>한 명도 선정하지 않으면</b> 미선정횟수가 부과되고, 5회가 쌓이면 페널티(등록 정지)가 적용돼요. <a href="penalty.html"><b>정책 보기 →</b></a></li>
+      <li>후기는 게시일로부터 <b>6개월까지 2차 활용</b>할 수 있다는 동의를 신청자에게 받습니다.</li>
+      <li>구매평 체험단은 포인트가 지급되지 않습니다.</li>
+    </ol>
+
+    <div class="reg-band">📣 캠페인 이미지와 기타 추가 설명을 넣어 주세요</div>
 
     <label>대표 사진
       <input id="photo" type="file" accept="image/*"></label>
     <div class="preview" id="preview" hidden></div>
-
+    <label>상세 이미지 <small>(포스터 등, 선택)</small> <input id="detail-photo" type="file" accept="image/*"></label>
     <label>상세 안내 <small>(방문 가능 시간, 작성 조건 등)</small>
-      <textarea name="desc" rows="5" maxlength="1000"></textarea></label>
+      <textarea name="desc" rows="6" maxlength="1000"></textarea></label>
 
-    <p class="notice-box small">⚠ 마감일까지 신청자를 <b>한 명도 선정하지 않으면</b> 미선정횟수가 부과되고, 5회가 쌓이면 페널티(등록 정지)가 적용돼요. <a href="penalty.html"><b>정책 보기 →</b></a></p>
-    <p class="muted small">신청자는 광고주가 직접 선정합니다. 후기는 게시일로부터 <b>6개월까지 2차 활용</b>할 수 있다는 동의를 신청자에게 받습니다. 구매평 체험단은 포인트가 지급되지 않습니다.</p>
     <button class="btn-primary submit" type="submit">등록하기</button>
   </form>
 </main>
