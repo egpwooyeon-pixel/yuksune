@@ -26,7 +26,7 @@ const mockSb = () => {
   async function audit(name, url, w, steps) {
     const p = await b.newPage({ viewport: { width: w, height: 900 } });
     await p.route('**/supabase-js*', r => r.abort());
-    await p.route('**/landing-config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.LANDING=' + JSON.stringify(ALL_ON) + ';' }));
+    if (!url.includes('?pricing=preview')) await p.route('**/landing-config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.LANDING=' + JSON.stringify(ALL_ON) + ';' }));
     await p.route('**/cdn.jsdelivr.net/**', r => r.abort());           // 외부 글꼴·스크립트 없이 (오프라인 환경)
     await p.addInitScript(mockSb);
     await p.goto(ROOT + url); await p.waitForTimeout(500);
@@ -39,6 +39,7 @@ const mockSb = () => {
   const diag = async p => { await p.fill('#f-name', '샘플'); await p.click('#go'); await p.waitForTimeout(400); };
   for (const w of [1280, 390]) {
     await audit('landing', 'landing.html', w);
+    await audit('landing(pricing preview)', 'landing.html?pricing=preview', w);
     await audit('diagnose(all-on)', 'diagnose.html', w);
     await audit('diagnose(report)', 'diagnose.html', w, diag);
     await audit('overseas-report', 'overseas-report.html', w);
