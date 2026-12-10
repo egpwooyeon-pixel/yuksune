@@ -56,7 +56,7 @@ $("more").onclick = () => { state.shown += 12; render(); };
 function resetFilters() { Object.assign(state, { region: "", cat: "", ch: "", mode: "", sort: "", q: "", shown: 12 }); $("f-cat").value = $("f-ch").value = $("f-mode").value = $("f-sort").value = ""; drawChips(); render(); }
 
 const regionOK = c => !state.region || (state.region === "배송형" ? c.mode === "배송형"
-  : c.region === state.region || (c.region === "수도권" && METRO.includes(state.region)) || (c.region === "지방" && !METRO.includes(state.region) && state.region !== "제주"));
+  : c.mode !== "배송형" && (c.region === state.region || (c.region === "수도권" && METRO.includes(state.region)) || (c.region === "지방" && !METRO.includes(state.region) && state.region !== "제주")));
 const inTab = c => state.tab === "all" || (state.tab === "new" ? c.isNew : c.days >= 0 && c.days <= SOON);
 const byNew = (a, b) => new Date(b.created_at) - new Date(a.created_at);
 

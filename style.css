@@ -935,3 +935,8 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 @media(max-width:480px){.rv-card-form{flex-direction:column}.rv-card-form button{width:100%}}
 
 .rv-urgent{color:#d6293e;font-weight:700}
+
+/* 파일 선택: 기본 회색 버튼 대신 앱 스타일 버튼 */
+input[type=file]{font-size:13px;color:var(--muted,#6b7280)}
+input[type=file]::file-selector-button{margin-right:12px;padding:8px 16px;border:0;border-radius:8px;background:#eef4ff;color:#1d5fd6;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;transition:background .15s}
+input[type=file]:hover::file-selector-button{background:#dce9ff}

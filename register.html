@@ -28,7 +28,7 @@
         <select name="mode" id="mode"><option>방문형</option><option>배송형</option></select></label>
     </div>
 
-    <div class="row two">
+    <div class="row two" id="rc-row">
       <label>지역
         <select name="region" id="region"><option>서울</option><option>경기</option><option>인천</option><option>강원</option><option>대전</option><option>세종</option><option>충남</option><option>충북</option><option>부산</option><option>울산</option><option>경남</option><option>경북</option><option>대구</option><option>광주</option><option>전남</option><option>전북</option><option>제주</option></select></label>
       <label>분야
@@ -37,7 +37,7 @@
 
     <label>업체명 <input name="biz" required maxlength="20" placeholder="예) 성수루프"></label>
     <label>모집글 제목 <input name="title" required maxlength="60" placeholder="예) 성수동 루프탑 카페 신메뉴 체험단 모집"></label>
-    <label>제공 혜택 <input name="reward" required maxlength="40" placeholder="예) 음료 2잔 + 디저트"></label>
+    <label><span id="reward-label">제공 혜택</span> <input name="reward" id="reward" required maxlength="80" placeholder="예) 음료 2잔 + 디저트"></label>
 
     <div class="row two">
       <label>모집 인원 <input name="slots" type="number" min="1" max="999" value="5" required></label>
@@ -63,7 +63,6 @@
 
     <details class="reg-more">
       <summary>상세 안내 입력 (선택)</summary>
-      <label>안내 문구 <small>(상세 페이지 위쪽에 눈에 띄게 표시)</small> <textarea name="notice" rows="3" maxlength="600"></textarea></label>
       <label>키워드 <small>(쉼표로 구분)</small> <input name="keywords" maxlength="100" placeholder="맛집, 서울맛집, 체험단"></label>
       <label>배송 안내 <small>(배송형일 때)</small> <textarea name="shipping_info" rows="3" maxlength="800"></textarea></label>
       <label id="product-row">상품정보 주소 <small>(배송형 · 선택)</small> <input name="product_url" type="text" inputmode="url" placeholder="예) smartstore.naver.com/... (https:// 없이 써도 돼요)"></label>
