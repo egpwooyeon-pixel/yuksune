@@ -50,9 +50,9 @@ end $$;
 revoke all on function public.redeem_biz_invite(text) from public, anon;
 grant execute on function public.redeem_biz_invite(text) to authenticated;
 
--- 메일용 초대 코드 1개 만들기 (최대 3000명, 30일 뒤 만료). 나중에 끄려면: update public.biz_invites set active = false where code = '코드';
+-- 메일용 초대 코드 1개 만들기 (최대 300명, 90일 뒤 만료). 나중에 끄려면: update public.biz_invites set active = false where code = '코드';
 insert into public.biz_invites (code, label, max_uses, expires_at)
-select substr(md5(random()::text || clock_timestamp()::text), 1, 10), '메일 초대 1차', 3000, now() + interval '30 days'
+select substr(md5(random()::text || clock_timestamp()::text), 1, 10), '메일 초대 1차', 300, now() + interval '90 days'
 where not exists (select 1 from public.biz_invites where label = '메일 초대 1차')
 ;
 select code as "메일 링크에 붙일 코드", max_uses as "최대 사용", expires_at as "만료일", active as "사용 가능" from public.biz_invites order by created_at desc;
