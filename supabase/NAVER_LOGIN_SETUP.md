@@ -10,7 +10,7 @@
 1. 네이버 개발자센터 > Application 등록 > 사용 API **네이버 로그인**, 제공 정보는 **회원이름 정도만 선택해도 충분**(우리는 고유 ID만 써요).
 2. **Callback URL**: `https://<프로젝트>.supabase.co/functions/v1/naver-auth`  (현재: `https://yslmnvsetuzxytevydbw.supabase.co/functions/v1/naver-auth`)
 3. Supabase > Edge Functions > Secrets 에 등록 (값은 채팅·코드에 적지 마세요)
-   - `NAVER_LOGIN_CLIENT_ID`, `NAVER_LOGIN_CLIENT_SECRET`, `SITE_URL` (예: `https://woori-chehumdan.netlify.app`)
+   - `NAVER_LOGIN_CLIENT_ID`, `NAVER_LOGIN_CLIENT_SECRET`, `SITE_URL` (예: `https://wereview.kr`)
 4. `naver-auth` 함수 배포, **Verify JWT 는 끔** (네이버가 로그인 없이 되돌려 보내는 주소라서). 로그인 연결(link)은 함수 안에서 로그인 여부를 직접 확인해요.
 5. 도메인을 바꾸면 `SITE_URL` 만 바꾸면 돼요.
 

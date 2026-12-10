@@ -8,7 +8,7 @@
 //   · 기존 회원과의 연결은 '로그인한 본인이 마이페이지에서 직접 연결(link)'할 때만.
 //   · Client Secret·액세스 토큰은 서버에서만 쓰고 화면/로그/주소에 내보내지 않음.
 //   · 네이버 로그인은 블로그 소유 인증이 아님 (블로그 주소는 별도 등록, 항상 '등록된 블로그'로만 표시).
-// 필요한 비밀값(Edge Functions > Secrets): NAVER_LOGIN_CLIENT_ID, NAVER_LOGIN_CLIENT_SECRET, SITE_URL (예: https://woori-chehumdan.netlify.app)
+// 필요한 비밀값(Edge Functions > Secrets): NAVER_LOGIN_CLIENT_ID, NAVER_LOGIN_CLIENT_SECRET, SITE_URL (예: https://wereview.kr)
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY 는 Supabase 가 자동으로 넣어 줍니다. 'Verify JWT' 는 끄세요(콜백은 로그인 없이 호출됨).
 // 아직 실제 네이버·Supabase 에서 실행해 검증하지 않은 초안입니다 (로직은 모의 서버로 시험함).
 
