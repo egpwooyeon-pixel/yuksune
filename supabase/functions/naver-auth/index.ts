@@ -127,7 +127,11 @@ export async function handle(req: Request, deps: any) {
 function realDeps() {
   const env = (k: string) => (globalThis as any).Deno.env.get(k);
   const URL_ = env("SUPABASE_URL"), KEY = env("SUPABASE_SERVICE_ROLE_KEY");
-  const H = { apikey: KEY, authorization: `Bearer ${KEY}`, "content-type": "application/json" };
+  // 새 형식 키(sb_secret_...)는 JWT 가 아니라서 authorization 에 넣으면 거절될 수 있음 → apikey 로만 보냄
+  const KEYFMT = String(KEY || "").startsWith("eyJ") ? "jwt" : String(KEY || "").startsWith("sb_") ? "sbkey" : "unk";
+  const H: Record<string, string> = KEYFMT === "jwt"
+    ? { apikey: KEY, authorization: `Bearer ${KEY}`, "content-type": "application/json" }
+    : { apikey: KEY, "content-type": "application/json" };
   const rest = (path: string, init: RequestInit = {}) => fetch(`${URL_}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
   const nowIso = () => new Date().toISOString();
   return {
@@ -139,7 +143,7 @@ function realDeps() {
     async insertState(row: any) {
       await rest(`oauth_states?expires_at=lt.${encodeURIComponent(nowIso())}`, { method: "DELETE" });   // 만료된 것 정리
       const r = await rest("oauth_states", { method: "POST", body: JSON.stringify(row) });
-      if (!r.ok) throw new Error("state_failed_" + r.status);
+      if (!r.ok) throw new Error("state_failed_" + r.status + "_" + KEYFMT);
     },
     async consumeState(state: string) {
       const r = await rest(`oauth_states?state=eq.${state}&used=eq.false&expires_at=gt.${encodeURIComponent(nowIso())}`, {
