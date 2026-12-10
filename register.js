@@ -10,7 +10,13 @@ dl.min = today.toISOString().slice(0, 10);
 dl.value = new Date(today.getTime() + 14 * 864e5).toISOString().slice(0, 10);
 
 const syncVisit = () => { const v = form.mode.value === "방문형"; $("visit-box").hidden = !v; $("place-row").hidden = !v; $("product-row").hidden = v; };   // 방문형: 플레이스 주소 / 배송형: 상품정보 주소
-form.mode.addEventListener("change", syncVisit); syncVisit();
+const syncMode = () => {      // 배송형: 지역·분야 칸을 숨기고, 제공 혜택을 '제공 서비스/물품' 으로
+  const ship = form.mode.value === "배송형";
+  $("rc-row").hidden = ship;
+  $("reward-label").textContent = ship ? "제공 서비스/물품" : "제공 혜택";
+  $("reward").placeholder = ship ? "예) 닥터언 프로 혈행엔 EPA 900 rTG 오메가3 30일분, 35,000원" : "예) 음료 2잔 + 디저트";
+};
+form.mode.addEventListener("change", () => { syncVisit(); syncMode(); }); syncVisit(); syncMode();
 
 // 사진: 가로 800px 이하 JPEG 로 줄이기
 function resize(file) {
@@ -58,7 +64,7 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   dl.removeAttribute("min");
   fillFrom(c);
   form.elements.type.disabled = true; form.elements.mode.disabled = true;     // 신청자가 있을 수 있어 종류·방식은 못 바꿈
-  syncVisit();
+  syncVisit(); syncMode();
   const note = document.createElement("p"); note.className = "notice-box"; note.textContent = "종류(블로그·인스타 등)와 진행 방식(방문·배송)은 바꿀 수 없어요. 사진은 새로 고를 때만 바뀌어요.";
   form.insertBefore(note, form.children[1]);
 }
@@ -75,7 +81,7 @@ async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 �
   form.review_deadline.value = "";
   if (c.visit_end && c.visit_end < today) { form.visit_start.value = ""; form.visit_end.value = ""; }   // 지난 방문 기간은 비움
   copyPhoto = c.photo_url || null; copyDetail = c.detail_photo_url || null;
-  syncVisit();
+  syncVisit(); syncMode();
   const note = document.createElement("p"); note.className = "notice-box";
   note.textContent = "지난 체험단의 내용을 불러왔어요. 신청자 정보는 가져오지 않아요. 모집 마감일과 방문 가능 기간을 꼭 새로 확인해 주세요." + (copyPhoto ? " 대표 사진은 그대로 쓰이고, 새로 고르면 바뀌어요." : "");
   form.insertBefore(note, form.children[1]);
@@ -120,7 +126,7 @@ form.addEventListener("submit", async e => {
     const detail_photo_url = detailBlob ? await upload(detailBlob) : (COPY_ID ? copyDetail : null);
     const visit = d.mode === "방문형";
     const row = {
-      owner_id: user.id, type: d.type, mode: d.mode, region: d.region, cat: d.cat,
+      owner_id: user.id, type: d.type, mode: d.mode, region: visit || EDIT_ID ? d.region : "서울", cat: visit || EDIT_ID ? d.cat : "기타",
       biz: d.biz.trim(), title: d.title.trim(), reward: d.reward.trim(), slots: +d.slots, deadline: d.deadline,
       place_url: fixUrl(d.place) || null, description: d.desc || null, photo_url,
       mission: d.mission.trim() || null, visit_start: visit && d.visit_start ? d.visit_start : null,
@@ -130,7 +136,7 @@ form.addEventListener("submit", async e => {
     const wd = [...form.querySelectorAll('input[name="wd"]:checked')].map(x => x.value).join(",");
     const times = (d.visit_times || "").split(",").map(t => t.trim()).filter(t => /^\d{1,2}:\d{2}$/.test(t)).join(",");
     const extra = {
-      keywords: d.keywords, shipping_info: d.shipping_info, product_url: fixUrl(d.product_url), notice: d.notice,
+      keywords: d.keywords, shipping_info: d.shipping_info, product_url: fixUrl(d.product_url),
       review_deadline: d.review_deadline, mission_photos: d.mission_photos, mission_chars: d.mission_chars,
       address: visit ? d.address : "", visit_notes: visit ? d.visit_notes : "", visit_weekdays: visit ? wd : "",
       visit_times: visit ? times : "", detail_photo_url,
