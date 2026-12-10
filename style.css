@@ -952,3 +952,22 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .reg-rules .warn{color:#b3261e}
 .reg-band{margin:6px 0 18px;padding:14px 16px;background:#eef2ff;border:1px solid #d5ddff;border-radius:8px;font-weight:700;font-size:14px}
 @media(max-width:640px){.reg .reg-grid{grid-template-columns:1fr 1fr}.reg .row.two{grid-template-columns:1fr}}
+
+/* 신청 창: 예/아니오 선택 버튼, 카드형 정리 */
+.yn-set{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.yn-set legend{width:100%;float:left;margin-bottom:8px}
+.yn-set legend+label{clear:left}
+.reg .yn{display:inline-block;margin:0;position:relative}
+.reg .yn input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.reg .yn span{display:inline-flex;align-items:center;justify-content:center;min-width:86px;padding:9px 18px;border:1px solid #d5d8de;border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:#555;cursor:pointer;transition:all .15s}
+.reg .yn:hover span{border-color:var(--primary)}
+.reg .yn input:checked+span{background:var(--primary);border-color:var(--primary);color:#fff}
+.reg .yn input:focus-visible+span{outline:2px solid #c9d4ff;outline-offset:2px}
+.sa-dialog{border-radius:16px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.sa-col h4{font-size:15px;margin:0 0 12px}
+.sa-col:first-child{align-self:start;background:#f6f8fc;border-radius:12px;padding:16px 18px}
+.sa-cond b{width:72px}
+.sa-acct{border-radius:12px;background:#f6f8fc;border-color:#e3e8f3}
+.sa-sec{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px}
+.sa-sec>b{display:block;margin-bottom:6px}
+.sa-submit .btn-primary{border-radius:12px;box-shadow:0 6px 16px rgba(30,80,255,.25)}
