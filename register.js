@@ -42,7 +42,7 @@ $("photo").addEventListener("change", async e => {
   try { photoBlob = await resize(f); box.style.backgroundImage = `url(${URL.createObjectURL(photoBlob)})`; box.hidden = false; }
   catch (err) { alert(err.message); e.target.value = ""; }
 });
-$("detail-photo").addEventListener("change", async e => {
+if ($("detail-photo")) $("detail-photo").addEventListener("change", async e => {
   const f = e.target.files[0]; detailBlob = null; if (!f) return;
   try { detailBlob = await resize(f); } catch (err) { alert(err.message); e.target.value = ""; }
 });
@@ -135,7 +135,7 @@ form.addEventListener("submit", async e => {
     const row = {
       owner_id: user.id, type: d.type, mode: d.mode, region: visit || EDIT_ID ? d.region : "서울", cat: visit || EDIT_ID ? d.cat : "기타",
       biz: d.biz.trim(), title: d.title.trim(), reward: d.reward.trim(), slots: +d.slots, deadline: d.deadline,
-      place_url: fixUrl(d.place) || null, description: d.desc || null, photo_url,
+      place_url: fixUrl(d.place) || null, description: d.desc || undefined, photo_url,
       mission: d.mission.trim() || null, visit_start: visit && d.visit_start ? d.visit_start : null,
       visit_end: visit && d.visit_end ? d.visit_end : null, max_party: visit ? +d.max_party || 4 : 4,
     };
