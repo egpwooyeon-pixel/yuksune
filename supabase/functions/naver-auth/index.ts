@@ -114,9 +114,12 @@ export async function handle(req: Request, deps: any) {
       return json({ token_hash: r.token_hash, next: r.next || null });
     }
     return json({ error: "bad_request" }, 400);
-  } catch (_e) {
-    // 비밀값·토큰이 섞일 수 있어 오류 내용은 기록/반환하지 않음
-    return req.method === "GET" ? back("login.html?naver_error=server_error") : json({ error: "server_error" }, 500);
+  } catch (e) {
+    // 비밀값·토큰이 섞일 수 있어 오류 내용은 기록/반환하지 않음. 단계 코드(영문·숫자·_ 만)와 오류 종류 이름만 알려줌
+    const m = String((e as any)?.message || "");
+    const stage = /^[a-z_0-9]{1,40}$/.test(m) ? m : "other";
+    const kind = String((e as any)?.name || "").replace(/[^A-Za-z]/g, "").slice(0, 30);
+    return req.method === "GET" ? back("login.html?naver_error=server_error") : json({ error: "server_error", stage, kind }, 500);
   }
 }
 
@@ -136,7 +139,7 @@ function realDeps() {
     async insertState(row: any) {
       await rest(`oauth_states?expires_at=lt.${encodeURIComponent(nowIso())}`, { method: "DELETE" });   // 만료된 것 정리
       const r = await rest("oauth_states", { method: "POST", body: JSON.stringify(row) });
-      if (!r.ok) throw new Error("state_failed");
+      if (!r.ok) throw new Error("state_failed_" + r.status);
     },
     async consumeState(state: string) {
       const r = await rest(`oauth_states?state=eq.${state}&used=eq.false&expires_at=gt.${encodeURIComponent(nowIso())}`, {
