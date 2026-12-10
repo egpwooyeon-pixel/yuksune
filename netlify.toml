@@ -16,3 +16,10 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+# 옛 주소(netlify.app)로 들어오면 새 도메인으로 영구 이동 (검색에 쌓인 주소도 새 주소로 옮겨짐)
+[[redirects]]
+  from = "https://woori-chehumdan.netlify.app/*"
+  to = "https://wereview.kr/:splat"
+  status = 301
+  force = true
