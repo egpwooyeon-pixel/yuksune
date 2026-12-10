@@ -7,4 +7,4 @@ Disallow: /register.html
 Disallow: /write.html
 Disallow: /login.html
 
-Sitemap: https://woori-chehumdan.netlify.app/sitemap.xml
+Sitemap: https://wereview.kr/sitemap.xml
