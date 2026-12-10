@@ -81,8 +81,8 @@
           <label>우편번호 <span class="sa-opt">(선택)</span><input name="ship_zip" inputmode="numeric" maxlength="10" autocomplete="postal-code" value="${esc(kept.ship_zip != null ? kept.ship_zip : (ship.zip || ""))}"></label>
           <label>주소<input name="ship_addr" maxlength="150" autocomplete="street-address" placeholder="예) 서울시 강남구 테헤란로 1" value="${esc(kept.ship_addr != null ? kept.ship_addr : (ship.addr || ""))}"></label>
           <label>상세주소<input name="ship_addr2" maxlength="100" placeholder="예) 101동 202호 (없으면 '없음')" value="${esc(kept.ship_addr2 != null ? kept.ship_addr2 : (ship.addr2 || ""))}"></label></div>` : ""}
-        ${chan === "naver_blog" && camp.type === "블로그" ? `<fieldset class="ox"><legend>네이버 인플루언서 여부</legend><label><input type="radio" name="influencer" value="true"> O</label><label><input type="radio" name="influencer" value="false"> X</label></fieldset>
-          <fieldset class="ox"><legend>클립 진행 가능 여부</legend><label><input type="radio" name="clip" value="true"> O</label><label><input type="radio" name="clip" value="false"> X</label></fieldset>` : ""}
+        ${chan === "naver_blog" && camp.type === "블로그" ? `<fieldset class="ox yn-set"><legend>네이버 인플루언서 여부</legend><label class="yn"><input type="radio" name="influencer" value="true"><span>예</span></label><label class="yn"><input type="radio" name="influencer" value="false"><span>아니오</span></label></fieldset>
+          <fieldset class="ox yn-set"><legend>클립 진행 가능 여부</legend><label class="yn"><input type="radio" name="clip" value="true"><span>예</span></label><label class="yn"><input type="radio" name="clip" value="false"><span>아니오</span></label></fieldset>` : ""}
         ${chan === "instagram" ? `<label>팔로워 수 <small>(숫자만${row && row.followers != null ? " · 등록된 값이에요" : ""})</small><input name="followers" type="number" min="0" max="1000000000" inputmode="numeric" value="${row && row.followers != null ? row.followers : ""}"></label>` : ""}
         <div class="sa-sec"><b style="font-size:13px">필수 동의</b>
           <label class="check"><input type="checkbox" id="sa-all"><span><b>전체 동의</b></span></label>
