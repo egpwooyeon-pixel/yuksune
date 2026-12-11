@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const cfg = window.WOORI || {};
 const sbReady = !!(cfg.SUPABASE_ANON_KEY && window.supabase);
 const sb = sbReady ? window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY) : null;
-let me = null, period = "month", mPage = 0, mQuery = "", mStatus = "";
+let me = null, period = "month", mPage = 0, mQuery = "", mStatus = "", mKind = "";
 const gate = (t, withLogin) => { $("gate").hidden = false; $("app").hidden = true; $("gate").innerHTML = ""; const p = document.createElement("div"); p.textContent = t; $("gate").append(p);
   if (withLogin) { const b = document.createElement("button"); b.textContent = "다른 계정으로 로그인"; b.onclick = async () => { await sb.auth.signOut(); location.href = "admin-login.html"; }; p.after(b); } };
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -133,6 +133,14 @@ $("pn-add").onsubmit = async e => {
 /* ---------- 회원 · 광고주 승인 ---------- */
 let mTimer; $("m-q").oninput = e => { clearTimeout(mTimer); mTimer = setTimeout(() => { mQuery = e.target.value.trim(); loadMembers(true); }, 300); };
 $("m-more").onclick = () => loadMembers(false);
+async function loadKindCounts() {
+  const { data, error } = await sb.rpc("admin_member_counts");
+  ["all", "business", "influencer", "agency"].forEach(k => { const e = $("mk-" + k); if (e) e.textContent = !error && data ? data[k] : ""; });
+}
+$("mk-tabs").onclick = e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return; mKind = b.dataset.k;
+  document.querySelectorAll("#mk-tabs button").forEach(x => x.classList.toggle("on", x === b)); loadMembers(true);
+};
 $("m-st").onchange = e => { mStatus = e.target.value; loadMembers(true); };
 $("pend").onclick = e => { e.preventDefault(); mStatus = "pending"; $("m-st").value = "pending"; location.hash = "#members"; if (location.hash === "#members") loadMembers(true); };
 // 가입 화면에서 고른 유형(안내용)과 지금 커뮤니티 상태. 가입 유형은 회원이 고른 값이고 실제 권한은 승인 상태가 정함 (054 SQL 전이면 '-')
@@ -145,8 +153,11 @@ const signupKind = m => {
 const BS = { none: ["미인증", ""], pending: ["서류 확인 중(예전 방식)", "mid"], approved: ["인증됨", "ok"], rejected: ["제한", "bad"] };
 async function loadMembers(reset) {
   if (reset) { mPage = 0; $("members").innerHTML = ""; await sb.rpc("process_expired_campaigns"); await loadPenMap(); }
-  const { data, error } = await sb.rpc("admin_members", { p_search: mQuery || null, p_lim: 50, p_off: mPage * 50, p_status: mStatus || null });
-  if (error) { $("m-empty").hidden = false; $("m-empty").textContent = "회원을 불러오지 못했어요. (008, 010 SQL 실행 여부를 확인해 주세요)"; return; }
+  if (reset) loadKindCounts();
+  const args = { p_search: mQuery || null, p_lim: 50, p_off: mPage * 50, p_status: mStatus || null };
+  if (mKind) args.p_kind = mKind;                                           // 유형 탭을 눌렀을 때만 (060 SQL 필요)
+  const { data, error } = await sb.rpc("admin_members", args);
+  if (error) { $("m-empty").hidden = false; $("m-empty").textContent = mKind ? "유형별 보기는 060 SQL을 실행해야 해요. (Supabase > SQL Editor)" : "회원을 불러오지 못했어요. (008, 010 SQL 실행 여부를 확인해 주세요)"; return; }
   const rows = data || [];
   if (reset) $("members").innerHTML = `<thead><tr><th>가입일</th><th>닉네임</th><th>이메일</th><th>권한</th><th>가입 유형</th><th>광고주 상태</th><th>페널티</th><th>처리</th></tr></thead><tbody></tbody>`;
   $("members").querySelector("tbody").insertAdjacentHTML("beforeend", rows.map(m => {
