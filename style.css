@@ -1034,3 +1034,13 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
   .mp-page .sns-form,.mp-page .sns-acts,.mp-page .sns-val,.mp-page .sns-item>p.muted.small,.mp-page .sns-item .mp-msg{margin-left:0}
   .mp-page .sns-form input,.mp-page .mp-row .btn-line,.mp-page .sns-form .btn-line{width:100%}
 }
+
+/* 받은 쪽지 */
+.msg-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d4f;margin-left:4px;vertical-align:super}
+.msg-new{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:#d63a3a;background:#fff0f0;border-radius:99px;padding:3px 10px;vertical-align:middle}
+.msg-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.msg-it{border:1px solid #eceef2;border-radius:12px;background:#fff;overflow:hidden}
+.msg-it.unread{border-color:#c9d6ff;background:#f6f8ff}
+.msg-h{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;padding:13px 16px;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
+.msg-it.unread .msg-s{font-weight:800}.msg-s{font-weight:600;font-size:14px}.msg-d{font-size:12px;color:#9aa1ad;white-space:nowrap}
+.msg-b{padding:4px 16px 16px;font-size:14px;line-height:1.7;color:#333;word-break:break-word;border-top:1px dashed #e5e7eb;margin-top:0;padding-top:12px}

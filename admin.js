@@ -208,7 +208,7 @@ $("members").onclick = async e => {
 
 /* ---------- 체험단 ---------- */
 async function loadCamps() {
-  const { data, error } = await sb.from("campaigns").select("id,title,biz,type,mode,status,deadline,slots,created_at,profiles(nickname)").order("created_at", { ascending: false }).limit(200);
+  const { data, error } = await sb.from("campaigns").select("id,owner_id,title,biz,type,mode,status,deadline,slots,created_at,profiles(nickname)").order("created_at", { ascending: false }).limit(200);
   if (error) { $("c-empty").hidden = false; $("c-empty").textContent = "체험단을 불러오지 못했어요."; return; }
   const { data: cnt } = await sb.rpc("campaign_counts");
   const n = Object.fromEntries((cnt || []).map(r => [r.campaign_id, Number(r.applied)]));
@@ -216,14 +216,15 @@ async function loadCamps() {
   $("c-empty").hidden = (data || []).length > 0;
   $("campaigns").innerHTML = (data || []).length ? `<thead><tr><th>등록일</th><th>체험단</th><th>업체</th><th>종류</th><th>등록자</th><th>신청/모집</th><th>마감일</th><th>상태</th><th>처리</th></tr></thead><tbody>${data.map(c => {
     const open = c.status === "open" && c.deadline >= today;
-    return `<tr data-id="${c.id}"><td>${full(c.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(c.id)}"><b>${esc(c.title)}</b></a></td><td>${esc(c.biz)}</td><td><span class="tag">${esc(c.type)} · ${esc(c.mode)}</span></td><td>${esc(nickOf(c))}</td><td>${n[c.id] || 0} / ${c.slots}</td><td>${esc(c.deadline)}</td>
-      <td><span class="tag ${open ? "ok" : "mid"}">${open ? "모집 중" : "마감"}</span></td><td>${open ? '<button class="btn" data-ca="close">모집 마감</button>' : (c.status === "closed" && c.deadline >= today ? '<button class="btn" data-ca="reopen">모집 재개</button>' : "")}<button class="btn" data-ca="rank">순위 추적</button><button class="btn bad" data-ca="del">삭제</button></td></tr>`;
+    return `<tr data-id="${c.id}" data-owner="${c.owner_id}" data-nick="${esc((c.profiles && c.profiles.nickname) || "")}"><td>${full(c.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(c.id)}"><b>${esc(c.title)}</b></a></td><td>${esc(c.biz)}</td><td><span class="tag">${esc(c.type)} · ${esc(c.mode)}</span></td><td>${esc(nickOf(c))}</td><td>${n[c.id] || 0} / ${c.slots}</td><td>${esc(c.deadline)}</td>
+      <td><span class="tag ${open ? "ok" : "mid"}">${open ? "모집 중" : "마감"}</span></td><td>${open ? '<button class="btn" data-ca="close">모집 마감</button>' : (c.status === "closed" && c.deadline >= today ? '<button class="btn" data-ca="reopen">모집 재개</button>' : "")}<button class="btn" data-ca="rank">순위 추적</button><button class="btn" data-ca="msg">쪽지</button><button class="btn bad" data-ca="del">삭제</button></td></tr>`;
   }).join("")}</tbody>` : "";
 }
 $("campaigns").onclick = async e => {
   const act = e.target.dataset.ca; if (!act) return;
   const tr = e.target.closest("tr"), id = tr.dataset.id, title = tr.children[1].textContent;
   if (act === "rank") { location.hash = "#rank?c=" + id; return; }
+  if (act === "msg") { openMsg(id, tr.dataset.owner, tr.dataset.nick, title); return; }
   if (act === "reopen") { if (!confirm(`'${title}' 모집을 다시 열까요? 마감일까지 신청을 다시 받아요.`)) return; const { error } = await sb.from("campaigns").update({ status: "open" }).eq("id", id); if (error) return alert("다시 열지 못했어요."); }
   if (act === "close") { if (!confirm(`'${title}' 모집을 마감할까요?`)) return; const { error } = await sb.from("campaigns").update({ status: "closed" }).eq("id", id); if (error) return alert("마감하지 못했어요."); }
   if (act === "del") { if (!confirm(`'${title}' 체험단을 삭제할까요?\n신청자 정보도 함께 삭제되며 되돌릴 수 없어요.`)) return; const { error } = await sb.from("campaigns").delete().eq("id", id); if (error) return alert("삭제하지 못했어요."); }
@@ -823,3 +824,33 @@ async function newBadges() {
     nbShow("apps", r.error ? 0 : (r.data || []).filter(x => x.created_at > since).length);
   } catch (e) { /* 배지는 부가 기능이라 실패해도 조용히 넘어감 */ }
 }
+
+
+/* ---------- 쪽지 (운영자 → 체험단 등록자) ---------- */
+let msgTo = null, msgCamp = null;
+async function openMsg(campId, ownerId, nick, title) {
+  msgTo = ownerId; msgCamp = campId;
+  $("ms-to").textContent = (nick || "등록자") + " 님";
+  $("ms-camp").textContent = title;
+  $("ms-subject").value = "[체험단 수정 요청] " + title.slice(0, 40);
+  $("ms-body").value = "안녕하세요, 우리들 체험단 운영팀입니다.\n\n등록하신 체험단의 제목·안내 내용(또는 링크)을 확인해 주세요. 아래와 같이 수정이 필요합니다.\n\n- \n\n수정하지 않으면 노출이 제한되거나 삭제될 수 있어요. 문의가 있으시면 답장 대신 고객센터로 알려 주세요.";
+  $("ms-msg").textContent = ""; $("ms-send").disabled = false; $("ms-hist").textContent = "";
+  $("msg-dlg").showModal();
+  const { data } = await sb.rpc("admin_sent_messages", { p_campaign: campId });
+  if (Array.isArray(data) && data.length) $("ms-hist").textContent = `이 체험단으로 보낸 쪽지 ${data.length}건 (읽음 ${data.filter(x => x.read_at).length}건) · 마지막 ${full(data[0].created_at)}`;
+}
+$("ms-x").onclick = () => $("msg-dlg").close();
+$("ms-send").onclick = async () => {
+  const subject = $("ms-subject").value.trim(), body = $("ms-body").value.trim();
+  if (!subject || !body) { $("ms-msg").textContent = "제목과 내용을 입력해 주세요."; return; }
+  if (!confirm(`'${$("ms-to").textContent}'에게 쪽지를 보낼까요? 보낸 쪽지는 취소할 수 없어요.`)) return;
+  $("ms-send").disabled = true;
+  const { data, error } = await sb.rpc("admin_send_message", { p_to: msgTo, p_subject: subject, p_body: body, p_campaign: msgCamp });
+  if (error || !data || !data.ok) {
+    $("ms-send").disabled = false;
+    const KO = { forbidden: "운영자만 보낼 수 있어요.", bad_subject: "제목은 1~80자로 써 주세요.", bad_body: "내용은 1~2000자로 써 주세요.", no_user: "받는 회원을 찾지 못했어요." };
+    $("ms-msg").textContent = (data && KO[data.error]) || (error && /admin_send_message|schema cache/i.test(error.message || "") ? "쪽지 기능용 DB가 아직 없어요. Supabase에서 058 SQL을 실행해 주세요." : "보내지 못했어요. 잠시 후 다시 시도해 주세요.");
+    return;
+  }
+  $("msg-dlg").close(); alert("쪽지를 보냈어요.");
+};
