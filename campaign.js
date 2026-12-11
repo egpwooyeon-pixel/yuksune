@@ -184,6 +184,13 @@ if (EMAIL_ON) {
     $("d-state").hidden = false;
     $("d-state").textContent = "마감되었거나 신청을 받지 않는 캠페인이에요.";
   }
+  // 모바일 아래 고정 신청 바 (넓은 화면에서는 CSS 로 숨김)
+  { const fb = $("apply-fixed");
+    $("fb-main").textContent = canApply ? "모집 " + c.slots + "명" : "모집이 끝났어요";
+    $("fb-sub").textContent = canApply ? (c.days >= 0 ? (c.days === 0 ? "오늘 마감" : "마감 D-" + c.days) : "") : "";
+    fb.disabled = !canApply; fb.textContent = canApply ? "신청하기" : "마감되었어요";
+    fb.onclick = () => { if (canApply) dlg.showModal(); };
+    $("fixbar").hidden = false; document.body.classList.add("has-fixbar"); }
 })();
 
 // 신청 대화창 열기/닫기
