@@ -190,26 +190,12 @@ $("apps").addEventListener("click", async e => {   // 송장번호 복사
 $("lv-party-x").onclick = () => { $("lv-party").hidden = true; };
 
 
-/* 받은 쪽지 (운영팀 → 나) */
+/* 쪽지함 바로가기 (쪽지가 한 번이라도 온 회원에게만 보임) */
 async function loadMsgs() {
-  const { data, error } = await sb.from("admin_messages").select("id,subject,body,created_at,read_at").order("created_at", { ascending: false }).limit(50);
-  if (error || !data || !data.length) return;   // 쪽지가 없거나 아직 058 SQL 전이면 구역을 숨겨 둠
+  const { data, error } = await sb.from("admin_messages").select("id,read_at").limit(200);
+  if (error || !data || !data.length) return;
   $("msg-box").hidden = false;
   const unread = data.filter(m => !m.read_at).length;
   $("msg-new").hidden = !unread; $("msg-new").textContent = unread + "개 안 읽음";
-  $("msg-list").innerHTML = data.map(m => `<li class="msg-it${m.read_at ? "" : " unread"}" data-id="${esc(m.id)}">
-    <button type="button" class="msg-h" aria-expanded="false"><span class="msg-s">${esc(m.subject)}</span><span class="msg-d">${esc(String(m.created_at).slice(0, 10))}</span></button>
-    <div class="msg-b" hidden>${esc(m.body).replace(/\n/g, "<br>")}</div></li>`).join("");
-  if (location.hash === "#msgs") $("msg-box").scrollIntoView();
+  $("msg-sub").textContent = "받은 쪽지 " + data.length + "통";
 }
-$("msg-list").onclick = async e => {
-  const h = e.target.closest(".msg-h"); if (!h) return;
-  const li = h.parentElement, b = li.querySelector(".msg-b"), open = b.hidden;
-  b.hidden = !open; h.setAttribute("aria-expanded", String(open));
-  if (open && li.classList.contains("unread")) {
-    li.classList.remove("unread");
-    await sb.rpc("my_message_read", { p_id: li.dataset.id });
-    const n = document.querySelectorAll(".msg-it.unread").length;
-    $("msg-new").hidden = !n; $("msg-new").textContent = n + "개 안 읽음";
-  }
-};

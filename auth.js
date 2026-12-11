@@ -29,11 +29,27 @@
     }
     if (!user || !util) return;
     const nick = (user.user_metadata && user.user_metadata.nickname) || user.email.split("@")[0];
-    util.innerHTML = `<span><b>${esc(nick)}</b>님</span><i></i><a href="mypage.html">마이페이지</a><i></i><a href="my.html">내 체험단</a><i></i><a href="#" id="logout">로그아웃</a>`;
-    // 안 읽은 운영팀 쪽지가 있으면 '마이페이지' 옆에 빨간 점 (058 SQL 전이거나 실패하면 조용히 넘어감)
-    Promise.resolve(sb.from("admin_messages").select("id", { count: "exact", head: true }).is("read_at", null)).then(r => {
-      if (r && !r.error && r.count > 0) { const a = util.querySelector('a[href="mypage.html"]'); if (a) { a.href = "mypage.html#msgs"; a.insertAdjacentHTML("beforeend", '<i class="msg-dot" title="안 읽은 쪽지 ' + r.count + '개"></i>'); } }
-    }).catch(() => {});
+    util.innerHTML = `<span><b>${esc(nick)}</b>님</span><i></i><a href="messages.html" class="msg-link" id="hd-msg" title="쪽지함">쪽지<b class="msg-cnt" hidden></b></a><i></i><a href="mypage.html">마이페이지</a><i></i><a href="my.html">내 체험단</a><i></i><a href="#" id="logout">로그아웃</a>`;
+    // 안 읽은 쪽지 수: 헤더 '쪽지' 옆 숫자 + 새 쪽지가 늘면 알림(토스트). 쪽지 기능 DB(058)가 없거나 실패하면 조용히 넘어감
+    const msgPoll = async () => {
+      try {
+        const r = await sb.from("admin_messages").select("id", { count: "exact", head: true }).is("read_at", null);
+        if (!r || r.error) return;
+        const n = r.count || 0, b = document.querySelector("#hd-msg .msg-cnt");
+        if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : String(n); }
+        let seen = 0; try { seen = Number(sessionStorage.getItem("msg-seen") || 0); } catch (_) {}
+        if (n > seen && !/messages\.html/.test(location.pathname)) msgToast(n);
+        try { sessionStorage.setItem("msg-seen", String(n)); } catch (_) {}
+      } catch (_) {}
+    };
+    function msgToast(n) {
+      const old = document.getElementById("msg-toast"); if (old) old.remove();
+      const t = document.createElement("a"); t.id = "msg-toast"; t.href = "messages.html"; t.setAttribute("role", "status");
+      t.innerHTML = '<span class="mt-ic" aria-hidden="true">✉</span><span><b>새 쪽지가 도착했어요</b><small>안 읽은 쪽지 ' + n + '개 · 눌러서 쪽지함 열기</small></span><button type="button" class="mt-x" aria-label="닫기">✕</button>';
+      t.querySelector(".mt-x").onclick = e => { e.preventDefault(); e.stopPropagation(); t.remove(); };
+      document.body.appendChild(t); setTimeout(() => { if (t.isConnected) t.classList.add("out"); }, 7000); setTimeout(() => t.remove(), 7600);
+    }
+    window.refreshMsgBadge = msgPoll; msgPoll(); setInterval(msgPoll, 60000);
     document.getElementById("logout").onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
   });
 })();
