@@ -264,3 +264,24 @@ tr.m-apps table.apps th,tr.m-apps table.apps td{padding:6px 8px;text-align:left;
 
 #msg-dlg{border:0;border-radius:12px;padding:20px;width:min(560px,94vw)}#msg-dlg::backdrop{background:rgba(0,0,0,.45)}
 #msg-dlg textarea,#msg-dlg input{width:100%;border:1px solid #d5d8de;border-radius:6px;padding:9px;font:inherit;font-size:13px;box-sizing:border-box}
+
+/* 커뮤니티 가입 신청·승인된 회원 정리 */
+#cm-list li:not(.muted){background:#fff8e6;border:1px solid #ffe2a8;border-radius:10px;padding:10px 12px}
+#cm-list li.muted{padding:2px 0}
+.cm-det{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.cm-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cm-det>summary::-webkit-details-marker{display:none}
+.cm-det>summary::before{content:"▸";color:#8a919e;font-size:12px;transition:transform .15s}
+.cm-det[open]>summary::before{transform:rotate(90deg)}
+.cm-cnt{background:#eef2ff;color:#2f5bff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.cm-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+.cm-tools .srch{width:200px}
+.cm-chips{display:flex;gap:6px}.cm-chips button{border:1px solid #d9dde4;background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:12px;font-weight:700;color:#6b7280;cursor:pointer}
+.cm-chips button.on{background:#2f5bff;border-color:#2f5bff;color:#fff}
+.cm-grid{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;font-size:13px}
+.cm-grid li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e9ecf1;border-radius:10px;padding:9px 12px;background:#fff}
+.cm-nm{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cm-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.cm-more{position:relative;flex:none}.cm-more>summary{list-style:none;cursor:pointer;border:1px solid #d9dde4;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;color:#555;background:#fff}
+.cm-more>summary::-webkit-details-marker{display:none}.cm-more[open]>summary{border-color:#2f5bff;color:#2f5bff}
+.cm-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:6px;min-width:150px;background:#fff;border:1px solid #e1e4ea;border-radius:12px;padding:8px;box-shadow:0 10px 28px rgba(16,24,40,.16)}
+.cm-menu .btn{width:100%;text-align:left;margin:0}

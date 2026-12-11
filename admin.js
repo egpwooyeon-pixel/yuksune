@@ -618,9 +618,26 @@ async function loadCommunity() {
   if (rq.error && ok.error) return;
   const rows = (rq.data || []).filter(p => p.community !== p.community_req);
   $("cm-list").innerHTML = rows.length ? rows.map(p => `<li data-id="${esc(p.id)}"><b>${esc(p.nickname)}</b> <span class="tag blue">${esc(CM_KIND[p.community_req] || p.community_req)} 신청</span>${cmElapsed(p)}${p.community_req === "agency" ? (p.community_doc_path ? ' <span class="tag ok">사업자등록증 첨부됨</span>' : ' <span class="tag bad">서류 없음</span>') : ""}${p.community ? ` <small class="muted">(현재 ${esc(CM_KIND[p.community] || p.community)} 승인됨)</small>` : ""} ${p.community_req === "agency" ? cmDocBtns(p) : ""} <button type="button" class="btn ok" data-cm="ok">승인</button> <button type="button" class="btn bad" data-cm="no">반려</button></li>`).join("") : '<li class="muted">대기 중인 신청이 없어요.</li>';
-  const mem = ok.data || [];
-  $("cm-members").innerHTML = mem.length ? mem.map(p => { const other = p.community === "agency" ? "influencer" : "agency"; return `<li data-id="${esc(p.id)}"><b>${esc(p.nickname)}</b> <span class="tag ${p.community === "agency" ? "mid" : "blue"}">${esc(CM_KIND[p.community] || p.community)}</span> ${cmDocBtns(p)} <button type="button" class="btn" data-cm="switch" data-to="${other}">${esc(CM_KIND[other])}로 변경</button> <button type="button" class="btn bad" data-cm="revoke">해제</button></li>`; }).join("") : '<li class="muted">승인된 회원이 아직 없어요.</li>';
+  cmMem = ok.data || []; cmShow = 12; drawCmMembers();
+  const pc = rows.length; $("cm-pcount").hidden = !pc; $("cm-pcount").textContent = pc + "건 대기";
 }
+// 승인된 회원: 검색 · 유형 칩 · 12명씩 보기 · 관리 메뉴(변경/해제/서류)
+let cmMem = [], cmShow = 12, cmKind = "", cmQuery = "";
+function drawCmMembers() {
+  const n = k => cmMem.filter(p => p.community === k).length;
+  $("cm-mcount").textContent = cmMem.length ? `${cmMem.length}명 (인플루언서 ${n("influencer")} · 대행사 ${n("agency")})` : "0명";
+  const q = cmQuery.trim().toLowerCase();
+  const list = cmMem.filter(p => (!cmKind || p.community === cmKind) && (!q || String(p.nickname || "").toLowerCase().includes(q)));
+  $("cm-members").innerHTML = list.slice(0, cmShow).map(p => { const other = p.community === "agency" ? "influencer" : "agency";
+    return `<li data-id="${esc(p.id)}"><span class="cm-nm"><b>${esc(p.nickname)}</b> <span class="tag ${p.community === "agency" ? "mid" : "blue"}">${esc(CM_KIND[p.community] || p.community)}</span></span>
+      <details class="cm-more"><summary>관리</summary><div class="cm-menu">${cmDocBtns(p)}<button type="button" class="btn" data-cm="switch" data-to="${other}">${esc(CM_KIND[other])}로 변경</button><button type="button" class="btn bad" data-cm="revoke">승인 해제</button></div></details></li>`; }).join("");
+  $("cm-none").hidden = list.length > 0; $("cm-none").textContent = cmMem.length ? "조건에 맞는 회원이 없어요." : "승인된 회원이 아직 없어요.";
+  $("cm-more").hidden = list.length <= cmShow; $("cm-more").textContent = `더 보기 (${list.length - cmShow}명 남음)`;
+}
+$("cm-q").oninput = e => { cmQuery = e.target.value; cmShow = 12; drawCmMembers(); };
+$("cm-k").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; cmKind = b.dataset.k; cmShow = 12; document.querySelectorAll("#cm-k button").forEach(x => x.classList.toggle("on", x === b)); drawCmMembers(); };
+$("cm-more").onclick = () => { cmShow += 12; drawCmMembers(); };
+document.addEventListener("click", e => { document.querySelectorAll(".cm-more[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 $("cm-box").onclick = async e => {
   const act = e.target.dataset.cm; if (!act) return; const li = e.target.closest("li"), id = li.dataset.id, name = li.querySelector("b").textContent;
   if (act === "doc") {                                                     // 사업자등록증: 60초짜리 임시 주소로 열기 (운영자만 가능)
