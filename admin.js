@@ -167,7 +167,7 @@ async function loadMembers(reset) {
       <td>${signupKind(m)}</td>
       <td><span class="tag ${k}">${t}</span>${m.business_no ? `<br><small>${esc(m.business_no.replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3"))} · ${esc(m.business_ceo || "")}${m.business_phone ? " · " + esc(m.business_phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3")) : ""}</small>` : ""}${m.business_note ? `<br><small class="muted">${esc(m.business_note)}</small>` : ""}</td>
       <td>${admin ? "" : penBadge(m.id)}</td>
-      <td>${admin ? "" : `${doc}<button class="btn ok" data-bs="approved" ${m.business_status === "approved" ? "disabled" : ""}>인증</button><button class="btn bad" data-bs="rejected" ${m.business_status === "rejected" ? "disabled" : ""}>제한</button><button class="btn" data-bs="none" ${m.business_status === "none" ? "disabled" : ""}>해제</button><button class="btn" data-bs="apps">신청 내역</button><button class="btn" data-bs="pen">페널티</button>${m.business_doc_path ? '<button class="btn bad" data-bs="deldoc">서류 삭제</button>' : ""}`}</td></tr>`;
+      <td>${admin ? "" : `${doc}<button class="btn" data-bs="msg">쪽지</button><button class="btn ok" data-bs="approved" ${m.business_status === "approved" ? "disabled" : ""}>인증</button><button class="btn bad" data-bs="rejected" ${m.business_status === "rejected" ? "disabled" : ""}>제한</button><button class="btn" data-bs="none" ${m.business_status === "none" ? "disabled" : ""}>해제</button><button class="btn" data-bs="apps">신청 내역</button><button class="btn" data-bs="pen">페널티</button>${m.business_doc_path ? '<button class="btn bad" data-bs="deldoc">서류 삭제</button>' : ""}`}</td></tr>`;
   }).join(""));
   $("m-empty").hidden = reset ? rows.length > 0 : true; $("m-empty").textContent = "회원이 없어요.";
   $("m-more").hidden = rows.length < 50; mPage++;
@@ -176,6 +176,7 @@ $("members").onclick = async e => {
   const st = e.target.dataset.bs; if (!st) return;
   const tr = e.target.closest("tr"), name = tr.children[1].textContent, id = tr.dataset.id;
   if (st === "pen") return openPen(id, name);
+  if (st === "msg") return openMsgTo({ to: id, nick: name });
   if (st === "apps") {                      // 이 회원이 지금까지 신청한 체험단 (054 SQL). 같은 버튼을 다시 누르면 접힘
     const nx = tr.nextElementSibling;
     if (nx && nx.classList.contains("m-apps")) return nx.remove();
@@ -208,12 +209,14 @@ $("members").onclick = async e => {
     if (why === null) return; if (!why.trim()) return alert("제한 사유를 입력해 주세요.");
     patch.business_note = why.trim().slice(0, 200);
   } else {
-    if (!confirm(`${name} 님의 광고주 상태를 '${BS[st][0]}'로 바꿀까요?`)) return;
+    if (!confirm(`${name} 님의 광고주 상태를 '${BS[st][0]}'로 바꿀까요?${st === "approved" ? "\n(인증 안내 쪽지가 회원에게 함께 전송돼요)" : ""}`)) return;
     patch.business_note = null;
   }
   e.target.disabled = true;
   const { error } = await sb.from("profiles").update(patch).eq("id", id);
   if (error) { alert("변경하지 못했어요."); e.target.disabled = false; return; }
+  if (st === "approved") autoMsg(id, "[광고주 인증] 인증이 완료됐어요", "안녕하세요, 우리들 체험단 운영팀입니다.\n\n광고주(개인사업자) 인증이 완료됐어요. 이제 체험단을 등록할 수 있어요.\n\n- 체험단 등록: 상단 '체험단 등록하기'\n\n문의가 있으시면 고객센터로 알려 주세요.");
+  if (st === "rejected") autoMsg(id, "[광고주 인증] 이용이 제한됐어요", "안녕하세요, 우리들 체험단 운영팀입니다.\n\n광고주 이용이 제한됐어요.\n사유: " + (patch.business_note || "-") + "\n\n내용이 사실과 다르다면 고객센터로 알려 주세요.");
   loadMembers(true); if (location.hash === "#dashboard" || !location.hash) loadDash();
 };
 
@@ -664,11 +667,13 @@ $("cm-box").onclick = async e => {
   if (act === "ok") {
     if (!p.community_req) return loadCommunity();
     if (p.community_req === "agency" && !p.community_doc_path) return alert("사업자등록증이 첨부되지 않아 승인할 수 없어요. (대행사는 서류가 필요해요)");
-    if (!confirm(`${name} 님을 ${CM_KIND[p.community_req]} 회원으로 승인할까요?\n${CM_KIND[p.community_req]} 커뮤니티를 볼 수 있고 글·댓글을 쓸 수 있어요.`)) return;
+    if (!confirm(`${name} 님을 ${CM_KIND[p.community_req]} 회원으로 승인할까요?\n${CM_KIND[p.community_req]} 커뮤니티를 볼 수 있고 글·댓글을 쓸 수 있어요.\n(승인 안내 쪽지가 회원에게 함께 전송돼요)`)) return;
     const { error } = await sb.from("profiles").update({ community: p.community_req }).eq("id", id); if (error) return alert("승인하지 못했어요.");
+    autoMsg(id, `[커뮤니티 승인] ${CM_KIND[p.community_req]} 커뮤니티 가입이 승인됐어요`, `안녕하세요, 우리들 체험단 운영팀입니다.\n\n${CM_KIND[p.community_req]} 커뮤니티 가입이 승인됐어요. 이제 커뮤니티의 글을 보고 글·댓글을 쓸 수 있어요.\n\n- 바로가기: 상단 '커뮤니티' 메뉴`);
   } else if (act === "no") {
-    if (!confirm("이 신청을 반려할까요?")) return;
+    if (!confirm("이 신청을 반려할까요?\n(반려 안내 쪽지가 회원에게 함께 전송돼요)")) return;
     const { error } = await sb.from("profiles").update({ community_req: null }).eq("id", id); if (error) return alert("반려하지 못했어요.");
+    autoMsg(id, `[커뮤니티 가입] ${CM_KIND[p.community_req] || ""} 가입 신청이 반려됐어요`, `안녕하세요, 우리들 체험단 운영팀입니다.\n\n${CM_KIND[p.community_req] || "커뮤니티"} 가입 신청이 이번에는 승인되지 않았어요.\n신청 내용(서류 포함)을 확인하신 뒤 다시 신청해 주세요.\n\n문의가 있으시면 고객센터로 알려 주세요.`);
   } else if (act === "revoke") {
     if (!confirm(`${name} 님의 ${CM_KIND[p.community]} 승인을 해제할까요?\n해제하면 ${CM_KIND[p.community]} 커뮤니티의 글·댓글이 보이지 않고 글을 쓸 수 없어요.`)) return;
     const { error } = await sb.from("profiles").update({ community: null, community_req: null }).eq("id", id); if (error) return alert("해제하지 못했어요.");
@@ -856,16 +861,26 @@ async function newBadges() {
 
 /* ---------- 쪽지 (운영자 → 체험단 등록자) ---------- */
 let msgTo = null, msgCamp = null;
-async function openMsg(campId, ownerId, nick, title) {
-  msgTo = ownerId; msgCamp = campId;
-  $("ms-to").textContent = (nick || "등록자") + " 님";
-  $("ms-camp").textContent = title;
-  $("ms-subject").value = "[체험단 수정 요청] " + title.slice(0, 40);
-  $("ms-body").value = "안녕하세요, 우리들 체험단 운영팀입니다.\n\n등록하신 체험단의 제목·안내 내용(또는 링크)을 확인해 주세요. 아래와 같이 수정이 필요합니다.\n\n- \n\n수정하지 않으면 노출이 제한되거나 삭제될 수 있어요. 문의가 있으시면 답장 대신 고객센터로 알려 주세요.";
+function openMsg(campId, ownerId, nick, title) {          // 체험단 관리에서: 등록자에게
+  return openMsgTo({ to: ownerId, nick, camp: campId, campTitle: title, subject: "[체험단 수정 요청] " + title.slice(0, 40),
+    body: "안녕하세요, 우리들 체험단 운영팀입니다.\n\n등록하신 체험단의 제목·안내 내용(또는 링크)을 확인해 주세요. 아래와 같이 수정이 필요합니다.\n\n- \n\n수정하지 않으면 노출이 제한되거나 삭제될 수 있어요. 문의가 있으시면 답장 대신 고객센터로 알려 주세요." });
+}
+async function openMsgTo(o) {                              // 공용: 받는 사람 · (선택) 체험단 · 제목/내용 기본값
+  msgTo = o.to; msgCamp = o.camp || null;
+  $("ms-to").textContent = (o.nick || "회원") + " 님";
+  $("ms-ctxw").hidden = !o.camp; $("ms-camp").textContent = o.campTitle || "";
+  $("ms-subject").value = o.subject || "[운영팀 안내] ";
+  $("ms-body").value = o.body || "안녕하세요, 우리들 체험단 운영팀입니다.\n\n";
   $("ms-msg").textContent = ""; $("ms-send").disabled = false; $("ms-hist").textContent = "";
   $("msg-dlg").showModal();
-  const { data } = await sb.rpc("admin_sent_messages", { p_campaign: campId });
-  if (Array.isArray(data) && data.length) $("ms-hist").textContent = `이 체험단으로 보낸 쪽지 ${data.length}건 (읽음 ${data.filter(x => x.read_at).length}건) · 마지막 ${full(data[0].created_at)}`;
+  if (o.camp) {
+    const { data } = await sb.rpc("admin_sent_messages", { p_campaign: o.camp });
+    if (Array.isArray(data) && data.length) $("ms-hist").textContent = `이 체험단으로 보낸 쪽지 ${data.length}건 (읽음 ${data.filter(x => x.read_at).length}건) · 마지막 ${full(data[0].created_at)}`;
+  }
+}
+// 승인·반려·인증 결과를 회원에게 쪽지로 자동 안내 (실패해도 처리 자체는 그대로 — 058 SQL 전이면 조용히 넘어감)
+async function autoMsg(userId, subject, body) {
+  try { await sb.rpc("admin_send_message", { p_to: userId, p_subject: subject, p_body: body, p_campaign: null }); } catch (_) {}
 }
 $("ms-x").onclick = () => $("msg-dlg").close();
 $("ms-send").onclick = async () => {
