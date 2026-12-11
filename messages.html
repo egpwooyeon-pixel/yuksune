@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="robots" content="noindex">
+  <title>쪽지함 - 우리들 체험단</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body data-page="campaigns">
+<div id="header-slot"></div>
+
+<main class="wrap camp mb-page">
+  <h1 class="mb-title"><span class="mb-ic" aria-hidden="true">✉</span> 쪽지함</h1>
+  <p class="notice-box" id="mb-login" hidden>로그인이 필요해요. <a href="login.html?next=messages.html">로그인하러 가기 →</a></p>
+
+  <div id="mb-body" hidden>
+    <div class="mb-tabs" role="tablist">
+      <button type="button" class="on" role="tab" aria-selected="true" data-f="all">받은쪽지</button>
+      <button type="button" role="tab" aria-selected="false" data-f="unread">안 읽은 쪽지</button>
+    </div>
+    <div class="mb-stats">
+      <div class="mb-st a"><span>전체 받은쪽지</span><b id="mb-total">0통</b></div>
+      <div class="mb-st b"><span>안 읽은 쪽지</span><b id="mb-unread">0통</b></div>
+    </div>
+    <div class="mb-bar"><span class="muted small">운영팀이 보낸 안내예요. 눌러서 읽어요.</span><button type="button" class="mb-readall" id="mb-readall">모두 읽음</button></div>
+    <ul class="mb-list" id="mb-list"></ul>
+    <p class="mb-empty" id="mb-empty" hidden>받은 쪽지가 없어요.</p>
+  </div>
+</main>
+
+<dialog id="mb-dlg" class="mb-dlg">
+  <div class="mb-dh"><b id="mb-dsub"></b><button type="button" class="mb-x" id="mb-dx" aria-label="닫기">✕</button></div>
+  <p class="mb-dmeta"><span>우리들 체험단 운영팀</span> · <span id="mb-ddate"></span></p>
+  <div class="mb-dbody" id="mb-dbody"></div>
+  <div class="mb-dacts"><button type="button" class="mb-del" id="mb-ddel">삭제</button><button type="button" class="mb-ok" id="mb-dclose">닫기</button></div>
+</dialog>
+
+<div id="footer-slot"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script src="messages.js"></script>
+</body>
+</html>
