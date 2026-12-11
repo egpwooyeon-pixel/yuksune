@@ -74,7 +74,7 @@ if (EMAIL_ON) {
 
   // 제목·태그
   $("d-title").textContent = c.title;
-  $("d-tags").innerHTML = [({ 인스타: "인스타그램" }[c.type] || c.type), c.mode, c.cat].map(esc).join(" <i>|</i> ") + (c.type === "구매평" ? ' <span class="pt0">0P</span>' : "");
+  $("d-tags").innerHTML = [({ 인스타: "인스타그램" }[c.type] || c.type), c.mode, c.cat].filter(Boolean).map(t => `<span class="dv-tag">${esc(t)}</span>`).join("") + (c.type === "구매평" ? ' <span class="pt0">0P</span>' : "");
   const CHN = { 블로그: "블로그", 구매평: "구매평", 인스타: "인스타그램", 유튜브: "유튜브" };
   const sk = CHN[c.type] || c.type;
   $("d-notice-title").innerHTML = `📌 해당 체험단은 <b>${visit ? "방문형" : "배송형"}</b> 체험단입니다.`;
