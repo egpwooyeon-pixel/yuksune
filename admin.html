@@ -276,6 +276,16 @@
   </div>
 </dialog>
 
+<dialog id="msg-dlg" class="np-dlg">
+  <div class="np-dh"><b>쪽지 보내기</b><button type="button" class="btn" id="ms-x" aria-label="닫기">✕</button></div>
+  <p class="muted small">받는 사람: <b id="ms-to"></b> · 체험단: <b id="ms-camp"></b><br>받은 사람은 마이페이지 '받은 쪽지'에서 읽어요. 보낸 쪽지는 수정·취소할 수 없어요.</p>
+  <label class="nt-l">제목 <small class="muted">(80자)</small><input id="ms-subject" maxlength="80"></label>
+  <label class="nt-l">내용 <small class="muted">(2000자)</small><textarea id="ms-body" rows="9" maxlength="2000"></textarea></label>
+  <p class="muted small" id="ms-hist"></p>
+  <p class="muted small" id="ms-msg" role="alert" style="color:#d63a3a"></p>
+  <div class="np-acts"><button type="button" class="btn" id="ms-send">보내기</button></div>
+</dialog>
+
 <dialog id="note-dlg" class="np-dlg">
   <div class="np-dh"><b id="nt-title">블로그 메모</b><button type="button" class="btn" id="nt-x" aria-label="닫기">✕</button></div>
   <p class="muted small">슈퍼멤버스 결과 화면을 <b>전체 복사(Ctrl+A → Ctrl+C)</b>해서 아래에 붙여넣고 [자동 인식]을 누르면 순위·상위 %·분야 비율이 채워져요. 읽은 값은 꼭 확인하고 고쳐서 저장하세요. 운영자만 보는 참고용 메모예요.</p>

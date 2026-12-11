@@ -30,6 +30,10 @@
     if (!user || !util) return;
     const nick = (user.user_metadata && user.user_metadata.nickname) || user.email.split("@")[0];
     util.innerHTML = `<span><b>${esc(nick)}</b>님</span><i></i><a href="mypage.html">마이페이지</a><i></i><a href="my.html">내 체험단</a><i></i><a href="#" id="logout">로그아웃</a>`;
+    // 안 읽은 운영팀 쪽지가 있으면 '마이페이지' 옆에 빨간 점 (058 SQL 전이거나 실패하면 조용히 넘어감)
+    Promise.resolve(sb.from("admin_messages").select("id", { count: "exact", head: true }).is("read_at", null)).then(r => {
+      if (r && !r.error && r.count > 0) { const a = util.querySelector('a[href="mypage.html"]'); if (a) { a.href = "mypage.html#msgs"; a.insertAdjacentHTML("beforeend", '<i class="msg-dot" title="안 읽은 쪽지 ' + r.count + '개"></i>'); } }
+    }).catch(() => {});
     document.getElementById("logout").onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.reload(); };
   });
 })();
