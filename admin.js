@@ -257,6 +257,10 @@ const ddayTxt = d => d == null ? "" : d < 0 ? "마감 " + (-d) + "일 지남" : 
 let apNotes = {};   // 신청 id → 블로그 메모(순위·상위 %·분야 비율)
 let apRows = [], apTab = "";   // apTab: '' 전체 | applied 대기 | selected 선정 | rejected 탈락
 const apCh = a => a.applied_channel === "instagram" ? "인스타그램" : a.applied_channel === "naver_blog" ? "네이버 블로그" : "";
+const COURIERS = ["CJ대한통운", "롯데택배", "한진택배", "우체국택배", "로젠택배", "쿠팡로지스틱스", "경동택배"];
+// 송장 칸: 배송형 + 선정된 신청자만 입력 (광고주 화면과 같은 값·같은 저장 함수 set_shipping, 49 SQL)
+const apShipCell = a => a.mode !== "배송형" ? '<span class="muted">-</span>' : a.status !== "selected" ? '<span class="muted">선정 후 입력</span>' :
+  `<div class="ship-cell" data-id="${esc(a.id)}"><select data-f="courier" aria-label="택배사"><option value="">택배사</option>${COURIERS.map(c => `<option${a.courier === c ? " selected" : ""}>${c}</option>`).join("")}</select> <input data-f="tracking" inputmode="numeric" maxlength="24" placeholder="송장번호(숫자)" value="${esc(a.tracking_no || "")}" aria-label="송장번호"> <button type="button" data-ship="save">${a.tracking_no ? "수정" : "저장"}</button>${a.tracking_no ? '<div class="ship-saved">발송 입력됨</div>' : ""}</div>`;
 const apShip = a => a.ship_addr ? `${a.ship_name || ""} ${a.ship_zip ? "(" + a.ship_zip + ") " : ""}${a.ship_addr} ${a.ship_addr2 || ""}`.trim() : "";
 async function loadApps() {
   const cid = $("ap-camp").value || null;
@@ -308,14 +312,14 @@ function drawApps() {
   $("a-empty").hidden = rows.length > 0; if (rows.length) $("a-empty").textContent = "";
   if (!rows.length) { el.innerHTML = ""; if (!apRows.length) $("a-empty").textContent = "신청이 아직 없어요."; else $("a-empty").textContent = apTab ? `${({ applied: "대기 중인", selected: "선정된", rejected: "탈락한", rv_done: "후기를 제출한", rv_wait: "후기를 아직 내지 않은", rv_urgent: "후기 마감이 임박했는데 내지 않은" })[apTab]} 신청이 없어요.` : "조건에 맞는 신청이 없어요."; return; }
   const oxs = v => v == null ? "-" : v ? "O" : "X";
-  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>상세</th><th>상태</th><th>후기</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
+  el.innerHTML = `<thead><tr><th>신청일</th><th>체험단</th><th>신청자</th><th>연락처</th><th>카카오톡</th><th>채널</th><th>배송지</th><th>송장</th><th>상세</th><th>상태</th><th>후기</th><th>처리</th></tr></thead><tbody>${rows.map(a => {
     const [t, k] = ST[a.status] || ST.applied, url = /^https?:\/\//.test(a.channel_url || "") ? a.channel_url : "";
     const det = [apCh(a), a.followers != null ? "팔로워 " + Number(a.followers).toLocaleString("ko-KR") : "", a.is_naver_influencer != null ? "인플루언서 " + oxs(a.is_naver_influencer) : "", a.clip_ok != null ? "클립 " + oxs(a.clip_ok) : "",
       a.visit_date ? "방문 " + a.visit_date + " " + (a.visit_time || "") : "", a.message ? "“" + a.message + "”" : ""].filter(Boolean).join(" · ");
     return `<tr><td>${full(a.created_at)}</td><td class="t"><a href="campaign.html?id=${encodeURIComponent(a.campaign_id)}">${esc(a.campaign_title)}</a><br><small class="muted">${esc(a.biz)} · ${esc(a.mode)} · ${esc(a.type)} · 광고주 ${esc(a.owner_name || "-")}</small></td>
       <td><b>${esc(a.applicant_name || "-")}</b> ${lvBadge(apLv[a.id])}<br><small class="muted">${a.applicant_id ? "회원" : "비회원"}</small></td>
       <td>${esc(a.contact || "-")}${a.email ? "<br><small>" + esc(a.email) + "</small>" : ""}</td><td>${esc(a.kakao_id || "-")}</td>
-      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}${a.tracking_no ? `<br><small class="muted">택배 ${esc(a.courier)} ${esc(a.tracking_no)}</small>` : ""}</td><td class="ap-det">${esc(det) || "-"}</td>
+      <td>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">열기 ↗</a>${smBtn(url)}${blogIdOf(url) ? ` <button type="button" class="sm-go sm-memo" data-note="${esc(a.id)}">메모</button>${noteSum(apNotes[a.id])}` : ""}` : "-"}</td><td>${esc(apShip(a)) || "-"}${a.tracking_no ? `<br><small class="muted">택배 ${esc(a.courier)} ${esc(a.tracking_no)}</small>` : ""}</td><td>${apShipCell(a)}</td><td class="ap-det">${esc(det) || "-"}</td>
       <td><span class="tag ${k}">${t}</span></td>
       <td>${rvCell(a)}</td>
       <td class="ap-btns" data-id="${esc(a.id)}"><button type="button" data-st="selected" ${a.status === "selected" ? "disabled" : ""}>선정</button><button type="button" data-st="rejected" ${a.status === "rejected" ? "disabled" : ""}>탈락</button>${a.status !== "applied" ? '<button type="button" data-st="applied">대기로</button>' : ""}</td></tr>`;
@@ -324,6 +328,17 @@ function drawApps() {
 // 운영자도 광고주와 같은 값으로 선정·탈락 처리 (광고주 화면에도 그대로 반영, 42 SQL)
 $("apps").onclick = async e => {
   if (e.target.dataset.note) return openNote(e.target.dataset.note);
+  if (e.target.dataset.ship) {   // 택배사·송장번호 저장 (광고주 화면과 같은 set_shipping). 둘 다 비우고 저장하면 입력 취소
+    const cell = e.target.closest(".ship-cell"), id = cell.dataset.id, courier = cell.querySelector("[data-f=courier]").value, tr = cell.querySelector("[data-f=tracking]").value.trim();
+    if ((courier && !tr) || (!courier && tr)) return alert("택배사와 송장번호를 모두 입력해 주세요. (취소하려면 둘 다 비워서 저장)");
+    e.target.disabled = true;
+    const { data, error } = await sb.rpc("set_shipping", { p_application: id, p_courier: courier || null, p_tracking: tr });
+    e.target.disabled = false;
+    if (error || !data || !data.ok) return alert(({ bad_tracking: "송장번호는 숫자 8~20자리로 입력해 주세요.", bad_courier: "택배사를 골라 주세요.", not_selected: "선정된 신청자에게만 입력할 수 있어요.", not_shipping_campaign: "배송형 체험단에서만 입력할 수 있어요." })[data && data.error] || "저장하지 못했어요. (49 SQL 실행 여부를 확인해 주세요)");
+    const a = apRows.find(x => x.id === id);
+    if (a) { if (data.cleared) { a.courier = null; a.tracking_no = null; } else { a.courier = courier; a.tracking_no = tr.replace(/\D/g, ""); } drawApps(); }
+    return;
+  }
   if (e.target.dataset.sm) { const id = e.target.dataset.sm, b = e.target; try { await navigator.clipboard.writeText(id); const o = b.textContent; b.textContent = "아이디 복사됨"; setTimeout(() => { b.textContent = o; }, 1500); } catch (_) { } window.open("https://supermembers.co.kr/rank", "_blank", "noopener,noreferrer"); return; }
   const st = e.target.dataset.st, id = e.target.closest("td") && e.target.closest("td").dataset.id; if (!st || !id) return;
   const a = apRows.find(x => x.id === id); if (!a) return;
