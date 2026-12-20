@@ -1146,3 +1146,9 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
   .dv-fixbar .btn-primary:disabled{background:#b9c7ff;box-shadow:none;cursor:default}
   body.has-fixbar{padding-bottom:78px}
 }
+
+/* 포인트 컬러(오렌지): 신청하기 같은 핵심 행동 버튼에만 씁니다. 나머지 버튼은 파랑 유지 */
+:root{--orange:#fa4802;--orange-dark:#d93c00}
+.dv-apply,.dv-fixbar .btn-primary,#apply-btn{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(250,72,2,.28)}
+.dv-apply:hover:not(:disabled),.dv-fixbar .btn-primary:hover:not(:disabled),#apply-btn:hover:not(:disabled){background:var(--orange-dark);box-shadow:0 8px 20px rgba(250,72,2,.34)}
+.dv-apply:disabled,.dv-fixbar .btn-primary:disabled,#apply-btn:disabled{background:#e6e6e6;color:#8a8a8a;box-shadow:none}
