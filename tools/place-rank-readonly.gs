@@ -37,16 +37,16 @@ function doGet(e) {
     if (!sh) return out_({ ok: false, error: 'no_sheet' });
     var values = sh.getDataRange().getValues();
     if (values.length < 2) return out_({ ok: true, rows: [] });
-    var head = values[0].map(function (h) { return String(h).trim(); });
+    // 1행(제목 줄)은 읽지 않고 '칸 위치'로 이름을 붙입니다. 시트 1행이 옛 형식이어도(예: 8칸뿐) 값이 밀리지 않아요.
+    var head = pickColumns_(values);
     var rows = [];
     for (var i = 1; i < values.length && rows.length < MAX_ROWS; i++) {
       var o = {}, any = false;
       for (var j = 0; j < head.length; j++) {
-        if (!head[j]) continue;
         var v = values[i][j];
         if (v instanceof Date) v = v.toISOString();     // 날짜는 UTC ISO 로 나가요. 화면에서 한국시간(KST)으로 바꿔 씁니다
-        if (v !== '' && v !== null) any = true;
-        o[head[j]] = v;
+        if (v !== '' && v !== null && v !== undefined) any = true;
+        o[head[j]] = v === undefined ? '' : v;
       }
       if (any) rows.push(o);
     }
@@ -54,6 +54,18 @@ function doGet(e) {
   } catch (err) {
     return out_({ ok: false, error: 'server_error' });
   }
+}
+// 데이터가 17칸이면 저장수가 없는 형식, 18칸 이상이면 저장수가 있는 형식으로 읽어요. (실제 값이 들어 있는 가장 오른쪽 칸 기준)
+var COLS_17 = ['측정일시','측정일','그룹','키워드','타깃','정렬','좌표정책','현재순위','전회대비','블로그리뷰','방문자리뷰','경쟁업체수','매칭상호명','플레이스ID','광고제외','노출유형','탐색정보'];
+var COLS_18 = ['측정일시','측정일','그룹','키워드','타깃','정렬','좌표정책','현재순위','전회대비','저장수','블로그리뷰','방문자리뷰','경쟁업체수','매칭상호명','플레이스ID','광고제외','노출유형','탐색정보'];
+function pickColumns_(values) {
+  var width = 0;
+  for (var i = 1; i < values.length; i++) {
+    for (var j = values[i].length - 1; j >= 0; j--) {
+      if (values[i][j] !== '' && values[i][j] !== null) { if (j + 1 > width) width = j + 1; break; }
+    }
+  }
+  return width >= 18 ? COLS_18 : COLS_17;
 }
 function out_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
