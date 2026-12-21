@@ -4,9 +4,14 @@
  * 이 파일은 '플레이스_순위추적' 탭 하나만 내려주고, 쓰기(doPost)는 아예 없습니다.
  * 기존 만능 웹앱(쿠팡 탭·쓰기 기능 포함)과 별개의 새 프로젝트에 붙여 넣어 쓰세요.
  *
+ * ★ 기존 Apps Script(쿠팡·메일 발송용)에 덮어쓰지 마세요. 그러면 기존 기능(doPost 등)이 사라져요.
+ *   이 파일은 '완전히 새로운 별도 프로젝트'에 붙여 넣어 쓰는 코드입니다. 기존 프로젝트는 그대로 둡니다.
+ *
  * ── 배포 방법 (처음 한 번) ──────────────────────────────────
- * 1) 순위가 들어 있는 구글 시트를 열고  확장 프로그램 → Apps Script
- * 2) 새 프로젝트의 Code.gs 내용을 전부 지우고 이 파일 내용을 붙여 넣은 뒤 저장
+ * 1) https://script.google.com 접속 → [새 프로젝트] (시트에서 여는 게 아니라, 이 주소에서 새로 만들어요)
+ * 2) Code.gs 내용을 전부 지우고 이 파일 내용을 붙여 넣은 뒤,
+ *    아래 SPREADSHEET_ID 의 따옴표 안에 시트 주소의 ID 를 넣고 저장
+ *    (시트 주소 https://docs.google.com/spreadsheets/d/여기가ID/edit 의 '여기가ID' 부분)
  * 3) (권장) 왼쪽 ⚙ 프로젝트 설정 → 스크립트 속성 → 속성 추가:  TOKEN = 아무도 모를 긴 문자열
  *    → 같은 값을 Supabase Secrets 의 PLACE_RANK_SHEET_TOKEN 에도 넣어요. 토큰을 모르면 데이터를 못 받아요.
  * 4) 오른쪽 위 [배포] → [새 배포] → 톱니바퀴 → 유형 '웹 앱'
@@ -18,6 +23,7 @@
  * 코드를 고친 뒤에는 [배포] → [배포 관리] → 연필 → 버전 '새 버전' → 배포 해야 반영돼요. (주소는 그대로)
  * 예전 만능 웹앱 배포는 [배포 관리]에서 '보관처리'하면 그 주소로의 접근이 막혀요.
  */
+var SPREADSHEET_ID = '';               // ★ 순위가 들어 있는 구글 시트의 ID (필수)
 var SHEET_NAME = '플레이스_순위추적';   // 읽을 탭 (요청의 sheet 값은 무시하고 이 탭만 읽어요)
 var MAX_ROWS = 20000;                  // 안전 상한
 
@@ -26,7 +32,8 @@ function doGet(e) {
   var token = props.getProperty('TOKEN');
   if (token && (!e || !e.parameter || e.parameter.token !== token)) return out_({ ok: false, error: 'forbidden' });
   try {
-    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    if (!SPREADSHEET_ID) return out_({ ok: false, error: 'no_spreadsheet_id' });
+    var sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
     if (!sh) return out_({ ok: false, error: 'no_sheet' });
     var values = sh.getDataRange().getValues();
     if (values.length < 2) return out_({ ok: true, rows: [] });
