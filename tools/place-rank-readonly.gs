@@ -1,0 +1,53 @@
+/**
+ * 플레이스 순위 시트 — 읽기 전용 Apps Script (Code.gs)
+ *
+ * 이 파일은 '플레이스_순위추적' 탭 하나만 내려주고, 쓰기(doPost)는 아예 없습니다.
+ * 기존 만능 웹앱(쿠팡 탭·쓰기 기능 포함)과 별개의 새 프로젝트에 붙여 넣어 쓰세요.
+ *
+ * ── 배포 방법 (처음 한 번) ──────────────────────────────────
+ * 1) 순위가 들어 있는 구글 시트를 열고  확장 프로그램 → Apps Script
+ * 2) 새 프로젝트의 Code.gs 내용을 전부 지우고 이 파일 내용을 붙여 넣은 뒤 저장
+ * 3) (권장) 왼쪽 ⚙ 프로젝트 설정 → 스크립트 속성 → 속성 추가:  TOKEN = 아무도 모를 긴 문자열
+ *    → 같은 값을 Supabase Secrets 의 PLACE_RANK_SHEET_TOKEN 에도 넣어요. 토큰을 모르면 데이터를 못 받아요.
+ * 4) 오른쪽 위 [배포] → [새 배포] → 톱니바퀴 → 유형 '웹 앱'
+ *      · 실행 사용자: 나
+ *      · 액세스 권한이 있는 사용자: 전체
+ *    → [배포] → 처음이면 '액세스 승인'을 눌러 허용
+ * 5) 나오는 '웹 앱 URL'(…/exec 로 끝남)을 복사해서 Supabase → Edge Functions → Secrets 의
+ *    PLACE_RANK_SHEET_API_URL 에 저장. (이 주소를 채팅·코드·화면에 붙여넣지 마세요)
+ * 코드를 고친 뒤에는 [배포] → [배포 관리] → 연필 → 버전 '새 버전' → 배포 해야 반영돼요. (주소는 그대로)
+ * 예전 만능 웹앱 배포는 [배포 관리]에서 '보관처리'하면 그 주소로의 접근이 막혀요.
+ */
+var SHEET_NAME = '플레이스_순위추적';   // 읽을 탭 (요청의 sheet 값은 무시하고 이 탭만 읽어요)
+var MAX_ROWS = 20000;                  // 안전 상한
+
+function doGet(e) {
+  var props = PropertiesService.getScriptProperties();
+  var token = props.getProperty('TOKEN');
+  if (token && (!e || !e.parameter || e.parameter.token !== token)) return out_({ ok: false, error: 'forbidden' });
+  try {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    if (!sh) return out_({ ok: false, error: 'no_sheet' });
+    var values = sh.getDataRange().getValues();
+    if (values.length < 2) return out_({ ok: true, rows: [] });
+    var head = values[0].map(function (h) { return String(h).trim(); });
+    var rows = [];
+    for (var i = 1; i < values.length && rows.length < MAX_ROWS; i++) {
+      var o = {}, any = false;
+      for (var j = 0; j < head.length; j++) {
+        if (!head[j]) continue;
+        var v = values[i][j];
+        if (v instanceof Date) v = v.toISOString();     // 날짜는 UTC ISO 로 나가요. 화면에서 한국시간(KST)으로 바꿔 씁니다
+        if (v !== '' && v !== null) any = true;
+        o[head[j]] = v;
+      }
+      if (any) rows.push(o);
+    }
+    return out_({ ok: true, rows: rows });
+  } catch (err) {
+    return out_({ ok: false, error: 'server_error' });
+  }
+}
+function out_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
