@@ -1,0 +1,69 @@
+/* 플레이스 순위 대시보드 (관리자). 색은 admin.css 의 변수를 따릅니다. */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pr-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.pr-kpi{background:#fff;border-radius:14px;padding:16px 18px;display:grid;gap:2px}
+.pr-kpi small{color:var(--mut);font-size:12px;font-weight:600}
+.pr-kpi b{font-size:26px;letter-spacing:-.5px;font-weight:800}.pr-kpi b.sm{font-size:20px}
+.pr-kpi span{color:#5b6270;font-size:12px}
+.pr-kpi em{font-style:normal}.up{color:#12a150}.down{color:#e03131}
+.pr-bar{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;display:grid;gap:10px}
+.pr-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.pr-tabs button{border:1px solid #d9dce3;background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;color:#333}
+.pr-tabs button em{font-style:normal;color:var(--mut);margin-left:2px}
+.pr-tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}.pr-tabs button.on em{color:#dbe4ff}
+.pr-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pr-tools input[type=search]{border:1px solid #d9dce3;border-radius:8px;padding:8px 11px;font:inherit;min-width:240px;flex:1 1 240px;max-width:360px}
+.pr-seg{display:inline-flex;border:1px solid #d9dce3;border-radius:8px;overflow:hidden}
+.pr-seg button{border:0;background:#fff;padding:7px 13px;font-size:13px;cursor:pointer}
+.pr-seg button.on{background:#e9efff;color:var(--pri);font-weight:700}
+.pr-chk{font-size:13px;display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.pr-tools .btn{margin:0}.pr-refresh{background:var(--pri);color:#fff;border-color:var(--pri)}.pr-refresh:disabled{opacity:.5;cursor:default}
+.pr-state{text-align:center;color:#555d6b;padding:46px 20px}.pr-state.err{color:#c92a2a}.pr-state p{margin:0 0 12px}
+.pr-tablebox{padding:6px 10px 10px}
+.pr-tbl{width:100%;border-collapse:separate;border-spacing:0}
+.pr-tbl th{text-align:left;font-size:12px;color:#555d6b;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pr-tbl td{padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}
+.pr-row{cursor:pointer}.pr-row:hover td{background:#fafbff}
+.pr-kw{display:flex;align-items:center;gap:6px;font-size:15px}
+.chev{display:inline-flex;transition:transform .15s;transform:rotate(-90deg);color:#8b919c}.chev.open{transform:none}
+.pr-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.bd{font-size:11px;border-radius:999px;padding:1px 8px;background:#f1f2f4;color:#555d6b;font-weight:600}
+.bd.grp{background:#eef2ff;color:var(--pri)}.bd.near{background:#e6f6ec;color:#1a7f37}.bd.pen{background:#fff4e6;color:#c2410c}
+.pr-name{font-weight:700;overflow-wrap:anywhere}a.pr-name{color:var(--pri);text-decoration:underline}
+.pr-tbl small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.rank-hero-line{display:flex;align-items:baseline;gap:3px;flex-wrap:wrap}
+.rank-hero{font-size:26px;font-weight:800;letter-spacing:-1px;line-height:1.1}.rank-hero.out{font-size:18px;color:#8b919c}
+.rank-hero-suffix{font-size:13px;color:#555d6b;font-weight:600}
+.rank-hero-delta{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:700;margin-left:4px}
+.rank-hero-delta.up{color:#12a150}.rank-hero-delta.down{color:#e03131}.rank-hero-delta.big{font-size:13px}
+.ad-chip{display:inline-block;margin-top:4px;background:#fff4c2;color:#8a6200;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:700}
+.c-met .sum{display:block;font-size:12px;color:#333;line-height:1.7}.c-met .sum i{font-style:normal;color:var(--mut);display:inline-block;min-width:38px}
+.delta{font-size:11px;font-weight:700;margin-left:2px}.delta.up{color:#12a150}.delta.down{color:#e03131}
+.c-tg{text-align:right;white-space:nowrap}.pr-tg{margin:0}
+.date-expand-row[hidden]{display:none}
+.date-expand-row td{background:#f8f9fc;padding:12px;border-bottom:1px solid var(--line)}
+.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day-card{background:#fff;border:1px solid #e5e8ee;border-radius:10px;padding:8px 9px;min-height:84px;display:flex;flex-direction:column;gap:4px}
+.day-card.day-today{border:2px solid var(--pri)}
+.day-card.day-none{background:#fbfbfc}
+.day-card-header{display:flex;align-items:center;gap:5px;font-size:12px}
+.day-card-header .dd{font-weight:700}
+.dow{color:#6b7280}.dow.sat{color:#2563eb}.dow.sun{color:#e03131}
+.today-badge{margin-left:auto;background:var(--pri);color:#fff;border-radius:999px;font-size:10px;padding:0 7px;font-weight:700}
+.day-card .rank-hero{font-size:22px}.day-card .rank-hero.out{font-size:15px}
+.day-empty{color:#aab0bb;font-size:12px}
+.day-review{display:none;flex-direction:column;gap:1px;font-size:11px;min-height:58px;margin-top:2px;border-top:1px dashed #eceef2;padding-top:4px}
+.day-grid.show-review .day-review{display:flex}
+.metric-row{display:flex;justify-content:space-between;gap:6px}.metric-row .lbl{opacity:.85}.metric-row .val{font-weight:700;text-align:right}
+.pr-foot{color:var(--mut);font-size:12px;margin:10px 4px}
+@media(max-width:1100px){.day-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pr-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  .day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pr-tbl thead{display:none}
+  .pr-tbl,.pr-tbl tbody{display:block}
+  .pr-tbl tr.pr-row{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;border-bottom:1px solid var(--line);padding:10px 4px}
+  .pr-tbl tr.pr-row td{border:0;padding:4px 6px}
+  .pr-tbl td.c-kw{grid-column:1/-1}.pr-tbl td.c-tg{grid-column:1/-1;text-align:left}
+  .pr-tbl tr.date-expand-row{display:block}.pr-tbl tr.date-expand-row[hidden]{display:none}.pr-tbl tr.date-expand-row td{display:block;padding:10px 6px}
+  .pr-tools input[type=search]{max-width:none}
+}

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>플레이스 순위 대시보드 - 관리자</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="admin-place-rank.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="ad-gate" id="gate">관리자 확인 중…</div>
+<div class="ad" id="app" hidden>
+  <aside class="ad-side">
+    <a class="ad-brand" href="admin.html"><b>우리들 체험단</b><small>ADMIN · 관리자</small></a>
+    <nav id="nav"><a href="admin.html">← 관리자 홈</a><a href="admin-place-rank.html" class="on">플레이스 순위 대시보드</a></nav>
+    <div class="ad-me"><div><b id="me-name"></b> <em>관리자</em><small id="me-mail"></small></div></div>
+    <a class="ad-back" href="campaigns.html">← 사이트로 돌아가기</a>
+  </aside>
+  <main class="ad-main">
+    <div class="ad-top"><div><small class="kick">PLACE RANK</small><h1>네이버 플레이스 키워드 순위</h1></div></div>
+    <p class="note" id="pr-sample-note" hidden>지금은 <b>샘플 데이터</b>(개발 중 확인용)예요. 실제 시트 값이 아닙니다.</p>
+
+    <section class="pr-kpis" id="pr-kpis" aria-label="요약" hidden>
+      <div class="pr-kpi"><small>등록 키워드</small><b id="k1"></b><span id="k1s"></span></div>
+      <div class="pr-kpi"><small>순위권 내 진입</small><b id="k2"></b><span id="k2s"></span></div>
+      <div class="pr-kpi"><small>최근 측정 기준 등락</small><b><em class="up" id="k3u"></em> <em class="down" id="k3d"></em></b><span>직전 측정 대비</span></div>
+      <div class="pr-kpi"><small>최근 업데이트</small><b id="k4" class="sm"></b><span id="k4s"></span></div>
+    </section>
+
+    <div class="pr-bar" id="pr-bar" hidden>
+      <div class="pr-tabs" id="pr-tabs" role="tablist" aria-label="그룹"></div>
+      <div class="pr-tools">
+        <input type="search" id="pr-q" placeholder="키워드 · 상호명 · 플레이스ID 검색" aria-label="검색" maxlength="60">
+        <div class="pr-seg" role="group" aria-label="표시 일수"><button type="button" data-days="7" class="on">7일</button><button type="button" data-days="14">14일</button></div>
+        <label class="pr-chk"><input type="checkbox" id="pr-rev"> 저장·리뷰·경쟁수 표시</label>
+        <button class="btn" type="button" id="pr-open">전체 펼치기</button>
+        <button class="btn" type="button" id="pr-close">전체 접기</button>
+        <button class="btn" type="button" id="pr-csv">CSV 다운로드</button>
+        <button class="btn pr-refresh" type="button" id="pr-refresh">새로고침</button>
+      </div>
+    </div>
+
+    <div class="box pr-state" id="pr-state" role="status" aria-live="polite">불러오는 중…</div>
+    <div class="box pr-tablebox" id="pr-tablebox" hidden>
+      <table class="pr-tbl">
+        <thead><tr><th>키워드</th><th>플레이스</th><th>최근 순위</th><th>저장·리뷰·경쟁업체</th><th><span class="sr">펼치기</span></th></tr></thead>
+        <tbody id="pr-body"></tbody>
+      </table>
+    </div>
+    <p class="pr-foot" id="pr-foot" hidden>지표는 시트에 기록된 값입니다. 순위는 검색하는 위치·시간에 따라 달라질 수 있어요. 권외는 100위 밖을 뜻합니다.</p>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="place-rank-parse.js"></script>
+<script src="admin-place-rank-sample.js"></script>
+<script src="admin-place-rank.js"></script>
+</body>
+</html>
