@@ -298,3 +298,19 @@ tr.m-apps table.apps th,tr.m-apps table.apps td{padding:6px 8px;text-align:left;
 #apps .ship-cell button{border:1px solid #2f5bff;background:#2f5bff;color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 #apps .ship-cell button:disabled{opacity:.5;cursor:default}
 #apps .ship-saved{font-size:11px;color:#1c8f5a;font-weight:700}
+
+/* 휴대폰에서 표·긴 글이 화면보다 넓어지면 브라우저가 페이지를 줄여 보여 줘서 화면이 한쪽으로 쏠려요.
+   → 칸이 내용 때문에 넓어지지 않게(minmax(0,1fr)) 하고, 넓은 표는 표 안에서 옆으로 밀어 보게 합니다. */
+.ad{grid-template-columns:232px minmax(0,1fr)}
+@media (max-width:980px){
+  .ad{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}
+  .ad-main{overflow-x:clip}.ad-main .box{min-width:0;max-width:100%}
+  .ad-main table.tb{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .ad-main table.tb td:not(.ap-det),.ad-main table.tb th{white-space:nowrap}   /* 표는 글자를 접지 않고 옆으로 밀어 보게 */
+  #bytype{overflow-x:auto}
+  /* 메뉴가 여러 줄로 쌓여 화면 절반을 차지하지 않게: 한 줄로 두고 옆으로 밀어 보기 */
+  .ad-side{padding:12px 12px 6px;gap:2px}.ad-brand{padding:0 6px 6px;width:100%}
+  #nav{flex-wrap:nowrap;overflow-x:auto;width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:6px}
+  #nav::-webkit-scrollbar{display:none}
+  #nav a{flex:none;white-space:nowrap;margin:0 4px 0 0;padding:8px 12px}
+}
