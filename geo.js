@@ -45,16 +45,15 @@
   /**
    * 접수 저장. 지금은 사이트의 상담 접수 표(inquiries, 관리자 '상담 문의'에서 확인)에 저장합니다.
    * 다른 곳(Google Apps Script·Formspree 등)으로 보내려면 이 함수만 바꾸면 됩니다.
-   * @param {{biz:string,item:string,goals:string[],name:string,phone:string,email:string,when:string}} data
+   * @param {{biz:string,name:string,phone:string,when:string}} data
    * @returns {Promise<{error:any}>}
    */
   async function handleFormSubmit(data) {
     if (!sb) return { error: { message: "no client" } };
     return sb.from("inquiries").insert({
-      name: data.name, phone: data.phone, email: data.email || null,
-      company: data.item.slice(0, 100), topic: "GEO홈페이지",
-      message: ["[GEO 홈페이지 상담]", "업종: " + data.biz, "품목·지역: " + data.item,
-        "목표: " + (data.goals.join(", ") || "(선택 없음)"), "상담 방식: " + data.when].join("\n"),
+      name: data.name, phone: data.phone, email: null,
+      company: data.biz, topic: "GEO홈페이지",
+      message: ["[GEO 홈페이지 상담]", "업종: " + data.biz, "연락 방법: " + data.when].join("\n"),
       agreed: true,
     });
   }
@@ -63,17 +62,15 @@
     e.preventDefault(); if (busy) return; err("");
     const v = id => $(id).value.trim(), biz = picked("biz")[0], when = picked("when")[0];
     if (!biz) return err("업종을 선택해 주세요.");
-    if (!v("g-item")) return err("취급 품목과 활동 지역을 적어 주세요.");
     if (!v("g-name")) return err("성함을 입력해 주세요.");
     if (v("g-phone").replace(/\D/g, "").length < 9) return err("연락처를 정확히 입력해 주세요.");
-    if (v("g-mail") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("g-mail"))) return err("이메일 형식을 확인해 주세요.");
-    if (!when) return err("편한 상담 방식을 선택해 주세요.");
+    if (!when) return err("편한 연락 방법을 선택해 주세요.");
     if (!$("g-agree").checked) return err("개인정보 수집·이용에 동의해 주세요.");
     busy = true; $("g-submit").disabled = true;
-    const { error } = await handleFormSubmit({ biz, item: v("g-item"), goals: picked("goal"), name: v("g-name"), phone: v("g-phone"), email: v("g-mail"), when });
+    const { error } = await handleFormSubmit({ biz, name: v("g-name"), phone: v("g-phone"), when });
     busy = false; $("g-submit").disabled = false;
     if (error) return err("전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-    $("g-mp").textContent = "선택하신 업종(" + biz + ")에 맞춘 AI 노출 사례와 안내 자료를 준비해 지정하신 방법으로 연락드리겠습니다.";   // textContent: 입력값을 HTML로 쓰지 않음
+    $("g-mp").textContent = "선택하신 업종(" + biz + ")에 맞춰 확인 후 연락드리겠습니다.";   // textContent: 입력값을 HTML로 쓰지 않음
     $("g-modal").hidden = false; $("gform").reset();
     document.querySelectorAll(".g-chips .on").forEach(b => b.classList.remove("on"));
   });
