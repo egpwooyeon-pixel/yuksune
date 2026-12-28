@@ -1,131 +1,492 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>AI 검색 최적화(GEO) 홈페이지 제작 · 언론사 200곳 신뢰 데이터 - 우리들 체험단</title>
-  <meta name="description" content="고객이 ChatGPT·제미나이에게 업체를 물어볼 때 근거로 읽히도록, AI가 읽는 구조의 홈페이지와 언론 보도 데이터를 함께 준비합니다. 1단계 50만 원(VAT 별도), 약정 없음.">
-  <meta name="theme-color" content="#0F172A">
-  <link rel="canonical" href="https://wereview.kr/geo.html">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:site_name" content="우리들 체험단">
-  <meta property="og:title" content="AI 검색 최적화(GEO) 홈페이지 제작 · 언론사 200곳 신뢰 데이터">
-  <meta property="og:description" content="AI가 읽는 홈페이지 + 언론 보도 데이터. 약정 없는 50만 원 1단계 패키지(VAT 별도).">
-  <meta property="og:url" content="https://wereview.kr/geo.html">
-  <meta property="og:image" content="https://wereview.kr/og-image.jpg">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="geo.css">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="shortcut icon" href="favicon.ico">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfessionalService","name":"우리들 체험단 · AI 검색 최적화(GEO) 홈페이지 제작","url":"https://wereview.kr/geo.html","description":"업종·지역에 맞춘 AI 검색 최적화(GEO) 홈페이지 제작과 언론 보도 데이터 송출 패키지","areaServed":"KR","serviceType":["GEO(AI 검색 최적화) 홈페이지 제작","언론 보도 데이터 송출"],"offers":[{"@type":"Offer","name":"1단계 AI 시작 패키지","price":"500000","priceCurrency":"KRW","description":"일회성, VAT 별도"},{"@type":"Offer","name":"2단계 월간 AI 노출 관리","price":"300000","priceCurrency":"KRW","description":"월, VAT 별도"}]}
-  </script>
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-  {"@type":"Question","name":"무료로 만드는 AI 홈페이지와 뭐가 다른가요?","acceptedAnswer":{"@type":"Answer","text":"겉모습만 만드는 것과 AI가 읽고 인용하기 쉬운 구조(취급 품목·지역·정책을 정리한 구조화 데이터)로 만드는 것은 다릅니다. 여기에 외부 근거가 되는 언론 보도 데이터를 함께 준비합니다."}},
-  {"@type":"Question","name":"50만 원만 내고 월 관리는 안 해도 되나요?","acceptedAnswer":{"@type":"Answer","text":"네. 1단계는 일회성이고 약정이 없습니다. 월 관리는 원할 때만 선택합니다."}},
-  {"@type":"Question","name":"세금계산서 발행이 되나요?","acceptedAnswer":{"@type":"Answer","text":"가능합니다. 금액은 VAT 별도이며 세금계산서를 발행합니다."}},
-  {"@type":"Question","name":"기사 원고는 제가 직접 써야 하나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 취급 품목·강점 같은 사실만 알려 주시면 원고는 저희가 준비합니다. 실제 게재 여부와 매체 수는 언론사 기준에 따라 달라질 수 있습니다."}}]}
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리들 홈페이지 · 회사 소개용 홈페이지 제작·관리</title>
+<meta name="description" content="소상공인·중소기업을 위한 반응형 홈페이지 제작. 월 구독형과 제작형(30만원부터), 마케팅 올인원 상품을 상담 후 안내해 드립니다.">
+<link rel="canonical" href="https://wereview.kr/geo.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.css">
+<style>
+:root{--blue:#1f4dff;--blue-d:#1538c9;--orange:#fa4802;--orange-d:#d93c00;--ink:#171717;--soft:#4a5257;--mute:#8a949a;--bg:#fff;--surf:#f5f6f8;--line:#e5e7eb;--ease:cubic-bezier(.16,.77,.3,1);--gut:clamp(1.25rem,5vw,3rem)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gut)}
+.eyebrow{font-weight:800;letter-spacing:.14em;font-size:.8rem;color:var(--blue)}
+h2{font-size:clamp(1.9rem,4.4vw,3.2rem);line-height:1.2;font-weight:800;letter-spacing:.012em;margin:.6rem 0 1rem}
+.lede{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--soft);max-width:34em}
+
+/* 헤더 */
+.hd{position:fixed;inset:0 0 auto 0;z-index:50;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut);color:#fff;transition:background .4s var(--ease),color .4s,box-shadow .4s}
+.hd b{font-size:1.2rem;font-weight:800;letter-spacing:.02em}.hd b i{font-style:normal;opacity:.75}
+.hd a.tel{font-weight:700;border:1.5px solid currentColor;border-radius:99px;padding:6px 16px;font-size:.9rem}
+.hd[data-s=scrolled]{background:rgba(255,255,255,.92);backdrop-filter:blur(14px) saturate(170%);color:var(--blue);box-shadow:0 1px 0 var(--line)}
+
+/* 히어로 */
+.hero{background:var(--bg)}
+.stage{position:relative;min-height:100svh;color:#fff;isolation:isolate;overflow:hidden;
+ background:radial-gradient(48% 82% at 0 70%,rgba(255,255,255,.14),transparent 60%),radial-gradient(48% 82% at 100% 70%,rgba(255,255,255,.14),transparent 60%),radial-gradient(92% 70% at 50% 118%,#1538c9,transparent 72%),var(--blue);
+ clip-path:inset(calc(var(--p,0)*24px) round calc(var(--p,0)*24px));will-change:clip-path}
+.inner{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:96px var(--gut) 110px;max-width:1240px;margin:0 auto;transform:scale(calc(1 - var(--p,0)*.1));will-change:transform}
+.tag{font-weight:700;letter-spacing:.12em;font-size:.85rem;color:#ffd9c9;opacity:0;transform:translateY(10px);animation:in .8s .1s var(--ease) forwards}
+.title{font-size:clamp(2.5rem,6.6vw,5.6rem);font-weight:800;line-height:1.12;letter-spacing:.03em;margin:1rem 0 0;max-width:12em}
+.title .ln{display:block}.title .w{display:inline-block;white-space:nowrap}.title .c{display:inline-block;white-space:pre;opacity:0;transform:translateY(.35em);animation:in .7s var(--ease) forwards;animation-delay:calc(.25s + var(--i)*45ms)}
+.title .hi{color:#ffd9c9}
+.sub{font-size:clamp(1.05rem,1.8vw,1.35rem);margin:1.6rem 0 2rem;max-width:30em;color:#e3e9ff;opacity:0;animation:in .9s 1.5s var(--ease) forwards}
+.cta{margin-top:2rem;opacity:0;animation:in .9s 1.7s var(--ease) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:56px;padding:0 30px;border-radius:99px;border:0;background:var(--orange);color:#fff;font:800 1.05rem/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 10px 24px rgba(250,72,2,.35);transition:transform .3s var(--ease),background .2s}
+.btn:hover{background:var(--orange-d);transform:translateY(-2px)}
+.scrollcue{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font-size:.75rem;letter-spacing:.2em;color:#cfd9ff;opacity:calc(1 - var(--p,0)*3)}
+.scrollcue::after{content:"";display:block;width:1px;height:34px;background:#cfd9ff;margin:8px auto 0;animation:cue 1.6s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* 등장 */
+[data-r]{opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+[data-r=rise]{transform:translateY(36px)}[data-r=slide]{transform:translateX(-40px)}
+[data-r].on{opacity:1;transform:none}
+
+section{padding:clamp(4rem,10vw,8rem) 0}
+.band{background:var(--blue);color:#fff}.band .eyebrow{color:#ffd9c9}.band .lede{color:#dbe3ff}
+
+/* 기록(숫자) */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:2.5rem}
+.fact{background:#fff;padding:2rem 1.6rem}.fact b{display:block;font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--blue);letter-spacing:.01em}.fact span{color:var(--soft)}
+
+/* 카드 덱 (진행 단계) */
+.deck{position:relative;height:340px;margin-top:3rem}
+.dc{position:absolute;top:0;left:50%;width:min(340px,86vw);min-height:300px;background:#fff;color:var(--ink);border-radius:20px;padding:2rem 1.7rem;box-shadow:0 .4rem 1rem rgba(0,0,0,.12),0 2rem 4rem -1rem rgba(0,0,0,.35);will-change:transform}
+.dc i{font-style:normal;display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--orange);color:#fff;align-items:center;justify-content:center;font-weight:800}
+.dc h3{font-size:1.3rem;font-weight:800;margin:1rem 0 .5rem;line-height:1.3}.dc p{margin:0;color:var(--soft);font-size:.98rem}
+
+/* 업종 슬라이드 */
+.snap{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2rem var(--gut) 1rem;margin:0 calc(var(--gut)*-1);scroll-padding-inline:var(--gut)}
+.snap::-webkit-scrollbar{display:none}
+.sc{flex:0 0 min(86vw,400px);scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:1.5rem;display:flex;flex-direction:column;gap:12px}
+.sc h3{margin:0;font-size:1.05rem;font-weight:800;color:var(--blue)}
+.q{background:#e9efff;border-radius:14px;padding:.8rem 1rem;font-size:.96rem;margin-left:1.6rem}
+.a{border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;font-size:.96rem}.a small,.q small{display:block;color:var(--mute);font-size:.72rem;margin-bottom:3px}
+.ck{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ck span{background:#e9efff;color:var(--blue);border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.snapnote{color:var(--mute);font-size:.85rem;margin:.6rem 0 0}
+.arrows{display:flex;gap:8px;margin-top:1rem}.arrows button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:1.2rem;cursor:pointer}.arrows button:hover{border-color:var(--blue);color:var(--blue)}
+
+/* 가격 */
+.pgrid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin-top:2.5rem}
+.pc{background:#fff;color:var(--ink);border-radius:22px;padding:2rem}.pc.hi{outline:3px solid var(--orange)}
+.pc .t{display:inline-block;background:var(--orange);color:#fff;border-radius:99px;padding:2px 12px;font-size:.8rem;font-weight:800}
+.pc h3{margin:.7rem 0 .3rem;font-size:1.3rem;font-weight:800}.amt{font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:800;color:var(--blue);line-height:1.1}.amt small{font-size:.9rem;font-weight:500;color:var(--mute)}
+.pc ul{margin:1.1rem 0 0;padding-left:1.2rem;color:var(--soft)}.pc li{margin-bottom:6px}
+.disc{color:#c7d3ff;font-size:.85rem;margin-top:1.4rem}.pill{display:inline-block;margin-top:1rem;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 16px;font-weight:700;font-size:.92rem}
+
+
+.ptw{overflow-x:auto;margin-top:2.2rem;border-radius:20px;background:#fff;color:var(--ink);-webkit-overflow-scrolling:touch}
+.pt{width:100%;min-width:560px;border-collapse:collapse;font-size:.95rem}
+.pt th,.pt td{padding:14px 12px;text-align:center;border-bottom:1px solid var(--line);vertical-align:middle}
+.pt th:first-child,.pt td:first-child{text-align:left;font-weight:700;position:sticky;left:0;background:#fff;min-width:150px}
+.pt thead th{font-weight:800;font-size:1rem;background:#fff}.pt thead th small{display:block;font-weight:600;color:var(--mute);font-size:.8rem;margin-top:2px}
+.pt .pr{display:block;font-size:1.25rem;font-weight:800;margin:6px 0 0;color:var(--blue)}.pt thead th.rec .pr{color:#fff}.pt thead th.rec{background:var(--orange);color:#fff}.pt thead th.rec small{color:#ffe3d8}
+.pt td.rec{background:#fff6f2}.pt small{display:block;font-weight:400;color:var(--mute);font-size:.78rem}
+.pt tr.g td{background:#e9efff;color:var(--blue);font-weight:800;text-align:left;font-size:.88rem;padding:9px 12px}
+
+.pp{margin-top:1rem;font-weight:800;color:var(--blue)}
+.incl{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:1.6rem 0 0}.incl li{background:#e9efff;color:var(--blue);font-weight:700;border-radius:99px;padding:6px 16px;font-size:.95rem}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:2.2rem;counter-reset:f}.fl{background:var(--surf);border-radius:20px;padding:1.6rem;position:relative}.fl b{display:block;font-size:1.5rem;font-weight:800;color:var(--blue);margin-bottom:.4rem}.fl p{margin:0;color:var(--soft)}.fl+.fl::before{content:"→";position:absolute;left:-14px;top:50%;transform:translate(-50%,-50%);color:var(--orange);font-weight:800;font-size:1.3rem}
+.soon{margin-top:2rem;border:2px dashed #cfd3da;border-radius:20px;padding:3rem 1rem;text-align:center;color:var(--soft);font-weight:700;font-size:1.1rem}.soon small{display:block;font-weight:400;color:var(--mute);margin-top:6px;font-size:.9rem}
+.prods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.pd{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:1.1rem 1.2rem}.pd b{display:block}.pd span{color:#ffd9c9;font-weight:700}
+.st4{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:12px;max-width:820px}.st4 li{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.3rem 1.4rem}.st4 i{flex:none;font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.st4 h3{margin:.2rem 0 .2rem;font-size:1.2rem}.st4 p{margin:0;color:var(--soft)}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:2rem 0}.btn.ghost{background:transparent;border:2px solid #fff;box-shadow:none}.btn.ghost:hover{background:rgba(255,255,255,.14)}
+#cta .form{color:var(--ink)}#cta .chips button.on{color:var(--blue)}
+.pt td b{font-weight:800}.pt td.rec b{color:var(--orange-d)}
+
+.pl2{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;align-items:center;margin-top:2.2rem}
+.pcard{background:#fff;border-radius:22px;padding:1.4rem;box-shadow:0 .4rem 1rem rgba(0,0,0,.06),0 1.6rem 3rem -1rem rgba(0,0,0,.18)}
+.pcard .ph{font-weight:800;border-bottom:2px solid var(--ink);padding-bottom:.6rem;margin-bottom:.4rem}
+.pr1{display:flex;gap:10px;align-items:center;padding:.8rem .6rem;border-radius:12px;color:var(--soft);font-size:.95rem;flex-wrap:wrap}.pr1 span{flex:1;min-width:0}
+.pr1.hl{background:#fff1ea;outline:2px solid var(--orange);color:var(--ink);font-weight:700}.pr1.hl em{font-style:normal;background:var(--orange);color:#fff;border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:800}
+.pcard small{display:block;color:var(--mute);margin-top:.6rem;font-size:.78rem}
+.why3{list-style:none;margin:0;padding:0;display:grid;gap:12px}.why3 li{background:#fff;border-radius:18px;padding:1.2rem 1.4rem;border:1px solid var(--line)}.why3 b{font-size:1.1rem;font-weight:800;color:var(--blue)}.why3 p{margin:.3rem 0 0;color:var(--soft);font-size:.96rem}.why3 p b{font-size:inherit;color:var(--ink)}
+.disc2{color:var(--mute);font-size:.85rem;margin-top:1.4rem}
+
+#pg{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--orange);transform:scaleX(0);transform-origin:0 50%;z-index:70}
+.mk{background:linear-gradient(transparent 62%,rgba(250,72,2,.35) 62%) no-repeat 0 0/0% 100%;color:inherit;transition:background-size .9s var(--ease) .25s}
+.band .mk{background-image:linear-gradient(transparent 62%,rgba(255,217,201,.45) 62%)}
+.mk.o{background-image:linear-gradient(transparent 62%,rgba(250,72,2,.55) 62%)}
+.on .mk,.mk.on{background-size:100% 100%}
+.fill .w{color:#c3c8cf;transition:color .25s}.fill .w.lit{color:var(--ink)}
+.pt tr.on td.rec{animation:flash 1.6s var(--ease) calc(var(--d,0)*140ms) both}
+@keyframes flash{0%{background:#ffb899}100%{background:#fff6f2}}
+.st4{position:relative}.st4 .ln0{position:absolute;left:37px;top:30px;bottom:30px;width:3px;background:var(--line);border-radius:3px;z-index:0}.st4 .ln0 span{display:block;width:100%;height:100%;background:var(--orange);border-radius:3px;transform:scaleY(0);transform-origin:50% 0}
+.st4 li{position:relative;z-index:1;transition:border-color .4s,box-shadow .4s,transform .4s var(--ease)}.st4 li.cur{border-color:var(--blue);box-shadow:0 10px 28px rgba(31,77,255,.16);transform:translateX(6px)}.st4 li.cur i{background:var(--orange)}
+.fl{transition:background .5s,transform .5s var(--ease)}.fl.on{background:#e9efff}
+@media (prefers-reduced-motion:reduce){.mk{background-size:100% 100%;transition:none}.fill .w{color:var(--ink)}.pt tr.on td.rec{animation:none}.st4 .ln0 span{transform:none}#pg{display:none}}
+
+.orb{position:absolute;border-radius:50%;filter:blur(2px);z-index:-1;will-change:transform}.o1{width:46vmax;height:46vmax;left:-14vmax;top:-10vmax;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%)}.o2{width:36vmax;height:36vmax;right:-10vmax;bottom:-8vmax;background:radial-gradient(circle,rgba(250,72,2,.35),transparent 65%)}
+.mq{overflow:hidden;background:var(--ink);color:#fff;padding:14px 0;white-space:nowrap}.mq-r{display:flex;gap:2.2rem;width:max-content;font-weight:800;font-size:1.05rem;letter-spacing:.04em;will-change:transform}.mq-r span::after{content:"✦";color:var(--orange);margin-left:2.2rem}.mq-r.alt{margin-top:10px;color:#9fb1ff}
+[data-r=zoom]{transform:scale(.88) translateY(18px)}[data-r=zoom].on{transform:none}
+.resp{padding:0;height:260vh}.resp .stick{position:sticky;top:0;min-height:100vh;display:flex;align-items:center;padding:5.5rem 0 2rem}
+.rfw{display:flex;justify-content:center}.rfr{width:100%;max-width:980px;container-type:inline-size;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2rem 4rem -1rem rgba(0,0,0,.45);color:var(--ink);will-change:width;margin:0 auto}
+.rbar{background:#e9ebef;padding:9px 12px;display:flex;gap:6px}.rbar i{width:10px;height:10px;border-radius:50%;background:#c4c8cf}
+.rpg{padding:0 0 14px}.rhd{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line)}.rlogo{width:70px;height:16px;border-radius:4px;background:var(--blue)}.rmenu{display:flex;gap:10px;margin-left:auto}.rmenu i{width:42px;height:8px;border-radius:4px;background:#cfd3da}.rbg{display:none;margin-left:auto;flex-direction:column;gap:4px}.rbg i{width:20px;height:3px;border-radius:2px;background:var(--ink)}
+.rhero{padding:28px 20px;background:linear-gradient(135deg,#e9efff,#fff)}.rhero b{display:block;height:20px;width:60%;border-radius:6px;background:var(--ink);margin-bottom:10px}.rhero b.s{height:10px;width:40%;background:#cfd3da;margin-bottom:16px}.rbtn{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:.85rem;padding:8px 18px;border-radius:99px}
+.rcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 20px 0}.rcards div{height:84px;border-radius:12px;background:var(--surf);border:1px solid var(--line)}
+@container (max-width:640px){.rmenu{display:none}.rbg{display:flex}.rhero b{width:80%}}
+@container (max-width:420px){.rcards{grid-template-columns:1fr}.rcards div{height:48px}.rhero{padding:20px 16px}}
+.icg{list-style:none;margin:2.2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ic{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.2rem;transition:border-color .3s,box-shadow .3s,transform .3s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+.ic:hover{border-color:var(--blue);box-shadow:0 10px 24px rgba(31,77,255,.12)}.ic b{font-size:1.02rem}.ic p{margin:.15rem 0 0;color:var(--soft);font-size:.9rem;line-height:1.5}
+.ico{flex:none;width:46px;height:46px;border-radius:14px;background:#e9efff;color:var(--blue);display:flex;align-items:center;justify-content:center}.ic.on .ico{animation:pop .7s var(--ease) calc(var(--d,0)*90ms + .2s) both}
+@keyframes pop{0%{transform:scale(.4) rotate(-20deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:none}}
+h2 .hm{display:block;overflow:hidden}
+.top{position:fixed;right:14px;bottom:86px;z-index:65;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:0;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .3s,transform .3s}.top.on{opacity:1;pointer-events:auto;transform:none}
+@media (max-width:820px){.icg{grid-template-columns:1fr}.resp{height:230vh}}
+@media (prefers-reduced-motion:reduce){.mq-r{transform:none!important}.resp{height:auto}.resp .stick{position:static}.ic.on .ico{animation:none}.orb{display:none}[data-r=zoom]{transform:none}}
+
+.dark{background:#0f172a;color:#fff}.dark .eyebrow{color:#ffd9c9}
+.al{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-top:2.4rem;align-items:stretch}
+.alr{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.18)}.alr li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.15rem .4rem;border-bottom:1px solid rgba(255,255,255,.18);transition-delay:calc(var(--d,0)*120ms)}
+.alk{font-weight:700;color:#cfd8e6}.alr b{text-align:right;font-size:1.15rem;font-weight:800;color:#fff}.alr b small{display:block;font-weight:500;color:#8995a8;font-size:.78rem;margin-top:2px}
+.alc{background:linear-gradient(160deg,var(--blue),#1538c9);border-radius:22px;padding:1.8rem;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:1.1rem;box-shadow:0 2rem 4rem -1rem rgba(31,77,255,.5)}
+.alp small{color:#cfd9ff;font-weight:600}.alam{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;line-height:1.15;margin:.2rem 0}
+@media (max-width:820px){.al{grid-template-columns:1fr}.alr b{font-size:1rem}}
+
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(48% 82% at 0 70%,rgba(255,255,255,.14),transparent 60%),radial-gradient(48% 82% at 100% 70%,rgba(255,255,255,.14),transparent 60%),linear-gradient(180deg,rgba(31,77,255,.84),rgba(21,56,201,.92))}
+.bgimg{position:absolute;left:0;top:-8%;width:100%;height:116%;object-fit:cover;z-index:-2;will-change:transform}
+.pfig{margin:2rem 0 0;border-radius:22px;overflow:hidden;max-height:380px}.pfig img{display:block;width:100%;height:380px;object-fit:cover;will-change:transform}
+[data-r=clip]{opacity:1;transform:none}[data-r=clip] img{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease)}[data-r=clip].on img{clip-path:inset(0 0 0 0)}
+#cta{background:linear-gradient(rgba(31,77,255,.9),rgba(21,56,201,.94)),url(geo-img/cta.jpg) center/cover}
+@media (max-width:820px){.pfig,.pfig img{height:220px;max-height:220px}}
+@media (prefers-reduced-motion:reduce){[data-r=clip] img{clip-path:none}.bgimg{transform:none!important}}
+
+.pcs{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:2.4rem;align-items:stretch}
+.mcard{background:#fff;color:var(--ink);border-radius:24px;padding:2rem;box-shadow:0 2rem 4rem -1.2rem rgba(0,0,0,.35);display:flex;flex-direction:column;gap:1rem}
+.mcard h3{margin:0;font-size:1.25rem}.badge{align-self:flex-start;background:var(--orange,#fa4802);color:#fff;font-weight:800;font-size:.78rem;border-radius:99px;padding:4px 12px}.badge.sb{background:rgba(255,255,255,.2)}
+.mprice{font-size:clamp(2.4rem,6vw,3.4rem);font-weight:800;color:var(--blue);line-height:1.1}.mprice small{font-size:.9rem;font-weight:600;color:var(--soft);margin-left:.5rem}
+.mm{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.mm li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line)}.mm span{color:var(--soft)}.mm b{text-align:right}
+.mnote{background:#fff4ee;border-radius:14px;padding:1rem 1.1rem;font-size:.92rem;line-height:1.6;color:#5a3a2c}.mnote b{display:block;color:#c2410c;margin-bottom:.2rem}
+.scard{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:24px;padding:2rem;color:#fff;display:flex;flex-direction:column;gap:.9rem}
+.scard h3{margin:0;font-size:1.15rem}.sprice{font-size:clamp(2rem,5vw,2.6rem);font-weight:800;color:#ffd9c9}.scard p{margin:0;line-height:1.65;color:#e6ebff}.scard small{color:#cfd9ff}.scard .btn{margin-top:auto;align-self:flex-start}
+.h3w{color:#fff;font-size:1.4rem;margin:.3rem 0 0}
+@media (max-width:820px){.pcs{grid-template-columns:1fr}.mcard,.scard{padding:1.5rem}}
+.ctn{margin:1.6rem auto 0;font-size:.88rem;color:#dbe4ff;max-width:640px}
+.evb{display:flex;gap:1.6rem;align-items:center;justify-content:space-between;background:var(--orange,#fa4802);color:#fff;padding:1rem var(--gut,24px);text-decoration:none}
+.evb .evt{grid-column:1/-1;font-size:.8rem;font-weight:700;opacity:.9}.evb b{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}.evb s{font-size:.85rem;font-weight:600;opacity:.85;margin-left:.5rem}
+.evb .evs{grid-column:1/-1;font-size:.78rem;opacity:.92}.evb .evbtn{grid-row:2;grid-column:2;background:#fff;color:#c2410c;font-weight:800;border-radius:99px;padding:.55rem 1.1rem;white-space:nowrap}
+@media (max-width:560px){.evx{grid-template-columns:1fr}.evb .evbtn{grid-row:auto;grid-column:1;justify-self:start}}
+.evx{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center;flex:1}.evi{width:200px;height:200px;border-radius:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);flex:none}
+@media (max-width:560px){.evb{flex-direction:column;align-items:stretch}.evi{width:100%;height:auto;max-width:360px;align-self:center}}
+
+/* 폼 */
+.form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(1.4rem,4vw,2.4rem);max-width:720px;margin:2rem auto 0}
+.form legend{font-weight:800;margin-bottom:.6rem;padding:0}.form fieldset{border:0;margin:0 0 1.3rem;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:48px;padding:0 18px;border-radius:99px;border:1.5px solid #cfd3da;background:#fff;font:inherit;cursor:pointer;transition:.2s}
+.chips button.on{border-color:var(--blue);background:#e9efff;color:var(--blue);font-weight:800}
+.f label{display:block;font-weight:800;margin-bottom:6px}.f input{width:100%;min-height:52px;border:1.5px solid #cfd3da;border-radius:14px;padding:0 16px;font:inherit}.f input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.3rem}
+.ag{display:flex;gap:10px;font-size:.9rem;color:var(--soft);margin-bottom:1rem}.ag input{width:22px;height:22px;flex:none}
+.err{color:#dc2626;font-weight:700;margin:0 0 .8rem}
+.full{width:100%}
+
+/* FAQ */
+.faq{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:1.2rem 0;min-height:56px;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::after{content:"+";color:var(--blue);font-size:1.5rem;line-height:1}.faq[open] summary::after{content:"–"}.faq p{margin:0 0 1.2rem;color:var(--soft)}
+
+.outro{text-align:center}.outro h2{margin-top:0}
+footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;text-align:center}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;justify-content:center;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(14px);box-shadow:0 -1px 0 var(--line);transform:translateY(110%);transition:transform .5s var(--ease)}.bar.on{transform:none}
+.bar .btn{min-height:50px;flex:1;max-width:420px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}.modal[hidden]{display:none}
+.mb{background:#fff;border-radius:22px;padding:2rem;max-width:400px;text-align:center}.mb h3{margin:0 0 .5rem;font-size:1.4rem}.mb p{color:var(--soft)}
+
+@media (max-width:820px){
+ .pt{min-width:0;font-size:.8rem}.pt th,.pt td{padding:10px 5px}.pt th:first-child,.pt td:first-child{min-width:0;width:30%;position:static}.pt thead th{font-size:.85rem}.pt .pr{font-size:.95rem;white-space:nowrap;letter-spacing:-.03em}.pt thead th small,.pt small{font-size:.68rem}.pt tr.g td{font-size:.78rem}
+
+ .facts,.pgrid,.two,.flow,.prods,.pl2{grid-template-columns:1fr}.fl+.fl::before{content:"↓";left:50%;top:-12px}.deck{height:auto;display:grid;gap:14px}.dc{position:static;transform:none!important;width:auto;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+ .title .c,.tag,.sub,.cta{animation:none;opacity:1;transform:none}[data-r]{opacity:1;transform:none;transition:none}.stage{clip-path:none}.inner{transform:none}.scrollcue::after{animation:none}
+}
+</style>
 </head>
-<body data-page="geo">
-<div id="header-slot"></div>
+<body>
+<div id="pg" aria-hidden="true"></div>
+<header class="hd" id="hd" data-s="top"><b>우리들<i>홈페이지</i></b><a class="tel" href="#cta">상담 신청</a></header>
 
-<main class="geo">
-  <section class="g-hero">
-    <div class="g-wrap g-hero-grid">
-      <div class="g-hero-copy">
-        <h1>고객이 AI에게 업체를 물을 때,<br><em>우리 회사가 추천되고 있나요?</em></h1>
-        <p class="g-sub">AI가 읽는 구조의 홈페이지와 언론 보도 데이터를 함께 준비합니다.<br>약정 없는 50만 원 1단계로 먼저 확인하세요.</p>
-        <a class="g-btn g-btn-main" href="#g-form" data-scroll>무료 상담 · 소개서 받기</a>
-      </div>
-      <div class="g-sim" aria-label="업종별 AI 추천 화면 예시">
-        <div class="g-tabs" role="tablist" aria-label="업종 선택">
-          <button role="tab" aria-selected="true" data-i="0">하수구·누수</button>
-          <button role="tab" aria-selected="false" data-i="1">대리운전·운송</button>
-          <button role="tab" aria-selected="false" data-i="2">인테리어·시공</button>
-          <button role="tab" aria-selected="false" data-i="3">이사·청소</button>
-          <button role="tab" aria-selected="false" data-i="4">제조·식품·셀러</button>
-        </div>
-        <div class="g-chat" id="g-chat" aria-live="polite">
-          <div class="g-q"><small>고객 질문</small><p id="g-q"></p></div>
-          <div class="g-a"><small>AI 답변</small><p id="g-a"></p>
-            <div class="g-cite"><span>✓ 공식 홈페이지 확인</span><span>✓ 언론 보도 인용</span></div>
-          </div>
-        </div>
-        <p class="g-note">※ 예시 화면입니다. 업체명은 가상이며 실제 AI 답변·노출 순서는 보장하지 않습니다.</p>
-      </div>
-    </div>
-  </section>
+<main>
+<div class="hero" id="hero">
+ <div class="stage">
+  <img class="bgimg" id="bgimg" src="geo-img/hero.jpg" alt="" aria-hidden="true">
+  <div class="orb o1" id="o1" aria-hidden="true"></div><div class="orb o2" id="o2" aria-hidden="true"></div>
+  <div class="inner">
+   <div class="tag">회사 소개용 홈페이지</div>
+   <h1 class="title" id="title" aria-label="회사 홈페이지, 월 5만원으로 시작합니다">
+    <span class="ln">회사 홈페이지,</span>
+    <span class="ln hi">월 5만원으로 시작합니다</span>
+   </h1>
+   <div class="cta"><a class="btn" href="#cta">무료 상담 받기 →</a></div>
+  </div>
+  <div class="scrollcue" aria-hidden="true">SCROLL</div>
+ </div>
+</div>
 
-  <section class="g-sec">
-    <div class="g-wrap">
-      <h2>이렇게 진행돼요</h2>
-      <ol class="g-steps">
-        <li><b>1</b><div><h3>AI가 읽는 홈페이지 제작</h3><p>취급 품목·지역·강점을 AI가 읽기 쉬운 구조로 정리합니다. 모바일 최적화, 호스팅 포함.</p></div></li>
-        <li><b>2</b><div><h3>언론사 200곳에 보도 송출</h3><p>정찰제·서비스 확대 같은 브랜드 신뢰 기사 형식으로 원고를 준비합니다.</p></div></li>
-        <li><b>3</b><div><h3>월 관리 (선택)</h3><p>수정 요청 접수와 매월 정기 보도 송출.</p></div></li>
-      </ol>
-      <p class="g-lead">하수구·누수 / 대리운전·운송 / 인테리어·시공 / 이사·청소 / 제조·식품·셀러 등 <b>1~2건 수주로 비용을 넘기 쉬운 업종</b>에 맞췄어요.</p>
-    </div>
-  </section>
+<a class="evb" href="#cta" aria-label="숙박업 사장님 이벤트 상담"><div class="evx">
+ <span class="evt">광고 · 숙박업 사장님 한정 이벤트</span>
+ <b>숙박업 홈페이지 월 3만원 <s>정가 월 5만원</s></b>
+ <span class="evs">60개월 약정 · VAT 별도 · 이벤트 기간·적용 조건은 상담 시 안내 · 도메인·호스팅 실비 별도</span>
+ <span class="evbtn">이벤트 상담 →</span>
+</div><img class="evi" src="geo-img/banner.jpg" alt="숙박업 사장님 대상 광고 배너 예시: 네이버 플레이스에 우리 숙소 홈페이지 주소가 비어 있나요?" loading="lazy"></a>
 
-  <section class="g-sec g-alt" id="g-price">
-    <div class="g-wrap">
-      <h2>가격</h2>
-      <p class="g-pill">초기 300만 원 없음 · 1년 약정 없음 · 세금계산서 발행</p>
-      <div class="g-cards2">
-        <article class="g-price g-price-hi"><span class="g-tag">시작은 여기서</span><h3>1단계 시작 패키지</h3><p class="g-amt">50만 원 <small>일회성 · VAT 별도</small></p>
-          <ul><li>업종 맞춤 AI 홈페이지 1식</li><li>언론사 200곳 보도 1회 송출</li><li>효과를 본 뒤 다음 단계 선택</li></ul></article>
-        <article class="g-price"><h3>2단계 월 관리</h3><p class="g-amt">월 30만 원 <small>VAT 별도 · 선택</small></p>
-          <ul><li>홈페이지 수정 접수</li><li>매월 정기 보도 송출 (소재 전달 시)</li></ul></article>
-      </div>
-      <p class="g-disc">※ AI 답변에서의 노출·순서, 문의 건수, 언론사 실제 게재 매체 수는 보장하지 않습니다. 계약 전 범위를 서면으로 안내합니다.</p>
-    </div>
-  </section>
+<div class="mq" aria-hidden="true"><div class="mq-r" id="mq1"><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span><span>무료 SSL</span><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span><span>무료 SSL</span></div>
+ <div class="mq-r alt" id="mq2"><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span></div></div>
 
-  <section class="g-sec" id="g-form">
-    <div class="g-wrap g-narrow">
-      <h2>무료 상담 신청</h2>
-      <form id="gform" novalidate>
-        <fieldset><legend>업종 <em>*</em></legend><div class="g-chips" data-name="biz" data-single>
-          <button type="button">하수구·누수·설비</button><button type="button">대리운전·운송</button><button type="button">인테리어·시공</button><button type="button">이사·청소·철거</button><button type="button">제조·식품·셀러</button><button type="button">기타</button></div></fieldset>
-        <div class="g-two">
-          <div class="g-f"><label for="g-name">성함 <em>*</em></label><input id="g-name" maxlength="50" autocomplete="name"></div>
-          <div class="g-f"><label for="g-phone">연락처 <em>*</em></label><input id="g-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000"></div>
-        </div>
-        <fieldset><legend>편한 연락 방법 <em>*</em></legend><div class="g-chips" data-name="when" data-single>
-          <button type="button">오전 전화</button><button type="button">오후 전화</button><button type="button">문자·메일로 자료만</button></div></fieldset>
-        <label class="g-agree"><input type="checkbox" id="g-agree"> <span>개인정보 수집·이용에 동의합니다. (성함·연락처·입력 내용 / 상담 응대 목적) <a href="landing-privacy.html" target="_blank" rel="noopener">처리방침</a></span></label>
-        <p class="g-err" id="g-err" role="alert" hidden></p>
-        <button class="g-btn g-btn-main g-full" id="g-submit" type="submit">무료 상담 신청</button>
-      </form>
-    </div>
-  </section>
+<section id="facts">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">AT A GLANCE</div>
+  <h2>예쁜 홈페이지가 아니라<br><mark class="mk">문의가 오는 홈페이지.</mark></h2>
+  <p class="lede fill" id="fill">목표는 검색 → 방문 → 문의 흐름입니다. 네이버에서 검색되고, 카카오톡·전화 문의로 이어지게 만듭니다.</p></div>
+ </div>
+</section>
 
-  <section class="g-sec g-alt">
-    <div class="g-wrap g-narrow">
-      <h2>자주 묻는 질문</h2>
-      <details class="g-faq"><summary>무료로 만드는 AI 홈페이지와 뭐가 다른가요?</summary><p>겉모습만 만드는 것과 AI가 읽고 인용하기 쉬운 구조(취급 품목·지역·정책을 정리한 구조화 데이터)로 만드는 것은 다릅니다. 여기에 외부 근거가 되는 언론 보도 데이터를 함께 준비합니다.</p></details>
-      <details class="g-faq"><summary>50만 원만 내고 월 관리는 안 해도 되나요?</summary><p>네. 1단계는 일회성이고 약정이 없습니다. 월 관리는 원할 때만 선택합니다.</p></details>
-      <details class="g-faq"><summary>세금계산서 발행이 되나요?</summary><p>가능합니다. 금액은 VAT 별도이며 세금계산서를 발행합니다.</p></details>
-      <details class="g-faq"><summary>기사 원고는 제가 직접 써야 하나요?</summary><p>아니요. 취급 품목·강점 같은 사실만 알려 주시면 원고는 저희가 준비합니다. 실제 게재 여부와 매체 수는 언론사 기준에 따라 달라질 수 있습니다.</p></details>
-    </div>
-  </section>
+<section class="band resp" id="resp">
+ <div class="stick">
+  <div class="wrap" style="text-align:center">
+   <div class="eyebrow">RESPONSIVE</div>
+   <h2 style="margin-bottom:.4rem">PC에서도, 태블릿에서도,<br><mark class="mk">모바일에서도 똑같이.</mark></h2>
+   <p class="lede" style="margin:0 auto 1.2rem" id="rlab">스크롤하면 화면 크기가 바뀝니다 · <b id="rdev">PC</b></p>
+   <div class="rfw"><div class="rfr" id="rfr"><div class="rbar"><i></i><i></i><i></i></div>
+    <div class="rpg"><div class="rhd"><span class="rlogo"></span><span class="rmenu"><i></i><i></i><i></i></span><span class="rbg"><i></i><i></i><i></i></span></div>
+     <div class="rhero"><b></b><b class="s"></b><span class="rbtn">문의하기</span></div>
+     <div class="rcards"><div></div><div></div><div></div></div></div></div></div>
+  </div>
+ </div>
+</section>
+
+<section style="background:var(--surf)" id="place">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">WHY HOMEPAGE</div>
+  <h2>네이버 플레이스에도<br><mark class="mk">홈페이지가 연결</mark>되어 있어야 합니다.</h2>
+  <p class="lede">고객이 지도나 플레이스에서 업체를 찾으면, 맨 먼저 보는 것이 주소·전화·<b>홈페이지</b> 정보입니다.</p></div>
+  <figure class="pfig" data-r="clip"><img src="geo-img/map.jpg" alt="휴대폰 지도 화면에서 업체를 찾아보는 손" loading="lazy"></figure>
+  <div class="pl2">
+   <div class="pcard" data-r="slide" aria-label="네이버 플레이스 화면 예시">
+    <div class="ph">플레이스 · 홈</div>
+    <div class="pr1">📍 <span>서울 ○○구 ○○로 00 (예시)</span></div>
+    <div class="pr1">📞 <span>000-0000-0000</span></div>
+    <div class="pr1 hl">🌐 <span>https://내-홈페이지.kr</span><em>홈페이지 연결</em></div>
+    <div class="pr1">🏷 <span>편의 정보 · 영업 시간 · 메뉴/서비스</span></div>
+    <small>※ 이해를 돕기 위한 예시 화면입니다.</small>
+   </div>
+   <ul class="why3">
+    <li data-r="rise" style="--d:0"><b>정보가 충실해 보입니다</b><p>네이버는 검색어와의 관련도, 인기도, 거리와 함께 <mark class="mk">정보의 충실성</mark> 등을 함께 본다고 알려져 있습니다. 홈페이지 주소는 플레이스에서 고객에게 가장 먼저 보이는 대표 정보 중 하나입니다.</p></li>
+    <li data-r="rise" style="--d:1"><b>고객이 더 알아보고 문의합니다</b><p>플레이스의 짧은 정보만으로는 부족한 고객이 홈페이지를 눌러 서비스·가격·후기를 확인하고, 카톡·전화로 이어집니다.</p></li>
+    <li data-r="rise" style="--d:2"><b>플레이스 밖에서도 찾힙니다</b><p>업체명이나 '지역+서비스'로 웹 검색하는 고객까지 받는 입구가 생깁니다. 플레이스만으로는 받기 어려운 검색입니다.</p></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="why">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">WHY US</div>
+  <h2><mark class="mk">검색 → 방문 → 문의,</mark><br>흐름부터 설계합니다.</h2></div>
+  <div class="flow">
+   <div class="fl" data-r="rise" style="--d:0"><b>검색</b><p>업체명·서비스·지역으로 찾을 때 나오도록 구조와 키워드를 잡습니다.</p></div>
+   <div class="fl" data-r="rise" style="--d:1"><b>방문</b><p>모바일에서 바로 읽히는 반응형 화면과 빠른 구성으로 이탈을 줄입니다.</p></div>
+   <div class="fl" data-r="rise" style="--d:2"><b>문의</b><p>카카오톡·전화·문의폼으로 한 번에 이어지는 동선을 둡니다.</p></div>
+  </div>
+ </div>
+</section>
+
+
+<section id="proc">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">PROCESS</div><h2>상담부터 <mark class="mk">오픈까지,</mark><br>이렇게 진행돼요.</h2></div>
+  <figure class="pfig" data-r="clip"><img src="geo-img/plan.jpg" alt="노트북과 휴대폰 옆에서 메모하며 홈페이지 구성을 정리하는 모습" loading="lazy"></figure>
+  <ol class="st4" id="st4"><span class="ln0" aria-hidden="true"><span id="ln1"></span></span>
+   <li data-r="rise" style="--d:0"><i>1</i><div><h3>상담</h3><p>카톡·전화로 업종과 목적을 전달해 주세요.</p></div></li>
+   <li data-r="rise" style="--d:1"><i>2</i><div><h3>자료·구성</h3><p>회사 소개에 들어갈 글·사진과 페이지 구성(최대 10페이지)을 함께 정합니다.</p></div></li>
+   <li data-r="rise" style="--d:2"><i>3</i><div><h3>제작</h3><p>반응형 홈페이지와 문의 폼을 제작합니다.</p></div></li>
+   <li data-r="rise" style="--d:3"><i>4</i><div><h3>연결·오픈</h3><p>도메인·호스팅 연결과 SSL 설정(호스팅 지원 시)을 하고, PC·태블릿·모바일 화면과 문의 폼을 점검한 뒤 오픈합니다. 네이버·구글 검색 등록도 진행합니다.</p></div></li>
+  </ol>
+ </div>
+</section>
+
+<section class="band" id="price">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">PRICE</div><h2>가격과 조건, <mark class="mk o">숨기지 않습니다.</mark></h2>
+  <p class="lede">회사 홈페이지는 월 구독형이 기본입니다. 한 번만 제작하고 싶다면 제작형도 있어요.</p></div>
+  <div class="pcs">
+   <article class="mcard" data-r="zoom">
+    <h3>월 구독형 회사 홈페이지</h3>
+    <div class="mprice">월 <span data-count="5">5</span>만원<small>VAT 별도</small></div>
+    <ul class="mm"><li><span>계약 기간</span><b>60개월</b></li><li><span>결제</span><b>매월 결제</b></li><li><span>수정</span><b>글·사진 교체 월 2회 포함</b></li></ul>
+    <a class="btn" href="#cta">월 구독형 상담 받기 →</a>
+   </article>
+   <article class="scard" data-r="rise" style="--d:1">
+    <h3>제작형 홈페이지</h3>
+    <div class="sprice"><span data-count="30">30</span>만원부터</div>
+    <p>월 구독 없이 제작만 맡기고 싶을 때. 기획, 1:1 맞춤 디자인, 반응형, 기본 SEO, 문의폼, 카톡·전화 동선이 기본 포함이며 원페이지 기준 최단 7일, 제작 완료까지 무한 수정입니다.</p>
+    <small>호스팅·도메인 별도 · 세팅 대행 가능</small>
+    <a class="btn ghost" href="#cta">제작형 상담 받기</a>
+   </article>
+  </div>
+  <p class="disc">※ 검색 순위와 AI 답변 인용은 보장하지 않습니다. 중도 해지 조건과 정산 방식은 계약서에 명시하며, 상담 시 안내합니다.</p>
+  <div data-r="rise" style="margin-top:3rem"><div class="eyebrow">제작형(30만원부터)</div><h3 class="h3w">제작형은 일반 업체와 이렇게 다릅니다.</h3></div>
+  <div class="ptw" data-r="rise"><table class="pt">
+   <thead><tr><th>항목</th><th>일반 업체</th><th class="rec">제작형<small>30만원부터</small></th></tr></thead>
+   <tbody>
+    <tr><td>제작 비용</td><td>100~300만원</td><td class="rec"><b>30만원부터</b></td></tr>
+    <tr><td>제작 기간</td><td>2~4주</td><td class="rec"><b>최단 7일부터</b><small>원페이지 기준</small></td></tr>
+    <tr><td>반응형</td><td>추가 비용</td><td class="rec"><b>기본 포함</b></td></tr>
+    <tr><td>검색 최적화(SEO)</td><td>별도 비용 또는 없음</td><td class="rec"><b>기본 세팅 + 등록 안내</b></td></tr>
+    <tr><td>유지보수</td><td>느리거나 안 됨</td><td class="rec"><b>빠르게 가능</b></td></tr>
+   </tbody></table></div>
+ </div>
+</section>
+
+<section class="dark" id="allin">
+ <div class="wrap">
+  <div data-r="rise" style="text-align:center"><div class="eyebrow" style="color:#ffd9c9">ALL-IN-ONE</div>
+  <h2 style="color:#fff">홈페이지 제작과 마케팅을<br>한 번에, 월 <mark class="mk o"><span data-count="29">29</span>만 원</mark></h2>
+  <p class="lede" style="margin:0 auto;color:#b9c2d0">홈페이지를 만든 뒤 따로 마케팅을 알아보지 않아도 되는 올인원 패키지입니다.</p></div>
+  <div class="al">
+   <ul class="alr">
+    <li data-r="slide" style="--d:0"><span class="alk">홈페이지 및 로고 제작</span><b>1회 제작</b></li>
+    <li data-r="slide" style="--d:1"><span class="alk">네이버 플레이스</span><b>등록·정보 정비<small>노출·순위는 보장하지 않습니다</small></b></li>
+    <li data-r="slide" style="--d:2"><span class="alk">파워링크</span><b>세팅·최적화<small>광고비는 별도</small></b></li>
+    <li data-r="slide" style="--d:3"><span class="alk">블로그 체험단</span><b>모집 무제한<small>체험 제공 물품·서비스는 업체 부담</small></b></li>
+   </ul>
+   <div class="alc" data-r="zoom"><div class="alp"><small>올인원 패키지</small><div class="alam">월 <span data-count="29">29</span>만 원</div><small>VAT 별도</small></div><a class="btn" href="#cta">올인원 상담 받기 →</a></div>
+  </div>
+  <p class="disc" style="color:#8995a8;text-align:center">※ 검색·플레이스 순위, 광고 성과, 문의 건수는 보장하지 않습니다. 계약 기간과 해지 조건은 상담 시 서면으로 안내합니다.</p>
+ </div>
+</section>
+
+<section style="background:var(--surf)" id="faq">
+ <div class="wrap" style="max-width:820px">
+  <div data-r="rise"><div class="eyebrow">FAQ</div><h2>자주 묻는 질문</h2></div>
+  <details class="faq" data-r="rise"><summary>월 5만원이면 총 얼마인가요?</summary><p>월 5만원(VAT 별도)을 60개월간 매월 결제하며, 제작·관리비 총액은 300만원(VAT 별도)입니다. 숙박업 사장님 이벤트는 월 3만원이며 기간과 적용 조건은 상담 시 안내드립니다. 도메인·호스팅 비용은 포함되지 않습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>60개월 약정인가요? 중도 해지하면요?</summary><p>60개월 계약입니다. 중도 해지 시 정산 방식은 계약서에 명시하며, 상담 때 먼저 안내드립니다.</p></details>
+  <details class="faq" data-r="rise"><summary>도메인과 호스팅 비용은 어떻게 내나요?</summary><p>도메인 등록·갱신비와 호스팅비는 별도 실비입니다. 고객님 명의로 가입하고, 해당 업체에 직접 결제하시면 됩니다. 연결 작업은 저희가 진행합니다.</p></details>
+  <details class="faq" data-r="rise"><summary>수정은 어떻게 하나요?</summary><p>글·사진 교체는 월 2회 포함입니다. 그 외 수정이 필요하면 상담 후 안내드립니다.</p></details>
+  <details class="faq" data-r="rise"><summary>SSL은 무료인가요?</summary><p>무료 SSL 설정이 포함됩니다. 다만 사용하시는 호스팅에서 지원하는 경우에 한합니다.</p></details>
+  <details class="faq" data-r="rise"><summary>[제작형] 정말 30만원에 다 포함인가요?</summary><p>디자인, 개발, 반응형, 기본 SEO, 문의폼까지 포함이며 추가 비용은 없습니다. 호스팅·도메인은 별도입니다.</p></details>
+  <details class="faq" data-r="rise"><summary>[제작형] 제작 기간은 얼마나 걸리나요?</summary><p>원페이지 기준 최단 7일이고, 평균 1~2주입니다. 페이지 수와 기능에 따라 달라질 수 있습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>[제작형] 수정은 몇 번까지 가능한가요?</summary><p>제작 완료까지 무한 수정입니다. 오픈 이후 수정은 건별로 빠르게 반영합니다.</p></details>
+  <details class="faq" data-r="rise"><summary>[제작형] 호스팅과 도메인은 어떻게 하나요?</summary><p>별도 비용입니다. 저렴한 업체를 추천해 드리거나, 세팅을 대신 해 드릴 수 있습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>[제작형] 디자인 시안을 미리 볼 수 있나요?</summary><p>제작 전에 컨셉과 레퍼런스를 함께 협의하고, 중간 검수 단계에서 시안을 확인하실 수 있습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>네이버에 검색이 되나요?</summary><p>네이버 서치어드바이저·구글 서치콘솔 등록까지 직접 진행합니다. 상호명 검색은 등록 후 노출이 시작되지만, 시점과 순위는 검색엔진 사정에 따라 달라질 수 있습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>광고 없이도 문의가 들어올 수 있나요?</summary><p>검색 등록과 문의 폼으로 문의가 이어질 수 있는 구조를 만듭니다. 문의 건수는 보장하지 않습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>반응형 홈페이지가 꼭 필요한가요?</summary><p>네. 지금은 휴대폰으로 업체를 찾아보는 고객이 많습니다. 반응형은 PC·태블릿·모바일에서 화면 크기에 맞게 자동으로 바뀌는 방식이고, 저희는 기본 포함입니다.</p></details>
+  <details class="faq" data-r="rise"><summary>SEO와 AEO·GEO는 뭐가 다른가요?</summary><p>SEO는 검색 결과에서 잘 찾히도록, AEO는 고객의 질문에 대한 답이 페이지 안에 분명히 드러나도록, GEO는 생성형 AI가 업체 정보를 정확히 이해하도록 구성하는 일입니다. 모두 구조를 잡는 작업이며, 순위나 AI 인용을 보장하지는 않습니다.</p></details>
+  <details class="faq" data-r="rise"><summary>미리 준비할 자료가 있나요?</summary><p>없어도 시작할 수 있습니다. 있다면 로고 파일, 회사·서비스 소개 자료, 기존 홈페이지 주소, 참고하고 싶은 사이트 주소를 전달해 주시면 더 빠르고 정확하게 만들 수 있습니다.</p></details>
+ </div>
+</section>
+
+<section class="band" id="cta">
+ <div class="wrap" style="text-align:center">
+  <div data-r="rise"><div class="eyebrow">CONTACT</div><h2>견적 확인은 <mark class="mk o">무료</mark>입니다.</h2>
+  <p class="lede" style="margin:0 auto">업종과 목적만 알려 주세요.</p></div>
+  <form class="form" id="gform" novalidate data-r="rise" style="text-align:left">
+   <fieldset><legend>관심 상품</legend><div class="chips" data-n="prd"><button type="button">월 구독형 회사 홈페이지</button><button type="button">30만원부터 제작형</button><button type="button">올인원 월 29만원</button></div></fieldset>
+   <fieldset><legend>업종 *</legend><div class="chips" data-n="biz"><button type="button">병원·의원</button><button type="button">변호사·세무사</button><button type="button">숙박업</button><button type="button">인테리어·시공</button><button type="button">학원·교육</button><button type="button">이사·청소·설비</button><button type="button">제조·식품</button><button type="button">온라인 셀러</button><button type="button">기타</button></div></fieldset>
+   <div class="two"><div class="f"><label for="nm">성함 *</label><input id="nm" maxlength="50" autocomplete="name"></div><div class="f"><label for="ph">연락처 *</label><input id="ph" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel"></div></div>
+   <fieldset><legend>편한 연락 방법 *</legend><div class="chips" data-n="when"><button type="button">오전 전화</button><button type="button">오후 전화</button><button type="button">카톡·문자</button></div></fieldset>
+   <label class="ag"><input type="checkbox" id="ag"><span>개인정보 수집·이용에 동의합니다. (성함·연락처·입력 내용 / 상담 응대 목적) <a href="landing-privacy.html" target="_blank" rel="noopener">처리방침</a></span></label>
+   <p class="err" id="err" role="alert" hidden></p>
+   <button class="btn full" type="submit">무료 견적 문의</button>
+  </form>
+ </div>
+</section>
 </main>
+<footer>사진: Pixabay (tranmautritam, Firmbee, StartupStockPhotos, albersHeinemann)<br><a href="landing-privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="index.html">우리들 체험단 바로가기</a></footer>
+<button class="top" id="top" type="button" aria-label="맨 위로"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="#e5e7eb" stroke-width="3"/><circle id="topc" cx="22" cy="22" r="19" fill="none" stroke="#fa4802" stroke-width="3" stroke-dasharray="119.4" stroke-dashoffset="119.4" transform="rotate(-90 22 22)"/><path d="M16 25l6-6 6 6" fill="none" stroke="#1f4dff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<div class="bar" id="bar"><a class="btn" href="#cta">무료 상담 신청</a></div>
+<div class="modal" id="modal" hidden><div class="mb" role="dialog" aria-modal="true"><h3>접수가 완료되었습니다</h3><p id="mp"></p><button class="btn" id="mc" type="button">확인</button></div></div>
 
-<a class="g-fixbar" href="#g-form" data-scroll>무료 상담 신청</a>
-<div class="g-modal" id="g-modal" hidden><div class="g-modal-box" role="dialog" aria-modal="true" aria-labelledby="g-mt"><h3 id="g-mt">접수가 완료되었습니다</h3><p id="g-mp"></p><button class="g-btn g-btn-main" id="g-mc" type="button">확인</button></div></div>
-
-<div id="footer-slot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
-<script src="common.js"></script>
-<script src="auth.js"></script>
-<script src="geo.js"></script>
+<script>
+(function(){
+ var $=function(i){return document.getElementById(i)},root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ // 제목 글자 쪼개기 (한 글자씩 등장)
+ var n=0;document.querySelectorAll("#title .ln").forEach(function(ln){
+  var t=ln.textContent;ln.textContent="";
+  t.split(" ").forEach(function(word,wi,arr){var w=document.createElement("span");w.className="w";
+   word.split("").forEach(function(ch){var c=document.createElement("span");c.className="c";c.style.setProperty("--i",n++);c.textContent=ch;c.setAttribute("aria-hidden","true");w.appendChild(c)});
+   ln.appendChild(w);if(wi<arr.length-1)ln.appendChild(document.createTextNode(" "))});
+ });
+ // 스크롤 진행
+ var hero=document.querySelector(".stage"),hd=$("hd"),bar=$("bar"),deck=$("deck"),cards=deck?[].slice.call(deck.children):[],tick=false;
+ function upd(){
+  tick=false;var y=scrollY,vh=innerHeight;
+  var p=Math.min(1,Math.max(0,y/(vh*.6)));if(!reduce)hero.style.setProperty("--p",p.toFixed(3));
+  hd.dataset.s=y>40?"scrolled":"top";
+  bar.classList.toggle("on",y>vh*.7);
+  // 카드 펼침: 덱이 화면에 들어오면서 0→1
+  var r=deck?deck.getBoundingClientRect():{top:1e5},q=Math.min(1,Math.max(0,(vh*.9-r.top)/(vh*.55)));
+  if(matchMedia("(min-width:821px)").matches&&!reduce){
+   var gap=Math.min(370,innerWidth*.3);
+   cards.forEach(function(c){var k=+c.dataset.k;c.style.transform="translateX(calc(-50% + "+(k*gap*q).toFixed(1)+"px)) rotate("+(k*2.4*q).toFixed(2)+"deg)";c.style.zIndex=k===0?3:2});
+  }else cards.forEach(function(c){c.style.transform=""});
+ }
+ addEventListener("scroll",function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});addEventListener("resize",upd);upd();
+ // 등장
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}})},{threshold:.15});
+ document.querySelectorAll("[data-r]").forEach(function(el){io.observe(el)});
+ // 강조: 본문 글자 채우기, 진행바, 단계선
+ var fill=$("fill");if(fill){fill.innerHTML="";fill.setAttribute("aria-label",fill.dataset.t||"");}
+ var ft="목표는 검색 → 방문 → 문의 흐름입니다. 네이버에서 검색되고, 카카오톡·전화 문의로 이어지게 만듭니다.";
+ if(fill){fill.setAttribute("aria-label",ft);ft.split(" ").forEach(function(w,i,a){var sp=document.createElement("span");sp.className="w";sp.setAttribute("aria-hidden","true");sp.textContent=w;fill.appendChild(sp);if(i<a.length-1)fill.appendChild(document.createTextNode(" "))})}
+ var fw=fill?[].slice.call(fill.querySelectorAll(".w")):[],pg=$("pg"),st=$("st4"),ln=$("ln1"),sl=st?[].slice.call(st.querySelectorAll("li")):[];
+ function emph(){
+  var vh=innerHeight,max=document.documentElement.scrollHeight-vh;pg.style.transform="scaleX("+(max>0?Math.min(1,scrollY/max):0).toFixed(4)+")";
+  if(fill&&!reduce){var r=fill.getBoundingClientRect(),q=Math.min(1,Math.max(0,(vh*.85-r.top)/(vh*.45)));var n=Math.round(q*fw.length);fw.forEach(function(w,i){w.classList.toggle("lit",i<n)})}
+  if(st&&!reduce){var r2=st.getBoundingClientRect(),q2=Math.min(1,Math.max(0,(vh*.6-r2.top)/r2.height));ln.style.transform="scaleY("+q2.toFixed(3)+")";
+   var mid=vh*.55,best=null,bd=1e9;sl.forEach(function(li){var b=li.getBoundingClientRect(),d=Math.abs((b.top+b.height/2)-mid);if(d<bd){bd=d;best=li}});sl.forEach(function(li){li.classList.toggle("cur",li===best&&r2.top<vh*.7&&r2.bottom>vh*.3)})}
+ }
+ addEventListener("scroll",function(){requestAnimationFrame(emph)},{passive:true});addEventListener("resize",emph);emph();
+ // 숫자 올라가기
+ var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io2.unobserve(e.target);var el=e.target,to=+el.dataset.count;if(reduce){el.textContent=to;return}var t0=null;(function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(performance.now())})},{threshold:.6});
+ document.querySelectorAll("[data-count]").forEach(function(el){if(!reduce)el.textContent="0";io2.observe(el)});
+ // 비교표·흐름 카드 순차 강조
+ var io3=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("on");io3.unobserve(e.target)}})},{threshold:.6});
+ document.querySelectorAll(".pt tbody tr").forEach(function(tr,i){tr.style.setProperty("--d",i);io3.observe(tr)});document.querySelectorAll(".fl").forEach(function(f,i){f.style.transitionDelay=(i*.2)+"s";io3.observe(f)});
+ // 임팩트: 마키·반응형 변신·오브·맨위로
+ var mq1=$("mq1"),mq2=$("mq2"),rs=$("resp"),rfr=$("rfr"),rdev=$("rdev"),o1=$("o1"),o2=$("o2"),topb=$("top"),topc=$("topc");
+ function fx(){var y=scrollY,vh=innerHeight;
+  if(!reduce){mq1.style.transform="translateX("+(-y*.35)+"px)";mq2.style.transform="translateX("+(-600+y*.35)+"px)";
+   var bi=$("bgimg");if(bi)bi.style.transform="translateY("+(y*.12)+"px)";var pi=document.querySelector(".pfig img");if(pi){var pr=pi.parentNode.getBoundingClientRect();pi.style.transform="translateY("+Math.max(-40,Math.min(40,(pr.top-vh*.5)*.06))+"px) scale(1.12)"}
+   o1.style.transform="translate("+(y*.05)+"px,"+(y*.18)+"px)";o2.style.transform="translate("+(-y*.06)+"px,"+(-y*.1)+"px)";
+   var r=rs.getBoundingClientRect(),q=Math.min(1,Math.max(0,-r.top/(r.height-vh)));var end=innerWidth<700?62:34;
+   rfr.style.width=(100-(100-end)*Math.min(1,q*1.15))+"%";rdev.textContent=q<.33?"PC":q<.66?"태블릿":"모바일"}
+  var max=document.documentElement.scrollHeight-vh;topc.style.strokeDashoffset=119.4*(1-(max>0?Math.min(1,y/max):0));topb.classList.toggle("on",y>vh*1.2)}
+ addEventListener("scroll",function(){requestAnimationFrame(fx)},{passive:true});addEventListener("resize",fx);fx();
+ topb.onclick=function(){scrollTo({top:0,behavior:"smooth"})};
+ // 폼
+ document.querySelectorAll(".chips").forEach(function(b){b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;b.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});t.classList.add("on")})});
+ function pick(k){var e=document.querySelector('.chips[data-n="'+k+'"] .on');return e?e.textContent:""}
+ function err(m){var e=$("err");e.textContent=m||"";e.hidden=!m}
+ var sb=(window.WOORI&&window.WOORI.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(window.WOORI.SUPABASE_URL,window.WOORI.SUPABASE_ANON_KEY):null,busy=false;
+ // 접수 저장: 사이트의 상담 접수 표(inquiries, 관리자 '상담 문의'에서 확인)
+ async function save(d){
+  if(!sb)return{error:{message:"no client"}};
+  return sb.from("inquiries").insert({name:d.name,phone:d.phone,email:null,company:d.biz,topic:"홈페이지제작",message:["[우리들 홈페이지 상담]","관심 상품: "+(d.prd||"미선택"),"업종: "+d.biz,"연락 방법: "+d.when].join("\n"),agreed:true});
+ }
+ $("gform").addEventListener("submit",async function(e){e.preventDefault();if(busy)return;err("");
+  if(!pick("biz"))return err("업종을 선택해 주세요.");if(!$("nm").value.trim())return err("성함을 입력해 주세요.");
+  if($("ph").value.replace(/\D/g,"").length<9)return err("연락처를 정확히 입력해 주세요.");if(!pick("when"))return err("편한 연락 방법을 선택해 주세요.");if(!$("ag").checked)return err("개인정보 수집·이용에 동의해 주세요.");
+  busy=true;var bt=$("gform").querySelector("button[type=submit]");bt.disabled=true;
+  var r=await save({biz:pick("biz"),prd:pick("prd"),name:$("nm").value.trim(),phone:$("ph").value.trim(),when:pick("when")});
+  busy=false;bt.disabled=false;
+  if(r.error)return err("전송에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+  $("mp").textContent="선택하신 업종("+pick("biz")+")에 맞춰 확인 후 연락드리겠습니다.";$("modal").hidden=false;$("gform").reset();document.querySelectorAll(".chips .on").forEach(function(x){x.classList.remove("on")})});
+ $("mc").onclick=function(){$("modal").hidden=true};
+})();
+</script>
 </body>
 </html>
