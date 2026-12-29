@@ -643,10 +643,11 @@ a.ws-ad:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
 
 /* ===== 모바일 헤더 정리 (위의 데스크톱 규칙보다 뒤에 두어야 적용됨) ===== */
 @media (max-width:800px){
-  .header-top{padding-top:14px;padding-bottom:10px;gap:10px;justify-content:space-between}
+  .header-top{padding-top:14px;padding-bottom:10px;gap:6px 10px;justify-content:space-between;flex-wrap:wrap}
   .logo{flex:none;width:auto;font-size:22px;letter-spacing:-1px;white-space:nowrap}
   .search{display:none}
-  .util{display:flex;flex:none;margin-left:auto;gap:8px;font-size:12px;white-space:nowrap}
+  .util{display:flex;flex:0 1 auto;min-width:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;gap:4px 8px;font-size:12px;white-space:nowrap}
+  .util span{max-width:11em;overflow:hidden;text-overflow:ellipsis}
   .util a{color:#555}
   .gnb{gap:16px;height:44px;font-size:14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .gnb::-webkit-scrollbar{display:none}
