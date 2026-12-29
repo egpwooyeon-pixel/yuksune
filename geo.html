@@ -177,8 +177,8 @@ h2 .hm{display:block;overflow:hidden}
 .evb .evt{grid-column:1/-1;font-size:.8rem;font-weight:700;opacity:.9}.evb b{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}.evb s{font-size:.85rem;font-weight:600;opacity:.85;margin-left:.5rem}
 .evb .evs{grid-column:1/-1;font-size:.78rem;opacity:.92}.evb .evbtn{grid-row:2;grid-column:2;background:#fff;color:#c2410c;font-weight:800;border-radius:99px;padding:.55rem 1.1rem;white-space:nowrap}
 @media (max-width:560px){.evx{grid-template-columns:1fr}.evb .evbtn{grid-row:auto;grid-column:1;justify-self:start}}
-.evx{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center;flex:1}.evi{width:170px;aspect-ratio:9/16;height:auto;object-fit:cover;background:#000;border-radius:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);flex:none}
-@media (max-width:560px){.evb{flex-direction:column;align-items:stretch}.evi{width:100%;max-width:240px;align-self:center}}
+.evx{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center;flex:1}.evv{margin:0;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.evv figcaption{font-size:.7rem;opacity:.92}.evi{width:170px;aspect-ratio:9/16;height:auto;object-fit:cover;background:#000;border-radius:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);flex:none}
+@media (max-width:560px){.evb{flex-direction:column;align-items:stretch}.evv{align-self:center}.evi{width:100%;max-width:240px}}
 
 /* 폼 */
 .form{background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(1.4rem,4vw,2.4rem);max-width:720px;margin:2rem auto 0}
@@ -238,7 +238,7 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
  <b>숙박업 홈페이지 월 3만원 <s>정가 월 5만원</s></b>
  <span class="evs">60개월 약정 · VAT 별도 · 이벤트 기간·적용 조건은 상담 시 안내 · 도메인·호스팅 실비 별도</span>
  <a class="evbtn" href="#cta">이벤트 상담 →</a>
-</div><video class="evi" src="geo-img/intro.mp4" poster="geo-img/intro-poster.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="숙박업 사장님 대상 소개 영상 (광고)"></video></div>
+</div><figure class="evv"><video class="evi" src="geo-img/intro.mp4" poster="geo-img/intro-poster.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="숙박업 사장님 대상 소개 영상 (광고)"></video><figcaption>AI로 생성한 영상입니다 (광고)</figcaption></figure></div>
 
 <div class="mq" aria-hidden="true"><div class="mq-r" id="mq1"><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span></div>
  <div class="mq-r alt" id="mq2"><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span></div></div>
