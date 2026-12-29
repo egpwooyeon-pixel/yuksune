@@ -177,7 +177,7 @@ h2 .hm{display:block;overflow:hidden}
 .evb .evt{grid-column:1/-1;font-size:.8rem;font-weight:700;opacity:.9}.evb b{font-size:clamp(1.15rem,3vw,1.6rem);font-weight:800}.evb s{font-size:.85rem;font-weight:600;opacity:.85;margin-left:.5rem}
 .evb .evs{grid-column:1/-1;font-size:.78rem;opacity:.92}.evb .evbtn{grid-row:2;grid-column:2;background:#fff;color:#c2410c;font-weight:800;border-radius:99px;padding:.55rem 1.1rem;white-space:nowrap}
 @media (max-width:560px){.evx{grid-template-columns:1fr}.evb .evbtn{grid-row:auto;grid-column:1;justify-self:start}}
-.evx{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center;flex:1}.evv{margin:0;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}.evv figcaption{font-size:.7rem;opacity:.92}.evi{width:170px;aspect-ratio:9/16;height:auto;object-fit:cover;background:#000;border-radius:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);flex:none}
+.evx{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center;flex:1}.evv{margin:0;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px}.evsnd{border:1px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;border-radius:99px;padding:.3rem .8rem;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit}.evi{width:170px;aspect-ratio:9/16;height:auto;object-fit:cover;background:#000;border-radius:16px;box-shadow:0 12px 28px -10px rgba(0,0,0,.4);flex:none}
 @media (max-width:560px){.evb{flex-direction:column;align-items:stretch}.evv{align-self:center}.evi{width:100%;max-width:240px}}
 
 /* 폼 */
@@ -238,7 +238,7 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
  <b>숙박업 홈페이지 월 3만원 <s>정가 월 5만원</s></b>
  <span class="evs">60개월 약정 · VAT 별도 · 이벤트 기간·적용 조건은 상담 시 안내 · 도메인·호스팅 실비 별도</span>
  <a class="evbtn" href="#cta">이벤트 상담 →</a>
-</div><figure class="evv"><video class="evi" src="geo-img/intro.mp4" poster="geo-img/intro-poster.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="숙박업 사장님 대상 소개 영상 (광고)"></video></figure></div>
+</div><figure class="evv"><video class="evi" src="geo-img/intro.mp4" poster="geo-img/intro-poster.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="숙박업 사장님 대상 소개 영상 (광고)"></video><button type="button" class="evsnd" id="evsnd">🔊 소리 켜기</button></figure></div>
 
 <div class="mq" aria-hidden="true"><div class="mq-r" id="mq1"><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span><span>반응형 최대 10페이지</span><span>백업</span><span>문의 폼</span><span>네이버 검색 등록</span><span>구글 검색 등록</span><span>도메인·호스팅 연결</span></div>
  <div class="mq-r alt" id="mq2"><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span><span>제작·관리비 포함</span><span>월 2회 글·사진 교체</span><span>고객 명의 도메인·호스팅</span></div></div>
@@ -466,10 +466,15 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
   var max=document.documentElement.scrollHeight-vh;topc.style.strokeDashoffset=119.4*(1-(max>0?Math.min(1,y/max):0));topb.classList.toggle("on",y>vh*1.2)}
  addEventListener("scroll",function(){requestAnimationFrame(fx)},{passive:true});addEventListener("resize",fx);fx();
  topb.onclick=function(){scrollTo({top:0,behavior:"smooth"})};
- // 소개 영상: 화면 밖으로 나가면 멈추고, 다시 보이면 이어서 재생 (직접 멈춘 경우는 그대로 둠)
- (function(){var v=document.querySelector("video.evi");if(!v||!("IntersectionObserver" in window))return;var byUser=false;
+ // 소개 영상: 화면 밖으로 나가면 멈추고, 다시 보이면 이어서 재생. 소리는 브라우저 규칙상 사용자가 화면을 한 번이라도 눌렀을 때만 자동으로 켜짐
+ (function(){var v=document.querySelector("video.evi");if(!v||!("IntersectionObserver" in window))return;var byUser=false,vis=false,btn=document.getElementById("evsnd");
+  function lab(){if(btn)btn.textContent=v.muted?"🔊 소리 켜기":"🔇 소리 끄기"}
+  function go(){var r=v.play();if(r&&r.catch)r.catch(function(){if(!v.muted){v.muted=true;lab();var q=v.play();if(q&&q.catch)q.catch(function(){})}})}
+  function tryUnmute(){var ua=navigator.userActivation;if(vis&&v.muted&&!v._offByUser&&(!ua||ua.hasBeenActive)){v.muted=false;lab();if(v.paused)go()}}
   v.addEventListener("pause",function(){if(!v._auto)byUser=true;v._auto=false});v.addEventListener("play",function(){byUser=false});
-  new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!byUser&&v.paused){var r=v.play();if(r&&r.catch)r.catch(function(){})}}else if(!v.paused){v._auto=true;v.pause()}})},{threshold:.25}).observe(v)})();
+  if(btn)btn.addEventListener("click",function(){v.muted=!v.muted;v._offByUser=v.muted;lab();if(!v.muted&&v.paused)go()});
+  ["pointerdown","keydown"].forEach(function(t){addEventListener(t,function(){setTimeout(tryUnmute,0)},{passive:true})});
+  new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;if(vis){tryUnmute();if(!byUser&&v.paused)go()}else if(!v.paused){v._auto=true;v.pause()}})},{threshold:.25}).observe(v)})();
  // 폼
  document.querySelectorAll(".chips").forEach(function(b){b.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;b.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});t.classList.add("on")})});
  function pick(k){var e=document.querySelector('.chips[data-n="'+k+'"] .on');return e?e.textContent:""}
