@@ -36,6 +36,15 @@ function resize(file) {
   });
 }
 let detailBlob = null;
+let extraBlobs = [];   // 추가 사진 (최대 9장)
+$("photos").addEventListener("change", async e => {
+  const files = [...e.target.files], note = $("photos-note"); extraBlobs = []; note.hidden = true;
+  if (!files.length) return;
+  try {
+    extraBlobs = await Promise.all(files.slice(0, 9).map(resize));
+    note.hidden = false; note.textContent = `추가 사진 ${extraBlobs.length}장을 골랐어요.` + (files.length > 9 ? " (9장까지만 올라가요)" : "");
+  } catch (err) { alert(err.message); e.target.value = ""; extraBlobs = []; }
+});
 $("photo").addEventListener("change", async e => {
   const f = e.target.files[0], box = $("preview");
   if (!f) { photoBlob = null; box.hidden = true; return; }
@@ -73,7 +82,7 @@ async function startEdit(role) {   // 작성자 본인(또는 운영자)만 수�
   form.insertBefore(note, form.children[1]);
 }
 const COPY_ID = new URLSearchParams(location.search).get("copy") || "";   // 재등록 모드: register.html?copy=<지난 체험단 id>
-let copyPhoto = null, copyDetail = null;
+let copyPhoto = null, copyDetail = null, copyPhotos = [];
 async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 체험단)을 복사해서 새 체험단으로 올림. 신청자·선정 내용은 가져오지 않음
   const { data: c } = await sb.from("campaigns").select("*").eq("id", COPY_ID).maybeSingle();
   if (!c || (c.owner_id !== user.id && role !== "admin")) return;
@@ -84,7 +93,7 @@ async function startCopy(role) {   // 내 체험단(또는 운영자는 아무 �
   form.deadline.value = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);          // 마감일은 새로 (기본 14일 뒤)
   form.review_deadline.value = "";
   if (c.visit_end && c.visit_end < today) { form.visit_start.value = ""; form.visit_end.value = ""; }   // 지난 방문 기간은 비움
-  copyPhoto = c.photo_url || null; copyDetail = c.detail_photo_url || null;
+  copyPhoto = c.photo_url || null; copyDetail = c.detail_photo_url || null; copyPhotos = Array.isArray(c.photo_urls) ? c.photo_urls : [];
   syncVisit(); syncMode();
   const note = document.createElement("p"); note.className = "notice-box";
   note.textContent = "지난 체험단의 내용을 불러왔어요. 신청자 정보는 가져오지 않아요. 모집 마감일과 방문 가능 기간을 꼭 새로 확인해 주세요." + (copyPhoto ? " 대표 사진은 그대로 쓰이고, 새로 고르면 바뀌어요." : "");
@@ -131,6 +140,7 @@ form.addEventListener("submit", async e => {
     };
     const photo_url = photoBlob ? await upload(photoBlob) : (COPY_ID ? copyPhoto : null);
     const detail_photo_url = detailBlob ? await upload(detailBlob) : (COPY_ID ? copyDetail : null);
+    const photo_urls = extraBlobs.length ? await Promise.all(extraBlobs.map(upload)) : (COPY_ID ? copyPhotos : []);
     const visit = d.mode === "방문형";
     const row = {
       owner_id: user.id, type: d.type, mode: d.mode, region: visit || EDIT_ID ? d.region : "서울", cat: visit || EDIT_ID ? d.cat : "기타",
@@ -148,6 +158,7 @@ form.addEventListener("submit", async e => {
       address: visit ? d.address : "", visit_notes: visit ? d.visit_notes : "", visit_weekdays: visit ? wd : "",
       visit_times: visit ? times : "", detail_photo_url,
     };
+    if (photo_urls.length) row.photo_urls = photo_urls;   // 수정 화면에서 새로 고르지 않으면 기존 추가 사진은 그대로 둠
     for (const [k, v] of Object.entries(extra)) if (v !== undefined && v !== null && String(v).trim() !== "") row[k] = typeof v === "string" ? v.trim() : v;
     if (EDIT_ID) {   // 수정: 비운 칸은 지움. 종류·방식·작성자는 그대로 둠
       delete row.owner_id; delete row.type; delete row.mode;
@@ -159,7 +170,7 @@ form.addEventListener("submit", async e => {
     if (!EDIT_ID && form.mission_link.checked) row.mission_link = true;
     if (!EDIT_ID && form.mission_video.checked) row.mission_video = true;
     // 서버에 상세 항목 칸(003 SQL)이 아직 없으면, 그 항목만 빼고 다시 올림 (상세 항목은 선택 사항이라 등록은 되게 함)
-    const LABEL = { keywords: "검색 키워드", shipping_info: "배송·방문 안내", product_url: "상품정보 주소", notice: "상단 안내", review_deadline: "후기 작성 마감일", mission_photos: "사진 수", mission_chars: "글자 수", mission_link: "링크 미션", mission_video: "영상 미션", mission_disclosure: "광고 표기", address: "방문 주소", visit_notes: "방문·예약 안내", visit_weekdays: "방문 가능 요일", visit_times: "방문 가능 시간대", detail_photo_url: "상세 이미지" };
+    const LABEL = { photo_urls: "추가 사진", keywords: "검색 키워드", shipping_info: "배송·방문 안내", product_url: "상품정보 주소", notice: "상단 안내", review_deadline: "후기 작성 마감일", mission_photos: "사진 수", mission_chars: "글자 수", mission_link: "링크 미션", mission_video: "영상 미션", mission_disclosure: "광고 표기", address: "방문 주소", visit_notes: "방문·예약 안내", visit_weekdays: "방문 가능 요일", visit_times: "방문 가능 시간대", detail_photo_url: "상세 이미지" };
     const dropped = []; let res;
     for (let i = 0; i < 20; i++) {
       res = EDIT_ID ? await sb.from("campaigns").update(row).eq("id", EDIT_ID).select("id") : await sb.from("campaigns").insert(row);
