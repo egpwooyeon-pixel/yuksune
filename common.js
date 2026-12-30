@@ -17,6 +17,7 @@ document.getElementById("header-slot").outerHTML = `<!-- 1. 헤더 -->
       <a href="geo.html" data-key="geo">우리들 홈페이지</a>
       <a href="https://medisite.shop/pay-ai" target="_blank" rel="noopener" data-key="pay-ai" class="pay-link" hidden>결제기반 AI 마케팅</a>
       <a href="https://snsguzo.com/place_rank" data-key="rank" target="_blank" rel="noopener">내 플레이스 순위확인하기</a>
+      <a href="blog-check.html" data-key="blog-check">블로그 분석</a>
       <a href="review-draft.html" data-key="review-draft" id="gnb-rd" hidden>AI 리뷰 원고</a>
       <div class="gnb-dd sepwrap"><a href="board.html?b=place" class="sep" data-key="community">커뮤니티</a><ul class="dd"><li><a href="board.html?b=notice">공지사항</a></li><li><a href="board.html?b=place">플레이스 사장님 커뮤니티</a></li><li><a href="board.html?b=ecom">E-커머스 사장님 커뮤니티</a></li><li><a href="board.html?b=influencer">인플루언서 커뮤니티</a></li><li><a href="board.html?b=agency">대행사 커뮤니티</a></li><li><a href="board.html?b=review">체험단 후기·노하우</a></li></ul></div>
     </nav>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>블로그 간단 분석 - 우리들 체험단</title>
+  <meta name="description" content="네이버 블로그 주소를 넣으면 공개된 최근 글을 바탕으로 활동 현황(마지막 글, 최근 30일 글 수, 주간 평균, 주요 분류)을 보여 드려요.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body data-page="blog-check">
+<div id="header-slot"></div>
+
+<main class="wrap camp bc">
+  <div class="camp-head"><h1>블로그 간단 분석</h1></div>
+  <p class="bc-lead">네이버 블로그 주소나 아이디를 넣으면, <b>공개된 최근 글</b>을 바탕으로 활동 현황을 정리해 드려요.</p>
+
+  <form class="bc-form" id="bc-form" novalidate>
+    <label for="bc-in" class="sr">블로그 주소 또는 아이디</label>
+    <input id="bc-in" type="text" inputmode="url" autocomplete="off" maxlength="200" placeholder="예) https://blog.naver.com/아이디  또는  아이디">
+    <button class="btn-primary" id="bc-go" type="submit">분석하기</button>
+  </form>
+  <p class="bc-err" id="bc-err" role="alert" hidden></p>
+  <p class="empty" id="bc-wait" hidden>불러오는 중이에요…</p>
+
+  <section id="bc-res" hidden>
+    <div class="bc-title"><h2 id="bc-name"></h2><a id="bc-open" target="_blank" rel="noopener">블로그 열기 ↗</a></div>
+    <div class="bc-grid" id="bc-stats"></div>
+    <div class="bc-box"><h3>주요 분류</h3><div class="bc-chips" id="bc-cats"></div></div>
+    <div class="bc-box"><h3>최근 글</h3><ul class="bc-list" id="bc-recent"></ul></div>
+    <p class="bc-sample" id="bc-sample"></p>
+  </section>
+
+  <details class="bc-note" open>
+    <summary>이 분석은 이렇게 봐 주세요</summary>
+    <ul>
+      <li>네이버가 공개하는 <b>최근 글 목록(RSS)</b>만 사용해요. 보통 최근 글 일부만 포함돼서 오래된 기록은 반영되지 않아요.</li>
+      <li>블로그 지수·순위·방문자 수처럼 비공개이거나 외부 서비스가 따로 계산하는 값은 보여 드리지 않아요.</li>
+      <li>입력한 블로그가 본인 것인지는 확인하지 않아요. <b>소유 인증이 아니에요.</b></li>
+      <li>이 결과가 체험단 선정에 영향을 주지는 않아요.</li>
+    </ul>
+  </details>
+</main>
+
+<div id="footer-slot"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script src="blog-check.js"></script>
+</body>
+</html>
