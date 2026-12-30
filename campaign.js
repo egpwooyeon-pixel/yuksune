@@ -138,6 +138,11 @@ if (EMAIL_ON) {
   $("d-mextra").textContent = c.mission ? "필수 정보: " + c.mission : "";
   $("d-desc").textContent = c.desc || "";
 
+  // 오른쪽 요약 패널
+  $("s-reward").textContent = c.reward;
+  $("s-slots").innerHTML = `${c.slots}명 <small>(현재 신청 ${c.applied}명)</small>`;
+  $("s-recruit").textContent = `${c.created} ~ ${c.deadline}` + (c.days >= 0 ? ` (${c.days === 0 ? "오늘 마감" : "D-" + c.days})` : "");
+  { const e2 = c.reviewDeadline || c.vend; if (e2) { $("s-rv-row").hidden = false; $("s-review").textContent = "~ " + e2; } }
   // 사진·달력
   const ph = $("d-photo");
   ph.style.background = c.photo ? `#eee url(${encodeURI(c.photo)}) center/cover` : COLOR[c.cat];
