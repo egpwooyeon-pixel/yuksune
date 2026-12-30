@@ -23,7 +23,7 @@ async function load() {
     mission: data.mission, vstart: data.visit_start, vend: data.visit_end, maxParty: data.max_party,
     reuseMonths: data.reuse_months, days: daysLeft(data.deadline),
     keywords: data.keywords, ship: data.shipping_info, url: data.product_url, notice: data.notice,
-    reviewDeadline: data.review_deadline, photos: data.mission_photos, chars: data.mission_chars,
+    reviewDeadline: data.review_deadline, photos: data.mission_photos, photoUrls: Array.isArray(data.photo_urls) ? data.photo_urls : [], chars: data.mission_chars,
     link: data.mission_link, video: data.mission_video, disclosure: data.mission_disclosure !== false,
     addr: data.address, weekdays: data.visit_weekdays, times: data.visit_times, vnotes: data.visit_notes, detailImg: data.detail_photo_url,
     applied: mine ? Number(mine.applied) : 0, open: data.status === "open" && data.deadline >= new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) };   // 마감일 당일 자정까지만 모집 (지난 날짜는 닫힘)
@@ -143,6 +143,9 @@ if (EMAIL_ON) {
   $("s-slots").innerHTML = `${c.slots}명 <small>(현재 신청 ${c.applied}명)</small>`;
   $("s-recruit").textContent = `${c.created} ~ ${c.deadline}` + (c.days >= 0 ? ` (${c.days === 0 ? "오늘 마감" : "D-" + c.days})` : "");
   { const e2 = c.reviewDeadline || c.vend; if (e2) { $("s-rv-row").hidden = false; $("s-review").textContent = "~ " + e2; } }
+  // 추가 사진: 대표 사진 아래에 순서대로 (https 주소만)
+  $("d-gallery").innerHTML = c.photoUrls.filter(u => /^https:\/\//.test(u)).slice(0, 9)
+    .map((u, i) => `<img src="${esc(encodeURI(u))}" alt="${esc(c.title)} 사진 ${i + 2}" loading="lazy" decoding="async">`).join("");
   // 사진·달력
   const ph = $("d-photo");
   ph.style.background = c.photo ? `#eee url(${encodeURI(c.photo)}) center/cover` : COLOR[c.cat];
