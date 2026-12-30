@@ -39,6 +39,11 @@ function saveUrl() {
 $("f-cat").innerHTML += CATS.map(c => `<option value="${c}">${c}</option>`).join("");
 $("f-ch").innerHTML += Object.keys(CH).map(k => `<option value="${k}">${CH[k].label}</option>`).join("");
 $("f-cat").value = state.cat; $("f-ch").value = state.ch; $("f-mode").value = state.mode; $("f-sort").value = state.sort;
+function drawCats() {
+  const items = [["", "전체", "🗂️"], ...CATS.map(c => [c, c, EMOJI[c]])];
+  $("cl-cats").innerHTML = items.map(([v, t, e]) => `<button type="button" class="${state.cat === v ? "on" : ""}" data-c="${v}" aria-pressed="${state.cat === v}"><span style="background:${v ? COLOR[v] : "#eef1ff"}">${e}</span><em>${t}</em></button>`).join("");
+}
+$("cl-cats").onclick = e => { const b = e.target.closest("button[data-c]"); if (!b) return; state.cat = b.dataset.c; $("f-cat").value = state.cat; state.shown = 12; drawCats(); render(); };
 function drawChips() {
   const items = [["", "전체"], ["배송형", "배송형"], ...REGIONS.map(r => [r, r])];
   $("region-chips").innerHTML = items.map(([v, t]) => `<button type="button" class="${state.region === v ? "on" : ""}" data-r="${v}">${t}</button>`).join("");
@@ -51,9 +56,9 @@ function drawTabs() {
 $("cl-tabs").onclick = e => { const t = e.target.dataset.t; if (!t) return; state.tab = t; state.shown = 12; drawTabs(); render(); };
 $("region-chips").onclick = e => { const r = e.target.dataset.r; if (r === undefined) return; state.region = r; state.shown = 12; drawChips(); render(); };
 $("rg-toggle").onclick = e => { const w = $("rg-wrap"); w.hidden = !w.hidden; e.currentTarget.setAttribute("aria-expanded", !w.hidden); e.currentTarget.querySelector("i").textContent = w.hidden ? "▸" : "▾"; };
-[["f-cat", "cat"], ["f-ch", "ch"], ["f-mode", "mode"], ["f-sort", "sort"]].forEach(([id, k]) => { $(id).onchange = e => { state[k] = e.target.value; state.shown = 12; render(); }; });
+[["f-cat", "cat"], ["f-ch", "ch"], ["f-mode", "mode"], ["f-sort", "sort"]].forEach(([id, k]) => { $(id).onchange = e => { state[k] = e.target.value; if (k === "cat") drawCats(); state.shown = 12; render(); }; });
 $("more").onclick = () => { state.shown += 12; render(); };
-function resetFilters() { Object.assign(state, { region: "", cat: "", ch: "", mode: "", sort: "", q: "", shown: 12 }); $("f-cat").value = $("f-ch").value = $("f-mode").value = $("f-sort").value = ""; drawChips(); render(); }
+function resetFilters() { Object.assign(state, { region: "", cat: "", ch: "", mode: "", sort: "", q: "", shown: 12 }); $("f-cat").value = $("f-ch").value = $("f-mode").value = $("f-sort").value = ""; drawCats(); drawChips(); render(); }
 
 const regionOK = c => !state.region || (state.region === "배송형" ? c.mode === "배송형"
   : c.mode !== "배송형" && (c.region === state.region || (c.region === "수도권" && METRO.includes(state.region)) || (c.region === "지방" && !METRO.includes(state.region) && state.region !== "제주")));
@@ -68,14 +73,14 @@ const MSG = {
   filter: ["선택한 조건에 맞는 체험단이 없어요", "조건을 바꾸거나 초기화해 보세요."],
 };
 function stateBox(title, sub, btns) {
-  $("cards").innerHTML = ""; $("more").parentElement.hidden = true;
+  $("cards").innerHTML = ""; $("hot-box").hidden = true; $("more").parentElement.hidden = true;
   const b = $("empty"); b.hidden = false; b.dataset.k = btns ? btns[0][0] : "";
   b.innerHTML = `<b class="em-t">${esc(title)}</b>${sub ? `<span class="em-s">${esc(sub)}</span>` : ""}${(btns || []).map(([k, t]) => `<button type="button" class="em-btn" data-a="${k}">${t}</button>`).join("")}`;
 }
 $("empty").onclick = e => { const a = e.target.dataset.a; if (a === "retry") load(); else if (a === "all") { state.tab = "all"; state.shown = 12; drawTabs(); render(); } else if (a === "reset") resetFilters(); };
 
 function skeleton() {
-  $("empty").hidden = true; $("more").parentElement.hidden = true;
+  $("empty").hidden = true; $("hot-box").hidden = true; $("more").parentElement.hidden = true;
   $("cards").innerHTML = Array.from({ length: 8 }, () => `<li class="cl-card cl-sk" aria-hidden="true"><div class="cl-th"></div><p></p><p></p></li>`).join("");
 }
 
@@ -109,8 +114,20 @@ function render() {
   else list.sort(byNew);
 
   $("empty").hidden = true;
+  // 시선집중: 아무 조건 없이 '전체 모집'을 볼 때만, 마감이 가깝거나 신청이 많은 6곳을 위에 따로 보여줌 (목록과 겹치지 않게 뺌)
+  const plain = state.tab === "all" && !state.region && !state.cat && !state.ch && !state.mode && !state.sort && !q;
+  let hot = [];
+  if (plain && list.length >= 10) {
+    hot = [...list].sort((a, b) => (countsOk ? b.applied - a.applied : 0) || a.days - b.days || byNew(a, b)).slice(0, 6);
+    const ids = new Set(hot.map(c => c.id)); const rest = list.filter(c => !ids.has(c.id)); list.length = 0; list.push(...rest);
+  }
+  $("hot-box").hidden = !hot.length; $("hot-cards").innerHTML = hot.map(card).join("");
+  $("hot-sub").textContent = countsOk ? "신청이 많은 순" : "";
   $("more").parentElement.hidden = list.length <= state.shown;
-  $("cards").innerHTML = list.slice(0, state.shown).map(c => {
+  $("cards").innerHTML = list.slice(0, state.shown).map(card).join("");
+}
+function card(c) {
+  {
     const ch = CH[c.type] || { label: c.type, cls: "rv", ic: "•" };
     const th = c.photo ? `background:#eee url(${encodeURI(c.photo)}) center/cover` : `background:${COLOR[c.cat] || "#eceff3"}`;
     const where = c.mode === "배송형" ? "배송형" : (c.region || "방문형");
@@ -121,7 +138,7 @@ function render() {
       <p class="cl-title">${esc(c.title)}</p><p class="cl-reward">${esc(c.reward)}</p>
       <p class="cl-meta"><span class="cl-d${c.days <= SOON ? " hot" : ""}">${dLabel(c.days)}</span><i></i><span>${ppl}</span></p>
     </a></li>`;
-  }).join("");
+  }
 }
 
 async function load() {
@@ -136,7 +153,7 @@ async function load() {
     photo: r.photo_url, created_at: r.created_at, days: dayDiff(r.deadline), applied: countsOk ? (n[r.id] || 0) : null, isNew: Date.now() - new Date(r.created_at) < NEW_DAYS * 864e5 }));
   status = "ready"; render();
 }
-drawChips(); drawTabs(); render(); load();
+drawCats(); drawChips(); drawTabs(); render(); load();
 
 // 카카오톡 문의 배너: 주소가 설정돼 있을 때만 보임 (config.js 의 KAKAO_INQUIRY_URL, https:// 주소만 허용)
 (() => { const u = String((window.WOORI || {}).KAKAO_INQUIRY_URL || "").trim(), a = $("kk-ad"); if (a && /^https:\/\//i.test(u)) { a.href = u; a.hidden = false; } })();
