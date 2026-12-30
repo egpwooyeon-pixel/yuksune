@@ -9,11 +9,14 @@ const ERR = {
   too_many: "한 번에 최대 4곳까지 볼 수 있어요.",
   rate_limited: "짧은 시간에 너무 많이 조회했어요. 잠시 후 다시 시도해 주세요.",
 };
+const LV = { active: "활발", normal: "보통", slow: "뜸함", dormant: "휴면" };
+const lv = r => `<span class="bc-lv ${esc(r.level)}">${esc(LV[r.level] || "-")}</span>`;
 const err = m => { $("bc-err").hidden = !m; $("bc-err").textContent = m || ""; };
 
 function draw(d) {
   $("bc-res").hidden = false;
   $("bc-name").textContent = d.title || d.blogId;
+  $("bc-badges").innerHTML = lv(d) + (d.topic ? `<span class="bc-tp">추정 주제 · ${esc(d.topic)}</span>` : "");
   $("bc-open").href = "https://blog.naver.com/" + encodeURIComponent(d.blogId);
   if (d.empty || !d.stats) {
     $("bc-stats").innerHTML = ""; $("bc-cats").innerHTML = ""; $("bc-recent").innerHTML = "";
@@ -38,7 +41,9 @@ $("bc-tabs").addEventListener("click", e => {
   $("bc-in").hidden = mode !== "one"; $("bc-many").hidden = mode !== "many";
   $("bc-res").hidden = true; $("bc-multi").hidden = true;
 });
+const LVO = { active: 0, normal: 1, slow: 2, dormant: 3 };
 const SORT = {
+  lv: r => LVO[r.level] == null ? 9 : LVO[r.level],
   last: r => -(r.stats && r.stats.lastPostAt ? Date.parse(r.stats.lastPostAt) : 0),
   p30: r => -(r.stats ? r.stats.posts30d : -1),
   pw: r => -(r.stats && r.stats.perWeek != null ? r.stats.perWeek : -1),
@@ -49,16 +54,16 @@ function drawMany() {
   $("bc-mcount").textContent = `${rows.length}곳 중 ${ok.length}곳 분석`;
   const lastTxt = s => !s || s.daysSinceLast == null ? "-" : (s.daysSinceLast === 0 ? "오늘" : s.daysSinceLast + "일 전") + " (" + dt(s.lastPostAt) + ")";
   $("bc-mbody").innerHTML = ok.map(r => `<tr><td><a href="https://blog.naver.com/${encodeURIComponent(r.blogId)}" target="_blank" rel="noopener"><b>${esc(r.title || r.blogId)}</b></a><small>@${esc(r.blogId)}</small></td>
-    <td>${r.categories && r.categories[0] ? esc(r.categories[0].name) : "-"}</td><td>${lastTxt(r.stats)}</td><td>${r.stats ? r.stats.posts7d : "-"}</td><td>${r.stats ? r.stats.posts30d : "-"}</td><td>${r.stats && r.stats.perWeek != null ? r.stats.perWeek : "-"}</td></tr>`).join("")
-    + bad.map(r => `<tr class="bc-bad"><td><b>${esc(r.input)}</b></td><td colspan="5">${esc(ERR[r.error] || "불러오지 못했어요.")}</td></tr>`).join("");
+    <td>${lv(r)}</td><td>${esc(r.topic || "-")}</td><td>${r.categories && r.categories[0] ? esc(r.categories[0].name) : "-"}</td><td>${lastTxt(r.stats)}</td><td>${r.stats ? r.stats.posts7d : "-"}</td><td>${r.stats ? r.stats.posts30d : "-"}</td><td>${r.stats && r.stats.perWeek != null ? r.stats.perWeek : "-"}</td></tr>`).join("")
+    + bad.map(r => `<tr class="bc-bad"><td><b>${esc(r.input)}</b></td><td colspan="7">${esc(ERR[r.error] || "불러오지 못했어요.")}</td></tr>`).join("");
   $("bc-msample").textContent = "공개된 최근 글 목록 기준이에요. 블로그 지수·방문자 수·순위는 제공하지 않아요. 입력한 블로그가 본인 것인지는 확인하지 않아요.";
   $("bc-multi").hidden = false;
 }
 $("bc-sort").addEventListener("change", () => rows.length && drawMany());
 $("bc-csv").addEventListener("click", () => {
   const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';   // 엑셀에서 수식으로 읽히지 않게
-  const head = ["블로그 아이디", "블로그 이름", "주요 분류", "마지막 글", "최근 7일", "최근 30일", "주 평균"];
-  const lines = rows.filter(r => r.ok && r.stats).map(r => [r.blogId, r.title, r.categories[0] ? r.categories[0].name : "", dt(r.stats.lastPostAt), r.stats.posts7d, r.stats.posts30d, r.stats.perWeek].map(q).join(","));
+  const head = ["블로그 아이디", "블로그 이름", "활동 상태", "추정 주제", "주요 분류", "마지막 글", "최근 7일", "최근 30일", "주 평균"];
+  const lines = rows.filter(r => r.ok && r.stats).map(r => [r.blogId, r.title, LV[r.level] || "", r.topic || "", r.categories[0] ? r.categories[0].name : "", dt(r.stats.lastPostAt), r.stats.posts7d, r.stats.posts30d, r.stats.perWeek].map(q).join(","));
   const blob = new Blob(["\ufeff" + [head.map(q).join(",")].concat(lines).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "blog-analysis.csv"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
