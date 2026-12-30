@@ -36,9 +36,7 @@
 
   <div class="dv" id="detail" hidden>
     <section class="dv-main">
-      <div class="dv-titlebar"><h1 id="d-title"></h1><button type="button" class="dv-icon" id="d-share" aria-label="공유 (주소 복사)" title="주소 복사">⤴</button></div>
-      <p class="dv-tags" id="d-tags"></p>
-      <p class="dv-adminlink" id="d-adminlink" hidden></p>
+      <div class="dv-photo" id="d-photo"></div>
 
       <details class="dv-notice" id="d-notice-box" open>
         <summary><span id="d-notice-title"></span></summary>
@@ -73,7 +71,20 @@
     </section>
 
     <aside class="dv-side">
-      <div class="dv-photo" id="d-photo"></div>
+      <div class="dv-panel">
+      <div class="dv-titlebar"><h1 id="d-title"></h1><button type="button" class="dv-icon" id="d-share" aria-label="공유 (주소 복사)" title="주소 복사">⤴</button></div>
+      <p class="dv-tags" id="d-tags"></p>
+      <p class="dv-adminlink" id="d-adminlink" hidden></p>
+      <dl class="dv-sum">
+        <div><dt>제공 내역</dt><dd id="s-reward"></dd></div>
+        <div><dt>모집 인원</dt><dd id="s-slots"></dd></div>
+        <div><dt>모집 기간</dt><dd id="s-recruit"></dd></div>
+        <div id="s-rv-row" hidden><dt>리뷰 기간</dt><dd id="s-review"></dd></div>
+      </dl>
+      <p class="dv-state" id="d-state" hidden></p>
+      <button class="btn-primary dv-apply" id="apply-open" type="button">신청하기</button>
+      <p class="dv-review"><a id="review-link" href="review.html">선정되셨나요? 후기 링크 제출하기 →</a></p>
+      </div>
       <div class="dv-cal">
         <button type="button" class="dv-cal-toggle" id="cal-toggle" aria-expanded="true"><b>체험단 일정</b><i>▾</i></button>
         <div id="cal-body">
@@ -83,9 +94,6 @@
         <p class="cal-legend"><i class="lg r1"></i>모집 <i class="lg r2"></i>체험·리뷰 <i class="lg td"></i>오늘</p>
         </div>
       </div>
-      <p class="dv-state" id="d-state" hidden></p>
-      <button class="btn-primary dv-apply" id="apply-open" type="button">신청하기</button>
-      <p class="dv-review"><a id="review-link" href="review.html">선정되셨나요? 후기 링크 제출하기 →</a></p>
     </aside>
   </div>
 </main>
@@ -158,7 +166,7 @@
 <script src="common.js"></script>
 <script src="auth.js"></script>
 <script src="naver.js"></script>
-<script src="campaign.js"></script>
+<script src="campaign.js?v=20261230"></script>
 <script src="simple-apply.js"></script>
 </body>
 </html>

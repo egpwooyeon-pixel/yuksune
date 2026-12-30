@@ -1167,3 +1167,24 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .cl-sec h2{font-size:18px;margin:0}.cl-sec h2 b{color:#f08a24}.cl-sec span{font-size:12px;color:#888}
 #hot-box+.cl-cards,#hot-box .cl-cards{margin-bottom:6px}
 @media(max-width:560px){.cl-cats{grid-template-columns:repeat(8,64px);overflow-x:auto;padding-bottom:4px}.cl-cats span{width:46px;height:46px;font-size:21px}.cl-sec h2{font-size:16px}}
+
+/* ===== 체험단 상세: 큰 사진 + 오른쪽 신청 패널 (미블 구성 참고, 우리 색·문구) ===== */
+.dv{grid-template-columns:minmax(0,1fr) 360px;gap:44px;border:0;box-shadow:none;border-radius:0;padding:28px 8px;background:#fff}
+.dv-main{max-width:760px;width:100%;margin:0 auto}
+.dv-main>.dv-photo{aspect-ratio:1/1;width:100%;max-height:640px;margin:0 0 24px;border-radius:14px;box-shadow:none;font-size:120px}
+.dv-side{top:16px}
+.dv-panel{border:1px solid #e6e8ee;border-radius:16px;padding:22px 20px;background:#fff;margin-bottom:14px}
+.dv-panel .dv-titlebar h1{font-size:21px;line-height:1.4;letter-spacing:-.4px}
+.dv-panel .dv-tags{margin:0 0 14px}
+.dv-sum{margin:0 0 16px;padding-top:6px;border-top:1px solid #eef0f4}
+.dv-sum>div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #f1f2f5;font-size:13.5px}
+.dv-sum dt{color:#8a919e;font-weight:700}.dv-sum dd{margin:0;color:#1f2937;line-height:1.6;word-break:keep-all}.dv-sum small{color:#8a919e}
+.dv-panel .dv-apply{height:52px}
+.dv-panel .dv-state{margin:0 0 10px}
+/* 본문 소제목: 항목 이름을 위에 크게 */
+.dv-rows>div{grid-template-columns:1fr;gap:10px;padding:26px 0}
+.dv-rows dt{font-size:16px;font-weight:800;color:#111827;padding:0}
+.dv-rows dd{font-size:14.5px}
+.dv-desc{font-size:14.5px;line-height:1.85}
+@media (max-width:900px){.dv{grid-template-columns:1fr;gap:18px;padding:14px 0}.dv-side{position:static;order:-1}.dv-main{display:contents}
+  .dv-main>.dv-photo{order:-2;max-height:none}.dv-side{order:-1}.dv>*{min-width:0}}
