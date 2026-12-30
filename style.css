@@ -1156,31 +1156,3 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .dv-apply,.dv-fixbar .btn-primary,#apply-btn{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(250,72,2,.28)}
 .dv-apply:hover:not(:disabled),.dv-fixbar .btn-primary:hover:not(:disabled),#apply-btn:hover:not(:disabled){background:var(--orange-dark);box-shadow:0 8px 20px rgba(250,72,2,.34)}
 .dv-apply:disabled,.dv-fixbar .btn-primary:disabled,#apply-btn:disabled{background:#e6e6e6;color:#8a8a8a;box-shadow:none}
-
-/* ===== 블로그 간단 분석 ===== */
-.bc{max-width:860px}
-.bc-lead{margin:0 0 16px;color:#444}
-.bc-form{display:flex;gap:8px;margin-bottom:10px}
-.bc-form input{flex:1;min-width:0;border:1px solid #cfd3da;border-radius:4px;padding:12px 14px;font:inherit}
-.bc-form .btn-primary{width:auto;padding:11px 22px;border:0;cursor:pointer;flex:none}
-.bc-form .btn-primary:disabled{opacity:.6;cursor:default}
-.bc-err{color:#d63a3a;margin:6px 0 12px}
-.bc-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
-.bc-title h2{margin:0;font-size:18px;overflow-wrap:anywhere}
-.bc-title a{font-size:14px;color:var(--primary)}
-.bc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.bc-cell{background:#f5f6f8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.bc-cell span{font-size:13px;color:var(--muted)}.bc-cell b{font-size:22px}.bc-cell small{font-size:12px;color:var(--muted)}
-.bc-box{border:1px solid #e3e6ea;border-radius:12px;padding:16px;margin-top:12px}
-.bc-box h3{margin:0 0 10px;font-size:15px}
-.bc-chips{display:flex;flex-wrap:wrap;gap:6px}
-.bc-chips span{background:#eef3ff;color:#274bb8;border-radius:99px;padding:4px 12px;font-size:14px}.bc-chips em{font-style:normal;font-weight:700;margin-left:4px}
-.bc-list{list-style:none;margin:0;padding:0}
-.bc-list li{display:flex;gap:12px;padding:8px 0;border-top:1px solid #eef0f2;min-width:0}.bc-list li:first-child{border-top:0}
-.bc-list li>span{color:var(--muted);flex:none;font-size:13px;padding-top:2px}
-.bc-list a{overflow-wrap:anywhere}
-.bc-sample{color:var(--muted);font-size:13px;margin:10px 0 0}
-.bc-note{margin-top:22px;border:1px solid #e3e6ea;border-radius:12px;padding:12px 16px;background:#fafbfc}
-.bc-note summary{cursor:pointer;font-weight:700}.bc-note ul{list-style:disc;margin:10px 0 0;padding-left:18px;color:#444;line-height:1.7}
-@media (max-width:640px){.bc-grid{grid-template-columns:1fr 1fr}.bc-form{flex-direction:column}.bc-form .btn-primary{width:100%}}
-.bc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
