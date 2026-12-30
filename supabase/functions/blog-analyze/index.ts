@@ -1,6 +1,5 @@
 // Supabase Edge Function: 네이버 블로그 '간단 분석' — 공개된 최근 글 목록(RSS)만으로 활동 현황을 정리합니다. 로그인한 회원 전용.
 // 하는 일: POST {blog: "블로그 주소 또는 아이디"} → { ok:true, blogId, title, stats:{…}, categories:[…], recent:[…] }
-//          POST {blogs: [주소 또는 아이디 …(최대 4개)]} → { ok:true, results:[ {input, ok, …위와 같은 값 또는 error} … ] }
 // 주의(화면에도 그대로 안내합니다):
 //   · 공개 RSS(최근 글 일부)만 봅니다. 블로그 지수·순위·방문자 수 같은 비공개/자체 계산 수치는 만들지 않아요.
 //   · 입력한 블로그가 본인 것인지는 확인하지 않습니다 (소유 인증 아님).
@@ -79,21 +78,34 @@ export function summarize(items: { date: string | null; category: string }[], no
   };
 }
 
-export const MAX_MULTI = 4;   // 한 번에 여러 곳 조회 상한
+export async function handle(req: Request, deps: any) {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const who = await deps.user(req);
+  if (!who.ok) return json({ error: "login_required" }, 401);
 
-/** 블로그 하나 분석. 성공이면 {status:200,data}, 실패면 {status,error} */
-async function analyzeOne(blogId: string, now: number, deps: any): Promise<{ status: number; data?: any; error?: string }> {
+  const now = deps.now();
+  const arr = (hits.get(who.id) || []).filter(t => now - t < LIMIT_MS);
+  if (arr.length >= LIMIT_N) { hits.set(who.id, arr); return json({ error: "rate_limited" }, 429); }
+  arr.push(now); hits.set(who.id, arr);
+
+  let body: any = {}; try { body = await req.json(); } catch (_) { /* 본문 없음 */ }
+  const blogId = parseBlogId(body && body.blog);
+  if (!blogId) return json({ error: "bad_blog" }, 400);
+
   const c = cache.get(blogId);
-  if (c && now - c.at < CACHE_MS) return { status: 200, data: { ...c.data, cached: true } };
+  if (c && now - c.at < CACHE_MS) return json({ ...c.data, cached: true });
+
   let r: Response;
-  try { r = await deps.fetch(`https://rss.blog.naver.com/${encodeURIComponent(blogId)}.xml`); } catch (_) { return { status: 502, error: "naver_unreachable" }; }
-  if (r.status === 404) return { status: 404, error: "blog_not_found" };
-  if (!r.ok) return { status: 502, error: "naver_http_" + r.status };
+  try { r = await deps.fetch(`https://rss.blog.naver.com/${encodeURIComponent(blogId)}.xml`); } catch (_) { return json({ error: "naver_unreachable" }, 502); }
+  if (r.status === 404) return json({ error: "blog_not_found" }, 404);
+  if (!r.ok) return json({ error: "naver_http_" + r.status }, 502);
   const xml = await r.text();
-  if (xml.length > MAX_BYTES) return { status: 502, error: "too_big" };
-  if (!/<rss[\s>]/i.test(xml)) return { status: 404, error: "blog_not_found" };   // 없는 블로그·비공개일 때 RSS 가 아닌 화면이 올 수 있어요
+  if (xml.length > MAX_BYTES) return json({ error: "too_big" }, 502);
+  if (!/<rss[\s>]/i.test(xml)) return json({ error: "blog_not_found" }, 404);   // 없는 블로그·비공개일 때 RSS 가 아닌 화면이 올 수 있어요
+
   const rss = parseRss(xml);
-  if (!rss.items.length) return { status: 200, data: { ok: true, blogId, title: rss.title, empty: true, stats: null, categories: [], recent: [], fetchedAt: new Date(now).toISOString() } };
+  if (!rss.items.length) return json({ ok: true, blogId, title: rss.title, empty: true, stats: null, categories: [], recent: [], fetchedAt: new Date(now).toISOString() });
   const { stats, categories } = summarize(rss.items, now);
   const data = {
     ok: true, blogId, title: rss.title, stats, categories,
@@ -102,41 +114,7 @@ async function analyzeOne(blogId: string, now: number, deps: any): Promise<{ sta
   };
   cache.set(blogId, { at: now, data });
   if (cache.size > 200) cache.delete(cache.keys().next().value as string);
-  return { status: 200, data };
-}
-
-export async function handle(req: Request, deps: any) {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  if (req.method !== "POST") return json({ error: "method" }, 405);
-  const who = await deps.user(req);
-  if (!who.ok) return json({ error: "login_required" }, 401);
-
-  let body: any = {}; try { body = await req.json(); } catch (_) { /* 본문 없음 */ }
-  const now = deps.now();
-  const multi = Array.isArray(body && body.blogs);
-  const inputs: unknown[] = multi ? body.blogs.slice(0, 50) : [body && body.blog];
-  if (multi && (inputs.length < 1 || inputs.length > MAX_MULTI)) return json({ error: "too_many", max: MAX_MULTI }, 400);
-  const ids = inputs.map(parseBlogId);
-  if (!multi && !ids[0]) return json({ error: "bad_blog" }, 400);
-
-  // 호출 횟수: 읽는 블로그 하나당 1번으로 셉니다 (같은 블로그를 중복해서 넣어도 1번)
-  const uniq = [...new Set(ids.filter((x): x is string => !!x))];
-  const arr = (hits.get(who.id) || []).filter(t => now - t < LIMIT_MS);
-  if (arr.length + uniq.length > LIMIT_N) { hits.set(who.id, arr); return json({ error: "rate_limited" }, 429); }
-  uniq.forEach(() => arr.push(now)); hits.set(who.id, arr);
-
-  if (!multi) {
-    const r = await analyzeOne(ids[0] as string, now, deps);
-    return r.data ? json(r.data) : json({ error: r.error }, r.status);
-  }
-  const done = new Map<string, { status: number; data?: any; error?: string }>();
-  await Promise.all(uniq.map(async id => { done.set(id, await analyzeOne(id, now, deps)); }));
-  const results = ids.map((id, i) => {
-    if (!id) return { input: String(inputs[i] ?? "").slice(0, 60), ok: false, error: "bad_blog" };
-    const r = done.get(id)!;
-    return r.data ? { input: id, ...r.data } : { input: id, blogId: id, ok: false, error: r.error };
-  });
-  return json({ ok: true, results });
+  return json(data);
 }
 export const _reset = () => { cache.clear(); hits.clear(); };
 

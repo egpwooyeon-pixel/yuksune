@@ -1184,16 +1184,3 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .bc-note summary{cursor:pointer;font-weight:700}.bc-note ul{list-style:disc;margin:10px 0 0;padding-left:18px;color:#444;line-height:1.7}
 @media (max-width:640px){.bc-grid{grid-template-columns:1fr 1fr}.bc-form{flex-direction:column}.bc-form .btn-primary{width:100%}}
 .bc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-.bc-tabs{display:flex;gap:6px;margin-bottom:12px}
-.bc-tabs button{border:1px solid #cfd3da;background:#fff;border-radius:99px;padding:8px 18px;font:inherit;cursor:pointer}
-.bc-tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:700}
-.bc-form textarea{flex:1;min-width:0;border:1px solid #cfd3da;border-radius:4px;padding:12px 14px;font:inherit;resize:vertical}
-.bc-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.bc-tools select{font:inherit;padding:4px 6px}
-.bc-tools .btn-line{padding:6px 12px}
-.bc-tw{overflow-x:auto;border:1px solid #e3e6ea;border-radius:12px}
-.bc-tb{width:100%;border-collapse:collapse;min-width:560px;font-size:14px}
-.bc-tb th{background:#f5f6f8;text-align:left;padding:10px 12px;white-space:nowrap}
-.bc-tb td{padding:10px 12px;border-top:1px solid #eef0f2;vertical-align:top}
-.bc-tb td small{display:block;color:var(--muted);font-size:12px}
-.bc-bad td{color:#d63a3a}

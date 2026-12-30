@@ -52,18 +52,4 @@ await t('외부 링크는 네이버 블로그 주소만 내려줌', async () => 
   const j = await (await m.handle(post({ blog: 'abc' }), mk({ res: () => new Response(bad) }).d)).json();
   assert.ok(j.recent.every(x => x.link === '' || x.link.startsWith('https://blog.naver.com/')));
 });
-await t('여러 곳: 결과 순서·일부 실패·중복', async () => {
-  m._reset(); const { rec, d } = mk({ res: u => u.includes('/nf.xml') ? new Response('x', { status: 404 }) : new Response(RSS) });
-  const r = await m.handle(post({ blogs: ['abc', 'https://blog.naver.com/nf', 'https://evil.com/x', 'abc'] }), d); const j = await r.json();
-  assert.equal(r.status, 200); assert.equal(j.results.length, 4);
-  assert.equal(j.results[0].ok, true); assert.equal(j.results[1].error, 'blog_not_found'); assert.equal(j.results[2].error, 'bad_blog'); assert.equal(j.results[3].blogId, 'abc');
-  assert.equal(rec.fetch.length, 2);
-});
-await t('여러 곳: 5개 이상은 400', async () => { m._reset(); const r = await m.handle(post({ blogs: ['a1','a2','a3','a4','a5'] }), mk().d); assert.equal(r.status, 400); });
-await t('여러 곳: 호출 횟수는 블로그 수만큼 셈', async () => {
-  m._reset(); const { d } = mk(); let last;
-  for (let i = 0; i < 5; i++) last = await m.handle(post({ blogs: ['b' + i + 'a', 'b' + i + 'b', 'b' + i + 'c', 'b' + i + 'd'] }), d);
-  assert.equal(last.status, 200);
-  last = await m.handle(post({ blogs: ['zz1', 'zz2'] }), d); assert.equal(last.status, 429);
-});
 console.log(`\n${pass} pass, ${fails} fail`); process.exit(fails ? 1 : 0);
