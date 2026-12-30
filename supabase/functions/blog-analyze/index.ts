@@ -79,38 +79,6 @@ export function summarize(items: { date: string | null; category: string }[], no
   };
 }
 
-/** 활동 상태 — 우리 기준(공식 지수 아님). 마지막 글과 최근 30일 글 수로만 나눕니다. */
-export function activityLevel(stats: { daysSinceLast: number | null; posts30d: number } | null): "active" | "normal" | "slow" | "dormant" {
-  if (!stats || stats.daysSinceLast === null) return "dormant";
-  const d = stats.daysSinceLast, n = stats.posts30d;
-  if (d <= 7 && n >= 8) return "active";     // 주 2개 안팎 이상, 최근 일주일 안에 글 있음
-  if (d <= 14 && n >= 3) return "normal";    // 한 달에 3개 이상, 최근 2주 안에 글 있음
-  if (d <= 60) return "slow";                // 뜸하게 올림
-  return "dormant";                          // 두 달 넘게 글 없음
-}
-
-/** 추정 주제 — 글 제목·분류 이름에 들어간 낱말로만 짐작합니다(블로그 주인이 정한 '주제'가 아님). 근거 글이 3개 미만이면 비워 둡니다. */
-export const TOPICS: Record<string, string[]> = {
-  "맛집": ["맛집", "맛있", "카페", "디저트", "식당", "메뉴", "먹방", "브런치", "술집", "빵집", "베이커리"],
-  "국내여행": ["여행", "숙소", "펜션", "호텔", "리조트", "가볼만", "당일치기", "여행지", "캠핑", "글램핑", "제주", "강릉", "부산", "경주", "속초", "여수"],
-  "육아": ["육아", "아기", "아이", "임신", "출산", "어린이", "유아", "키즈", "맘"],
-  "뷰티": ["뷰티", "화장품", "스킨", "립", "쿠션", "피부", "헤어", "네일", "다이어트"],
-  "IT·가전": ["리뷰", "노트북", "스마트폰", "갤럭시", "아이폰", "가전", "청소기", "이어폰", "태블릿", "ai"],
-  "요리": ["레시피", "요리", "만들기", "집밥", "반찬"],
-  "인테리어": ["인테리어", "리모델링", "시공", "집꾸미기", "가구"],
-  "재테크": ["재테크", "주식", "투자", "부동산", "청약", "금리", "대출", "보험"],
-  "반려동물": ["강아지", "고양이", "반려", "펫"],
-};
-export function guessTopic(items: { title: string; category: string }[]): string | null {
-  const score = new Map<string, number>();
-  for (const it of items) {
-    const text = (it.title + " " + it.category).toLowerCase();
-    for (const [topic, words] of Object.entries(TOPICS)) if (words.some(w => text.includes(w))) score.set(topic, (score.get(topic) || 0) + 1);
-  }
-  const top = [...score.entries()].sort((a, b) => b[1] - a[1])[0];
-  return top && top[1] >= 3 ? top[0] : null;
-}
-
 export const MAX_MULTI = 4;   // 한 번에 여러 곳 조회 상한
 
 /** 블로그 하나 분석. 성공이면 {status:200,data}, 실패면 {status,error} */
@@ -128,7 +96,7 @@ async function analyzeOne(blogId: string, now: number, deps: any): Promise<{ sta
   if (!rss.items.length) return { status: 200, data: { ok: true, blogId, title: rss.title, empty: true, stats: null, categories: [], recent: [], fetchedAt: new Date(now).toISOString() } };
   const { stats, categories } = summarize(rss.items, now);
   const data = {
-    ok: true, blogId, title: rss.title, stats, categories, level: activityLevel(stats), topic: guessTopic(rss.items),
+    ok: true, blogId, title: rss.title, stats, categories,
     recent: rss.items.slice(0, 10).map(i => ({ title: i.title, link: /^https:\/\/(m\.)?blog\.naver\.com\//.test(i.link) ? i.link : "", date: i.date })),
     fetchedAt: new Date(now).toISOString(),
   };

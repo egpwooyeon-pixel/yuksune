@@ -66,16 +66,4 @@ await t('여러 곳: 호출 횟수는 블로그 수만큼 셈', async () => {
   assert.equal(last.status, 200);
   last = await m.handle(post({ blogs: ['zz1', 'zz2'] }), d); assert.equal(last.status, 429);
 });
-await t('활동 상태 기준', () => {
-  const L = (d, n) => m.activityLevel(d === null ? null : { daysSinceLast: d, posts30d: n });
-  assert.equal(L(1, 12), 'active'); assert.equal(L(7, 8), 'active'); assert.equal(L(7, 7), 'normal'); assert.equal(L(14, 3), 'normal');
-  assert.equal(L(15, 3), 'slow'); assert.equal(L(60, 0), 'slow'); assert.equal(L(61, 20), 'dormant'); assert.equal(L(null, 0), 'dormant');
-});
-await t('추정 주제: 3개 이상 근거가 있어야 표시', () => {
-  const mkI = (ts) => ts.map(x => ({ title: x, category: '' }));
-  assert.equal(m.guessTopic(mkI(['제주 여행 후기', '강릉 가볼만한 곳', '속초 숙소 추천', '오늘 점심'])), '국내여행');
-  assert.equal(m.guessTopic(mkI(['제주 여행 후기', '오늘 점심', '일기'])), null);
-  assert.equal(m.guessTopic([]), null);
-});
-await t('응답에 level·topic 포함', async () => { m._reset(); const j = await (await m.handle(post({ blog: 'abc' }), mk().d)).json(); assert.ok(['active','normal','slow','dormant'].includes(j.level)); assert.ok('topic' in j); });
 console.log(`\n${pass} pass, ${fails} fail`); process.exit(fails ? 1 : 0);

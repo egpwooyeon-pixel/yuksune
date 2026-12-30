@@ -1197,9 +1197,3 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .bc-tb td{padding:10px 12px;border-top:1px solid #eef0f2;vertical-align:top}
 .bc-tb td small{display:block;color:var(--muted);font-size:12px}
 .bc-bad td{color:#d63a3a}
-
-.bc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-right:auto}
-.bc-lv{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;background:#eceff3;color:#555;white-space:nowrap}
-.bc-lv.active{background:#e3f6e8;color:#177a3a}.bc-lv.normal{background:#e8f0ff;color:#2a56c6}.bc-lv.slow{background:#fff1dc;color:#b86400}.bc-lv.dormant{background:#f0f0f0;color:#777}
-.bc-tp{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;background:#f4eefc;color:#6a3fb5;white-space:nowrap}
-.bc-tb{min-width:760px}

@@ -31,13 +31,13 @@
   <p class="empty" id="bc-wait" hidden>불러오는 중이에요…</p>
 
   <section id="bc-multi" hidden>
-    <div class="bc-title"><h2 id="bc-mcount"></h2><span class="bc-tools"><label>정렬 <select id="bc-sort"><option value="last">최근 갱신 순</option><option value="lv">활동 상태 순</option><option value="p30">최근 30일 글 많은 순</option><option value="pw">주 평균 많은 순</option></select></label><button type="button" class="btn-line" id="bc-csv">엑셀(CSV) 저장</button></span></div>
-    <div class="bc-tw"><table class="bc-tb"><thead><tr><th>블로그</th><th>활동 상태</th><th>추정 주제</th><th>주요 분류</th><th>마지막 글</th><th>7일</th><th>30일</th><th>주 평균</th></tr></thead><tbody id="bc-mbody"></tbody></table></div>
+    <div class="bc-title"><h2 id="bc-mcount"></h2><span class="bc-tools"><label>정렬 <select id="bc-sort"><option value="last">최근 갱신 순</option><option value="p30">최근 30일 글 많은 순</option><option value="pw">주 평균 많은 순</option></select></label><button type="button" class="btn-line" id="bc-csv">엑셀(CSV) 저장</button></span></div>
+    <div class="bc-tw"><table class="bc-tb"><thead><tr><th>블로그</th><th>주요 분류</th><th>마지막 글</th><th>7일</th><th>30일</th><th>주 평균</th></tr></thead><tbody id="bc-mbody"></tbody></table></div>
     <p class="bc-sample" id="bc-msample"></p>
   </section>
 
   <section id="bc-res" hidden>
-    <div class="bc-title"><h2 id="bc-name"></h2><span class="bc-badges" id="bc-badges"></span><a id="bc-open" target="_blank" rel="noopener">블로그 열기 ↗</a></div>
+    <div class="bc-title"><h2 id="bc-name"></h2><a id="bc-open" target="_blank" rel="noopener">블로그 열기 ↗</a></div>
     <div class="bc-grid" id="bc-stats"></div>
     <div class="bc-box"><h3>주요 분류</h3><div class="bc-chips" id="bc-cats"></div></div>
     <div class="bc-box"><h3>최근 글</h3><ul class="bc-list" id="bc-recent"></ul></div>
@@ -50,8 +50,6 @@
       <li>네이버가 공개하는 <b>최근 글 목록(RSS)</b>만 사용해요. 보통 최근 글 일부만 포함돼서 오래된 기록은 반영되지 않아요.</li>
       <li>블로그 지수·순위·방문자 수처럼 비공개이거나 외부 서비스가 따로 계산하는 값은 보여 드리지 않아요.</li>
       <li>입력한 블로그가 본인 것인지는 확인하지 않아요. <b>소유 인증이 아니에요.</b></li>
-      <li><b>활동 상태</b>는 우리가 정한 기준이에요(공식 지수가 아니에요). 활발 = 마지막 글이 7일 이내이고 최근 30일 글이 8개 이상 · 보통 = 14일 이내이고 3개 이상 · 뜸함 = 60일 이내 · 휴면 = 60일 넘게 글 없음.</li>
-      <li><b>추정 주제</b>는 최근 글 제목과 분류 이름에 들어간 낱말로 짐작한 값이에요. 블로그 주인이 정한 주제가 아니에요.</li>
       <li>이 결과가 체험단 선정에 영향을 주지는 않아요.</li>
     </ul>
   </details>
