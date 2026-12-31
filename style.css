@@ -1192,3 +1192,5 @@ input[type=file]:hover::file-selector-button{background:#dce9ff}
 .dv-gallery{display:grid;gap:12px;margin:-8px 0 24px}.dv-gallery:empty{display:none}
 .dv-gallery img{display:block;width:100%;height:auto;border-radius:14px;background:#f1f2f5}
 @media (max-width:900px){.dv-gallery{order:-2}}
+
+.sns-btn.google{background:#fff;color:#1f1f1f;border:1px solid #dadce0}.sns-btn.google:hover{background:#f8f9fa}

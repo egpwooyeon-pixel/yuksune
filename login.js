@@ -34,9 +34,34 @@ async function kindTarget() {
 // 비밀번호 확인: 입력하는 동안 같은지 바로 알려 줌
 const checkPw = () => { const h = $("pw-hint"), a = form.password.value, b = form.password2.value; if (!b) { h.textContent = ""; return; } const ok = a === b; h.textContent = ok ? "✓ 비밀번호가 같아요." : "비밀번호가 서로 달라요."; h.style.color = ok ? "#0c8f66" : "#d63a3a"; };
 form.password.addEventListener("input", checkPw); form.password2.addEventListener("input", checkPw);
-document.querySelectorAll(".sns-btn").forEach(b => b.onclick = () => {      // SNS 연동 전: 안내만 (가입·로그인은 하지 않음)
-  const m = $("sns-msg"); m.hidden = false; m.textContent = `${b.dataset.sns} 간편 가입은 준비 중이에요. 아래에서 이메일로 가입하거나 로그인해 주세요.`;
-});
+// Google로 계속하기: Supabase 기본 Google 로그인. 비밀값은 Supabase 대시보드에만 있고 이 파일에는 없어요.
+// 돌아오면 아래에서 로그인 상태를 확인해 원래 보던 화면(next)으로 보냄
+$("google-btn").onclick = async () => {
+  const m = $("sns-msg"), b = $("google-btn"); m.hidden = true;
+  if (!window.sbReady) { m.hidden = false; m.textContent = "서버 연결 키가 설정되지 않았어요."; return; }
+  b.disabled = true;
+  try { sessionStorage.setItem("g_oauth", "1"); } catch (e) { }
+  const nx = new URLSearchParams(location.search).get("next") || "";
+  const redirectTo = location.origin + location.pathname + (/^[a-z]+\.html(\?[\w=&%.-]*)?$/.test(nx) ? "?next=" + encodeURIComponent(nx) : "");
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+  if (error) { m.hidden = false; m.textContent = /provider is not enabled|Unsupported provider/i.test(error.message || "") ? "Google 로그인은 아직 준비 중이에요. 이메일로 로그인해 주세요." : "Google 로그인을 시작하지 못했어요. 잠시 후 다시 시도해 주세요."; b.disabled = false; }
+};
+(async () => {   // Google에서 돌아온 경우: 로그인 되어 있으면 원래 화면으로
+  let flag = ""; try { flag = sessionStorage.getItem("g_oauth") || ""; } catch (e) { }
+  const q = new URLSearchParams(location.search), h = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const m = $("sns-msg");
+  if (h.get("error_description") || q.get("error_description")) { try { sessionStorage.removeItem("g_oauth"); } catch (e) { } m.hidden = false; m.textContent = "Google 로그인을 마치지 못했어요. 다시 시도하거나 이메일로 로그인해 주세요."; return; }
+  if (!flag || !window.sbReady) return;
+  for (let i = 0; i < 20; i++) {   // 주소의 로그인 정보를 처리하는 시간을 잠시 기다림
+    const { data } = await sb.auth.getSession();
+    if (data.session) {
+      try { sessionStorage.removeItem("g_oauth"); } catch (e) { }
+      const to = nextParam(); location.href = to || ((await kindTarget()) || "index.html"); return;
+    }
+    await new Promise(r => setTimeout(r, 250));
+  }
+  try { sessionStorage.removeItem("g_oauth"); } catch (e) { }
+})();
 // 네이버로 계속하기: 공식 OAuth (서버에서 검증). 로그인 후 원래 보던 화면(next)으로 돌아옴
 const nextParam = () => { const n = new URLSearchParams(location.search).get("next") || ""; return /^[a-z]+\.html(\?[\w=&%.-]*)?$/.test(n) ? n : ""; };
 $("naver-btn").onclick = async () => {
