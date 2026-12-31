@@ -192,6 +192,7 @@ h2 .hm{display:block;overflow:hidden}
 .full{width:100%}
 
 /* FAQ */
+.base{display:grid;grid-template-columns:repeat(2,1fr);gap:0 3rem;margin-top:2rem}.base>div{border-top:1px solid var(--line);padding:1.4rem 0}.base h3{margin:0 0 .4rem;font-size:1.15rem;font-weight:800}.base p{margin:0;color:var(--soft)}#base .disc{color:var(--soft)}@media(max-width:760px){.base{grid-template-columns:1fr}}
 .faq{border-bottom:1px solid var(--line)}.faq summary{cursor:pointer;font-weight:800;font-size:1.1rem;padding:1.2rem 0;min-height:56px;list-style:none;display:flex;justify-content:space-between;gap:1rem}
 .faq summary::after{content:"+";color:var(--blue);font-size:1.5rem;line-height:1}.faq[open] summary::after{content:"–"}.faq p{margin:0 0 1.2rem;color:var(--soft)}
 
@@ -400,6 +401,22 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
    <p class="err" id="err" role="alert" hidden></p>
    <button class="btn full" type="submit">무료 견적 문의</button>
   </form>
+ </div>
+</section>
+<section id="base">
+ <div class="wrap">
+  <div data-r="rise"><div class="eyebrow">INCLUDED</div>
+  <h2>모든 홈페이지에 <mark class="mk">기본으로 들어가는 것</mark></h2>
+  <p class="lede">검색과 AI 답변에서 업체 정보를 정확히 읽을 수 있도록, 아래 항목을 기본 작업으로 진행합니다.</p></div>
+  <div class="base" data-r="rise">
+   <div><h3>본문이 담긴 첫 화면</h3><p>본문과 제목·설명 태그를 처음 내려받는 HTML에 직접 넣어, 검색 로봇이 자바스크립트를 실행하지 않아도 내용을 읽을 수 있게 만듭니다.</p></div>
+   <div><h3>페이지마다 다른 제목과 설명</h3><p>페이지별로 업체명·지역·서비스가 들어간 제목과 설명을 따로 쓰고, 각 페이지의 대표 주소(canonical)를 지정합니다.</p></div>
+   <div><h3>업체 정보 구조화 데이터</h3><p>상호, 주소, 전화, 영업시간, 서비스 같은 정보를 검색엔진이 읽는 형식(schema.org JSON-LD)으로 넣고, 공개 검사 도구로 오류가 없는지 확인합니다.</p></div>
+   <div><h3>검색 등록과 크롤러 안내</h3><p>robots.txt와 사이트맵을 만들고, 네이버 서치어드바이저·구글 서치콘솔 등록까지 진행합니다. AI가 참고할 수 있는 업체 소개 파일(llms.txt)도 함께 둡니다.</p></div>
+   <div><h3>자주 묻는 질문 안내</h3><p>비용, 진행 기간, 예약·문의 방법처럼 고객이 실제로 묻는 내용을 질문과 답 형태로 정리해, 기준이 되는 날짜와 함께 안내합니다.</p></div>
+   <div><h3>모바일 화면과 문의 연결</h3><p>PC·태블릿·모바일에 맞는 반응형 화면, 가볍게 줄인 이미지, 카카오톡·전화·문의 폼으로 바로 이어지는 버튼을 기본으로 둡니다.</p></div>
+  </div>
+  <p class="disc">※ 위 항목은 검색 노출과 AI 답변에서 정보가 정확히 읽히도록 구조를 갖추는 작업입니다. 검색 순위, AI 답변 인용, 문의 건수는 보장하지 않습니다.</p>
  </div>
 </section>
 </main>
