@@ -229,6 +229,16 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
 .cat{display:flex;gap:clamp(.9rem,3vw,2rem);font-weight:700;font-size:.95rem}.cat a{padding:6px 2px;border-bottom:2px solid transparent}.cat a:hover,.cat a:focus-visible{border-color:currentColor}
 @media (max-width:520px){.hd b{font-size:1rem}.hd b i{display:none}.cat{font-size:.85rem;gap:.8rem}.hd a.tel{padding:5px 11px;font-size:.8rem}}
 /* 메인 배너 롤링 (2장) */
+.inner.slide{position:relative;width:100%}
+@media (max-width:899px){.scrollcue{display:none}}
+.pic{margin:0 0 1.4rem;height:clamp(120px,20svh,190px);border-radius:20px;overflow:hidden;box-shadow:0 18px 40px rgba(10,25,90,.35);border:1px solid rgba(255,255,255,.25)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+@media (min-width:900px){
+ .pic{position:absolute;right:var(--gut);top:50%;transform:translateY(-50%);width:min(38%,460px);height:auto;aspect-ratio:4/5;margin:0;border-radius:28px}
+ .inner.slide>:not(.pic){max-width:calc(100% - min(38%,460px) - 3rem)}.inner.slide.slide .title{font-size:clamp(2.2rem,4.4vw,4rem);max-width:calc(100% - min(38%,460px) - 3rem)}.inner.s2.slide .title{font-size:clamp(2rem,3.9vw,3.4rem)}
+}
+@media (max-width:899px) and (max-height:640px){.pic{display:none}}
+
 .slides{display:grid}.slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
 .slide.on{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
 .inner.s2 .title{font-size:clamp(2rem,5vw,4.2rem);max-width:15em}
@@ -254,6 +264,7 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
   <div class="orb o1" id="o1" aria-hidden="true"></div><div class="orb o2" id="o2" aria-hidden="true"></div>
   <div class="slides" id="slides" role="group" aria-roledescription="carousel" aria-label="우리들 홈페이지 상품 소개">
   <div class="inner slide on" id="sl1" role="group" aria-roledescription="slide" aria-label="1 / 2 월 구독형">
+   <figure class="pic"><img src="geo-img/hero.jpg" alt="노트북 화면에 띄운 홈페이지와 책상 위 휴대폰" width="1280" height="853" fetchpriority="high"></figure>
    <div class="tag">회사 소개용 홈페이지</div>
    <h1 class="title" id="title" aria-label="회사 홈페이지 제작을 월 7만원부터 시작합니다">
     <span class="ln">회사 홈페이지 제작을</span>
@@ -262,6 +273,7 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
    <div class="cta"><a class="btn" href="#cta">무료 상담 받기 →</a></div>
   </div>
    <div class="inner slide s2" id="sl2" role="group" aria-roledescription="slide" aria-label="2 / 2 제작형" aria-hidden="true" inert>
+    <figure class="pic"><img src="geo-img/plan.jpg" alt="노트북과 휴대폰 옆에서 메모하며 홈페이지 구성을 정리하는 손" width="1100" height="730" loading="lazy"></figure>
     <div class="tag">구독 대신 한 번에 소유하고 싶다면?</div>
     <h2 class="title">300만원대 견적의 제작형 홈페이지를 <span class="hi">30만원부터</span> 만듭니다</h2>
     <p class="sub">기획·맞춤 디자인·반응형·기본 SEO·문의 동선까지 올인원 포함 · 평균 7일 완성</p>
