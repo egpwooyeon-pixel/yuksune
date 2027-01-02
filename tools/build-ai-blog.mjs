@@ -8,7 +8,7 @@
 //  · 구조화 데이터(JSON-LD)에는 **글 데이터에 들어 있는 값만** 써요. 없는 전화번호·주소·영업시간·평점을 만들지 않아요.
 //  · 업종은 정해진 목록만 허용해요(의료·법률 업종은 제외: 광고 규제). 검증에 실패하면 아무 파일도 쓰지 않고 멈춰요.
 //  · _site.json 의 indexable 이 true 이고 baseUrl 이 있기 전에는 모든 페이지에 noindex, sitemap 없음. sample:true 글은 항상 noindex.
-//  · 화면에 "AI가 정리하고 운영자가 검수한 광고성 글"임을 항상 표시해요. 검색 순위·AI 인용·문의 건수는 보장하지 않아요.
+//  · 화면에 "AI가 정리하고 운영자가 검수한 광고성 글"임을 항상 표시해요.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
