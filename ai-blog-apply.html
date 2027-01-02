@@ -24,6 +24,10 @@
     .ab-steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:10px}.ab-steps li{counter-increment:s;border:1px solid #e5e8ee;border-radius:12px;padding:14px 16px 14px 52px;position:relative;background:#fff;word-break:keep-all}
     .ab-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:#1f4dff;color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px}
     .ab-note{background:#f7f8fa;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;color:#4a5257;word-break:keep-all}.ab-note li{margin:3px 0}
+    .ab-form{display:grid;gap:12px;max-width:560px}.ab-form label{font-weight:700;font-size:14px}.ab-form input[type=text],.ab-form input[type=url],.ab-form input[type=file]{width:100%;padding:12px;border:1px solid #cfd6e4;border-radius:10px;font:inherit;background:#fff}
+    .ab-form .h{font-weight:400;color:#6b7378;font-size:13px}.ab-form .ag{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#4a5257;line-height:1.6}.ab-form .ag input{margin-top:4px}
+    .ab-msg{min-height:1.4em;font-size:14px}.ab-msg.err{color:#c62828}.ab-msg.ok{color:#1a7f37}
+    .ab-card{border:1px solid #cfd6e4;border-radius:14px;padding:18px;background:#fbfcff}.ab-card b{display:block;margin-bottom:6px}.ab-card p{margin:.3rem 0 0;color:#4a5257;font-size:14px}
     .ab-status{border:1px dashed #b8c2d6;border-radius:14px;padding:18px;text-align:center;background:#fbfcff}.ab-status b{display:block;margin-bottom:6px}
     .ab-btn{display:inline-block;margin-top:10px;border:1px solid #1f4dff;color:#1f4dff;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none}
     .ab-tech details{border:1px solid #e5e8ee;border-radius:12px;background:#fff;margin:8px 0;padding:0 16px}.ab-tech summary{cursor:pointer;font-weight:700;padding:14px 0;word-break:keep-all}.ab-tech details[open] summary{border-bottom:1px solid #eef0f4}
@@ -104,13 +108,15 @@
     </ul>
   </section>
 
-  <section class="ab-sec">
-    <div class="ab-status"><b>신청 접수를 준비하고 있어요</b><span>접수가 시작되면 이 자리에서 바로 신청할 수 있어요.</span></div>
+  <section class="ab-sec" id="apply" aria-labelledby="ap-t">
+    <h2 id="ap-t">신청하기</h2>
+    <div id="ap-box"><div class="ab-status"><b>불러오는 중…</b></div></div>
   </section>
 </main>
 <div id="footer-slot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="common.js"></script>
+<script src="ai-blog-apply.js"></script>
 </body>
 </html>
