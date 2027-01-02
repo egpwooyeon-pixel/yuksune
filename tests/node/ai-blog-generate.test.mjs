@@ -68,6 +68,21 @@ await t('홈페이지도 있고 플레이스도 있으면 두 출처를 함께 �
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/', place: { url: 'https://naver.me/abc123', phone: '02-555-1234' } });
   assert.deepEqual(calls.inserted[0].article.sources.map(x => x.label), ['업체 공식 홈페이지', '네이버 플레이스(운영자 확인)']);
 });
+await t('신청 승인: 신청서의 주소로 만들고, 신청 완료 처리 + 신청자에게 쪽지(브라우저가 보낸 주소는 무시)', async () => {
+  const log = { fin: [], msg: [] }, app = { id: 5, user_id: 'u-1', business_name: '바다숲 펜션', homepage_url: 'https://example-pension.kr/', place_url: '', status: 'pending', draft_id: null };
+  const { deps, calls } = mkDeps({ loadApplication: async id => id === 5 ? app : null, finishApplication: async (...a) => { log.fin.push(a); }, notify: async (...a) => { log.msg.push(a); },
+    fetchPage: async url => { calls.fetched = url; return { html: PAGE, finalUrl: url }; } });
+  const r = await post(deps, { application_id: 5, url: 'https://evil.example/' }), j = await r.json(); assert.equal(r.status, 200, JSON.stringify(j));
+  assert.equal(calls.fetched, 'https://example-pension.kr/'); assert.equal(calls.inserted[0].application_id, 5); assert.deepEqual(log.fin[0], [5, 7, 'admin-1']);
+  assert.equal(log.msg[0][0], 'u-1'); assert.ok(log.msg[0][1].includes('초안') && log.msg[0][2].includes('바다숲 펜션') && log.msg[0][2].includes('운영자가 내용을 확인')); assert.equal(j.notified, true);
+  const { deps: d2 } = mkDeps({ loadApplication: async () => null }); assert.equal((await post(d2, { application_id: 99 })).status, 404);
+  const { deps: d3 } = mkDeps({ loadApplication: async () => ({ ...app, draft_id: 3 }) }); assert.equal((await post(d3, { application_id: 5 })).status, 409);
+  const { deps: d4 } = mkDeps({ loadApplication: async () => ({ ...app, status: 'rejected' }) }); assert.equal((await post(d4, { application_id: 5 })).status, 409);
+});
+await t('신청 승인: 생성이 실패하면 신청은 대기 상태로 남고 쪽지도 보내지 않음', async () => {
+  const log = { fin: 0, msg: 0 }; const { deps } = mkDeps({ loadApplication: async () => ({ id: 5, user_id: 'u-1', business_name: 'x', homepage_url: 'https://example-pension.kr/', place_url: '', status: 'pending' }), finishApplication: async () => { log.fin++; }, notify: async () => { log.msg++; }, gemini: async () => 'not json' });
+  assert.equal((await post(deps, { application_id: 5 })).status, 502); assert.equal(log.fin + log.msg, 0);
+});
 await t('생성된 글은 build-ai-blog 검증을 통과', async () => {
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/' });
   assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);

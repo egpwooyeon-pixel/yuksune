@@ -90,6 +90,41 @@ async function generate() {
   msg.className = "dr-msg ok"; msg.textContent = "초안을 만들었어요. 아래에서 검수해 주세요."; await loadList(data && data.id);
 }
 
+const APPST = { pending: "확인 대기", approved: "승인·초안 생성됨", rejected: "반려" };
+async function loadApps() {
+  const box = $("apps"), { data, error } = await sb.from("ai_blog_applications").select("id,business_name,homepage_url,place_url,doc_path,status,created_at,reject_reason").order("created_at", { ascending: false }).limit(50);
+  box.replaceChildren();
+  if (error) { box.append(el("p", { class: "note", text: "신청 목록을 불러오지 못했어요. (063 SQL 실행 여부를 확인해 주세요)" })); return; }
+  if (!data.length) { box.append(el("p", { class: "note", text: "아직 신청이 없어요." })); return; }
+  for (const a of data) {
+    const link = (u, t) => u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: t }) : null;
+    const row = el("div", { class: "box", style: "margin:0 0 8px;padding:10px" }, el("b", { text: `${a.business_name} · ${APPST[a.status] || a.status} · ${fmt(a.created_at)}` }),
+      el("div", { class: "note" }, "홈페이지: ", link(/^https?:\/\//i.test(a.homepage_url) ? a.homepage_url : "", a.homepage_url) || "없음", " · 플레이스: ", link(/^https:\/\//i.test(a.place_url) ? a.place_url : "", a.place_url) || "없음"));
+    const docBtn = el("button", { class: "btn", type: "button", text: "사업자등록증 열기", onclick: async () => { const { data: s } = await sb.storage.from("business-docs").createSignedUrl(a.doc_path, 120); if (s && s.signedUrl) window.open(s.signedUrl, "_blank", "noopener"); else $("a-msg").textContent = "파일을 열지 못했어요."; } });
+    row.append(el("div", { class: "dr-act" }, docBtn));
+    if (a.status === "pending") {
+      const act = el("div", { class: "dr-act" });
+      act.append(el("button", { class: "btn", type: "button", text: "승인하고 블로그 만들기", onclick: () => approveApp(a, act) }), el("button", { class: "btn", type: "button", text: "반려", onclick: () => rejectApp(a) }));
+      row.append(act);
+    } else if (a.status === "rejected" && a.reject_reason) row.append(el("div", { class: "note", text: "사유: " + a.reject_reason }));
+    box.append(row);
+  }
+}
+async function approveApp(a, act) {
+  const msg = $("a-msg"); if (!confirm(`"${a.business_name}" 신청을 승인하고 블로그 초안을 만들까요? 신청자에게 쪽지가 갑니다.`)) return;
+  act.querySelectorAll("button").forEach(b => { b.disabled = true; }); msg.className = "dr-msg"; msg.textContent = "홈페이지를 읽고 AI가 글을 쓰는 중이에요. 최대 1분쯤 걸려요…";
+  const { data, error } = await sb.functions.invoke("ai-blog-generate", { body: { application_id: a.id } });
+  if (error) { const c = await fnError(error); msg.className = "dr-msg err"; msg.textContent = (c === "need_source" ? "홈페이지가 없는 신청이에요. 아래 '직접 만들기'에 플레이스 정보를 넣어 만든 뒤, 이 신청은 반려하지 말고 운영자에게 문의(개발자)해 주세요. " : "") + errText(c); act.querySelectorAll("button").forEach(b => { b.disabled = false; }); return; }
+  msg.className = "dr-msg ok"; msg.textContent = data && data.notified ? "초안을 만들고 신청자에게 쪽지를 보냈어요. 아래에서 검수해 주세요." : "초안은 만들었지만 쪽지 발송에 실패했어요. 쪽지를 직접 보내 주세요.";
+  await loadApps(); await loadList(data && data.id);
+}
+async function rejectApp(a) {
+  const r = prompt("반려 사유를 5자 이상 적어 주세요. (신청자에게 쪽지로 전달돼요)"); if (r == null) return;
+  const { data, error } = await sb.rpc("reject_ai_blog_application", { p_id: a.id, p_reason: r });
+  const msg = $("a-msg"); if (error || !data || !data.ok) { msg.className = "dr-msg err"; msg.textContent = data && data.error === "bad_reason" ? "사유를 5자 이상 적어 주세요." : "처리하지 못했어요."; return; }
+  msg.className = "dr-msg ok"; msg.textContent = "반려하고 쪽지를 보냈어요."; await loadApps();
+}
+
 async function init() {
   if (!sb) return gate("서버 연결 키가 설정되지 않았습니다.");
   const { data } = await sb.auth.getSession(), u = data.session && data.session.user;
@@ -100,6 +135,6 @@ async function init() {
   $("me-name").textContent = p.nickname || u.email.split("@")[0]; $("me-mail").textContent = u.email;
   $("g-go").addEventListener("click", generate); $("g-url").addEventListener("keydown", e => { if (e.key === "Enter") generate(); });
   $("st").addEventListener("change", () => loadList());
-  await loadList();
+  await loadApps(); await loadList();
 }
 init();

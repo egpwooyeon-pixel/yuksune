@@ -426,6 +426,14 @@ export async function handle(req, deps) {
   const adminId = await deps.adminId(req.headers.get("authorization") || "");
   if (!adminId) return json({ error: "forbidden" }, 403);
   const body = await req.json().catch(() => ({}));
+  // 신청 승인: 신청서(홈페이지·플레이스·업체명)를 서버가 직접 읽어 와요. 브라우저가 보낸 주소는 쓰지 않아요.
+  let app = null;
+  if (body && body.application_id != null) {
+    app = await deps.loadApplication(body.application_id);
+    if (!app) return json({ error: "no_application" }, 404);
+    if (app.status === "rejected" || app.draft_id) return json({ error: "already_done" }, 409);
+    body.url = app.homepage_url || ""; body.place = { ...(body.place || {}), name: app.business_name, ...(app.place_url ? { url: app.place_url } : {}) };
+  }
   const hasUrl = !!(body && typeof body.url === "string" && body.url.trim());
   let u = null;
   if (hasUrl) { try { u = checkUrl(body.url); } catch (e) { return json({ error: e.message }, 400); } if (isNaverHost(u.hostname)) return json({ error: "unsupported_naver" }, 422); }
@@ -453,8 +461,13 @@ export async function handle(req, deps) {
   const structural = validateBlog(article);
   if (structural.length) return json({ error: "bad_model_output", detail: structural.slice(0, 5) }, 502);
   const { issues, blocking } = lintAiBlog(article, rb.business, rb.sourceText);
-  const row = await deps.insert({ url: page ? page.finalUrl : (rb.placeUrl || ""), business: rb.business, source_text: rb.sourceText, article, lint: issues, blocking, model: models[0] || null, created_by: adminId });
-  return json({ id: row.id, blocking, lint: issues, title: article.title, posts: article.posts.length });
+  const row = await deps.insert({ url: page ? page.finalUrl : (rb.placeUrl || ""), business: rb.business, source_text: rb.sourceText, article, lint: issues, blocking, model: models[0] || null, created_by: adminId, ...(app ? { application_id: app.id } : {}) });
+  let notified = false;
+  if (app) {                                                    // 신청 처리 완료 + 신청자에게 쪽지(초안이 만들어졌고 운영자 검수 뒤 공개된다고 알려요)
+    await deps.finishApplication(app.id, row.id, adminId);
+    notified = await deps.notify(app.user_id, "AI 블로그 초안이 만들어졌어요", `신청하신 "${clean(app.business_name, 60)}" 블로그 초안이 만들어졌어요.\n\n운영자가 내용을 확인한 뒤 공개하고, 공개되면 다시 쪽지로 알려 드려요. 수정이 필요한 내용이 있으면 쪽지로 회신해 주세요.`).then(() => true, () => false);
+  }
+  return json({ id: row.id, blocking, lint: issues, title: article.title, posts: article.posts.length, ...(app ? { application_id: app.id, notified } : {}) });
 }
 
 function realDeps() {
@@ -479,6 +492,19 @@ function realDeps() {
       const r = await fetch(`${URL_}/rest/v1/ai_blog_drafts?created_by=eq.${encodeURIComponent(id)}&created_at=gt.${encodeURIComponent(since)}&select=id`, { headers: h });
       if (!r.ok) throw new Error("db_error");
       return (await r.json()).length;
+    },
+    async loadApplication(id) {
+      const n = Number(id); if (!Number.isInteger(n) || n < 1) return null;
+      const r = await fetch(`${URL_}/rest/v1/ai_blog_applications?id=eq.${n}&select=id,user_id,business_name,homepage_url,place_url,status,draft_id`, { headers: h });
+      const rows = r.ok ? await r.json() : []; return rows[0] || null;
+    },
+    async finishApplication(id, draftId, adminId) {
+      const r = await fetch(`${URL_}/rest/v1/ai_blog_applications?id=eq.${id}`, { method: "PATCH", headers: h, body: JSON.stringify({ status: "approved", draft_id: draftId, gen_error: null, reviewed_by: adminId, reviewed_at: new Date().toISOString() }) });
+      if (!r.ok) throw new Error("db_error");
+    },
+    async notify(userId, subject, text) {
+      const r = await fetch(`${URL_}/rest/v1/admin_messages`, { method: "POST", headers: h, body: JSON.stringify({ to_user: userId, subject, body: text }) });
+      if (!r.ok) throw new Error("db_error");
     },
     async insert(row) {
       const r = await fetch(`${URL_}/rest/v1/ai_blog_drafts`, { method: "POST", headers: { ...h, prefer: "return=representation" }, body: JSON.stringify(row) });
