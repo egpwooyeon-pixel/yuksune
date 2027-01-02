@@ -1,0 +1,8 @@
+{
+  "siteName": "우리들체험단 업체 소개",
+  "baseUrl": "https://wereview.kr/ai-blog",
+  "indexable": false,
+  "imageHosts": ["yslmnvsetuzxytevydbw.supabase.co", "wereview.kr"],
+  "disclosure": "이 글은 업체가 제공한 정보를 바탕으로 AI가 정리하고 운영자가 검수한 광고성 콘텐츠입니다.",
+  "note": "indexable 이 false 인 동안은 모든 페이지에 noindex 가 붙고 sitemap 은 만들지 않아요. 운영자가 검수·승인해 공개를 정한 뒤에 true 로 바꾸세요. sample:true 글은 항상 noindex 입니다."
+}

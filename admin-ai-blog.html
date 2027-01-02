@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>업체 소개 글 만들기 - 관리자</title>
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    .ad-brand small,#me-mail,.muted,.tb th,.kick,.ad-back{color:#555d6b}
+    .dr-grid{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+    .dr-list{max-height:75vh;overflow:auto}
+    .dr-item{display:block;width:100%;text-align:left;border:1px solid #e5e8ee;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:inherit}
+    .dr-item.on{border-color:#1f4dff;background:#f4f7ff}.dr-item b{display:block;font-size:14px}.dr-item small{color:#6b7280}
+    .chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-right:4px}
+    .chip.draft{background:#eef2ff;color:#1f4dff}.chip.approved{background:#e6f6ec;color:#1a7f37}.chip.rejected{background:#f1f2f4;color:#6b7280}.chip.block{background:#ffe3e3;color:#c92a2a}.chip.warn{background:#fff3bf;color:#7a5b00}
+    .dr-f{display:grid;gap:4px;margin-bottom:12px}.dr-f label{font-size:12px;font-weight:700;color:#4b5563}
+    .dr-f input,.dr-f textarea{border:1px solid #dcdfe6;border-radius:8px;padding:8px 10px;font:inherit;width:100%;background:#fff}
+    .dr-sec{border:1px solid #e5e8ee;border-radius:12px;padding:12px;margin-bottom:12px;background:#fafbfd}
+    .dr-lint{list-style:none;margin:0 0 12px;padding:0}.dr-lint li{padding:6px 0;border-bottom:1px solid #f1f2f5;font-size:13px}
+    .dr-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+    .dr-ro{background:#f7f8fa;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px;overflow-wrap:anywhere}
+    .dr-msg{font-size:13px;min-height:1.4em}.dr-msg.err{color:#c92a2a}.dr-msg.ok{color:#1a7f37}
+    @media(max-width:900px){.dr-grid{grid-template-columns:1fr}.dr-list{max-height:none}}
+  </style>
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+</head>
+<body>
+<div class="ad-gate" id="gate">관리자 확인 중…</div>
+<div class="ad" id="app" hidden>
+  <aside class="ad-side">
+    <a class="ad-brand" href="admin.html"><b>우리들 체험단</b><small>ADMIN · 관리자</small></a>
+    <nav id="nav"><a href="admin.html">← 관리자 홈</a><a href="admin-inquiries.html">상담 접수 (EGP)</a><a href="admin-drafts.html">글 초안 (EGP)</a><a href="admin-ai-blog.html" class="on">업체 소개 글 (AI)</a></nav>
+    <div class="ad-me"><div><b id="me-name"></b> <em>관리자</em><small id="me-mail"></small></div></div>
+    <a class="ad-back" href="campaigns.html">← 사이트로 돌아가기</a>
+  </aside>
+  <main class="ad-main">
+    <div class="ad-top"><div><small class="kick">AI BLOG</small><h1>업체 소개 글 만들기</h1></div></div>
+    <p class="note">업체 <b>홈페이지 주소</b>만 넣으면 AI가 그 페이지에 적힌 내용만으로 그 업체의 <b>블로그(첫 화면·소개·서비스 안내·자주 묻는 질문·글)</b> <b>초안</b>을 만들어요. 사진은 가져오지 않아요. 사실과 문구를 확인하고 검수 메모를 남겨야 승인할 수 있고, 승인해도 바로 공개되지는 않아요(내보내기 → 확인 → 배포). 의료·법률 업종, 네이버 주소는 지원하지 않아요.</p>
+    <div class="box" id="apps-box"><div class="box-h"><b>제작 신청 (승인하면 초안이 자동으로 만들어지고 신청자에게 쪽지가 가요)</b></div>
+      <p class="note" style="margin:0 0 8px">사업자등록증의 업체명·대표자와 홈페이지(플레이스)가 같은 업체인지 직접 확인한 뒤 승인해 주세요. 반려하면 사유가 쪽지로 전달돼요.</p>
+      <div id="apps"></div><span class="dr-msg" id="a-msg" role="status"></span></div>
+    <div class="box"><div class="dr-f"><label for="g-url">업체 홈페이지 주소 (홈페이지가 없으면 비워 두고 아래 플레이스 정보를 넣으세요)</label><input id="g-url" type="url" placeholder="https://example.com" maxlength="500" autocomplete="off"></div>
+      <details class="dr-f" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13px">네이버 플레이스 정보 직접 넣기 (홈페이지가 없으면 필수)</summary>
+        <p class="note" style="margin:8px 0">서버는 네이버를 읽지 못해요. 플레이스에서 확인한 정보를 붙여넣으면 홈페이지에서 읽은 값보다 우선해서 쓰고, 글 내용으로도 써요. 운영자가 확인한 값만 넣어 주세요.</p>
+        <label for="p-name">업체명 (홈페이지가 없으면 필수)</label><input id="p-name" maxlength="60">
+        <label for="p-url">네이버 플레이스 주소 (출처로 표시만 해요, 서버가 읽지는 않아요)</label><input id="p-url" maxlength="300" placeholder="https://map.naver.com/... 또는 https://naver.me/...">
+        <label for="p-text">소개·메뉴·안내 등 (홈페이지가 없으면 80자 이상 (붙여넣기, 3000자 이내)</label><textarea id="p-text" rows="5" maxlength="3000"></textarea>
+        <label for="p-phone">전화</label><input id="p-phone" maxlength="30" placeholder="02-000-0000">
+        <label for="p-addr">주소</label><input id="p-addr" maxlength="120">
+        <label for="p-hours">운영시간</label><input id="p-hours" maxlength="200" placeholder="매일 10:00~21:00">
+        <label for="p-kakao">카카오톡 채널 주소</label><input id="p-kakao" maxlength="300" placeholder="https://pf.kakao.com/_xxxx">
+        <label for="p-book">네이버 예약 주소</label><input id="p-book" maxlength="300" placeholder="https://booking.naver.com/...">
+      </details>
+      <div class="dr-act"><button class="btn" type="button" id="g-go">글 만들기</button><span class="dr-msg" id="g-msg" role="status"></span></div></div>
+    <div class="dr-grid">
+      <div class="box dr-list"><div class="box-h"><b>초안 목록</b><select id="st" aria-label="상태"><option value="">전체</option><option value="draft">초안</option><option value="approved">승인</option><option value="rejected">반려</option></select></div><div id="list"></div><p class="empty" id="list-empty" hidden></p></div>
+      <div class="box" id="panel"><p class="empty">주소를 넣어 만들거나, 왼쪽에서 초안을 고르세요.</p></div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="admin-ai-blog.js"></script>
+</body>
+</html>

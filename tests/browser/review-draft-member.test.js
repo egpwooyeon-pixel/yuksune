@@ -105,7 +105,7 @@ const BAD_BYTES = Buffer.from('this is not an image file at all');
 
   // ---------- 인플루언서: 사진 + 상호명만 ----------
   p = await open({ role: 'member', community: 'influencer' });
-  ok('influencer sees form; reviews box hidden; menu link visible; title says photos-only', await p.isVisible('#rv-form-box') && !(await p.isVisible('#rv-reviews')) && await p.isVisible('#gnb-rd') && (await p.textContent('h1')).includes('사진만 넣으면'));
+  ok('influencer sees form; reviews box hidden; menu link removed (by request); title says photos-only', await p.isVisible('#rv-form-box') && !(await p.isVisible('#rv-reviews')) && !(await p.isVisible('#gnb-rd')) && (await p.textContent('h1')).includes('사진만 넣으면'));
   await p.fill('#rv-name', '성수루프'); await p.click('#rv-go'); await p.waitForTimeout(150);
   ok('influencer: no photo -> message, no call', (await p.textContent('#rv-form-msg')).includes('사진을 1장') && (await p.evaluate(() => (window.__fn || []).length)) === 0);
   await p.setInputFiles('#rv-photo-file', [{ name: 'c.png', mimeType: 'image/png', buffer: PNG_BYTES }]); await p.waitForTimeout(100);
