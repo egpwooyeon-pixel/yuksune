@@ -94,4 +94,11 @@ await t('llms.txt: 공개 전에는 만들지 않고, 이 생성기가 만든 �
 await t('llms.txt: 제목의 대괄호·줄바꿈이 링크 형식을 깨지 않음', () => {
   const x = renderLlms([blog({ title: '제목 [x](http://evil) 끝', description: '줄\n바꿈 설명입니다 설명' })], SITE); assert.ok(!x.includes('[x]') && !x.includes('\n바꿈'));
 });
+await t('바로가기 링크: 카카오톡·네이버 예약만 허용, 첫 화면에 버튼', () => {
+  const b = { name: '좋은숙소', kakao: 'https://pf.kakao.com/_abcD12/chat', booking: 'https://booking.naver.com/booking/13/bizes/123' };
+  assert.deepEqual(validate(blog({ business: b }), SITE), []);
+  for (const bad of [{ kakao: 'http://pf.kakao.com/_a' }, { kakao: 'https://pf.kakao.com.evil.com/_a' }, { kakao: 'javascript:alert(1)' }, { booking: 'https://naver.me/x' }, { booking: 'https://evil.com/booking.naver.com/' }]) assert.ok(validate(blog({ business: { name: 'x', ...bad } }), SITE).length, JSON.stringify(bad));
+  const h = renderHome(blog({ business: b }), SITE); assert.ok(h.includes('카카오톡 상담') && h.includes('네이버 예약') && h.includes('href="https://pf.kakao.com/_abcD12/chat"'));
+  assert.ok(!renderHome(blog(), SITE).includes('카카오톡 상담'));
+});
 console.log(`\n${pass} pass, ${fails} fail`); process.exit(fails ? 1 : 0);

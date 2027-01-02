@@ -279,6 +279,18 @@ export const CATEGORIES = ["stay", "food", "cafe", "beauty", "living", "play", "
 const UNSUPPORTED = /(병원|의원|한의원|한방|치과|피부과|성형|정형외과|내과|외과|산부인과|안과|이비인후과|클리닉|약국|의료|변호사|법률|법무|세무|회계|노무|대부|대출|보험|증권|투자)/;
 const PHONE_RE = /(?:0\d{1,2}|1[5-9]\d{2})-\d{3,4}(?:-\d{4})?/;
 const SOURCE_MAX = 6000;
+// 홈페이지에 걸린 바로가기 링크: 카카오톡 채널·오픈채팅, 네이버 예약 주소만(짧은 링크·다른 주소는 버림)
+const KAKAO_RE = /^https:\/\/(pf|open)\.kakao\.com\/[A-Za-z0-9_\-\/]+$/, BOOKING_RE = /^https:\/\/(m\.)?booking\.naver\.com\/[A-Za-z0-9_\-\/?=&.%]+$/;
+export function shortcutLinks(html, baseUrl) {
+  const out = {};
+  for (const m of String(html).matchAll(/<a\s[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+    let u; try { u = new URL(decodeEntities(m[1] != null ? m[1] : m[2]).trim(), baseUrl); } catch (_) { continue; }
+    u.hash = ""; const x = u.toString().replace(/\/$/, "");
+    if (!out.kakao && KAKAO_RE.test(x) && !/^https:\/\/pf\.kakao\.com\/?$/.test(x)) out.kakao = x;
+    if (!out.booking && BOOKING_RE.test(x)) out.booking = x;
+  }
+  return out;
+}
 const today = () => new Date().toISOString().slice(0, 10);
 export const makeSlug = () => { const r = crypto.getRandomValues(new Uint8Array(4)); return "b-" + today().replace(/-/g, "") + "-" + [...r].map(x => x.toString(16).padStart(2, "0")).join(""); };
 
@@ -294,7 +306,7 @@ export function readBusiness(html, finalUrl) {
   for (const s of source) { if (!seen.has(s)) { seen.add(s); lines.push(s); } }
   const sourceText = lines.join("\n").slice(0, SOURCE_MAX);
   const guard = [info.name, title, desc, info.industry, info.service].join(" ");
-  return { business: { name: info.name || title.slice(0, 60), region: info.region, address: info.address, phone, url: safeUrl(finalUrl), summary: info.service || "" },
+  return { business: { name: info.name || title.slice(0, 60), region: info.region, address: info.address, phone, url: safeUrl(finalUrl), summary: info.service || "", ...shortcutLinks(html, finalUrl) },
     sourceText, unsupported: info.industry === "병의원" || UNSUPPORTED.test(guard) };
 }
 
@@ -342,7 +354,7 @@ export function assembleBlog(model, rb) {
     publishedAt: t, sections: secs(p && p.sections, 4), faq: qas(p && p.faq, 3) })).filter(p => p.title.length >= 5 && p.description.length >= 10 && p.sections.length);
   if (!posts.length) return null;
   const b = rb.business, biz = { name: clean(b.name, 60) };
-  for (const k of ["region", "address", "phone", "url", "summary"]) if (b[k]) biz[k] = clean(b[k], 300);
+  for (const k of ["region", "address", "phone", "url", "summary", "kakao", "booking"]) if (b[k]) biz[k] = clean(b[k], 300);
   const hero = m.hero && clean(m.hero.headline, 80).length >= 5 && clean(m.hero.lead, 300).length >= 10 ? { headline: clean(m.hero.headline, 80), lead: clean(m.hero.lead, 300), ...(b.region ? { eyebrow: clean(b.region, 40) } : {}) } : null;
   const about = m.about && clean(m.about.heading, 80).length >= 2 && arr(m.about.paragraphs).map(x => clean(x, 1500)).filter(Boolean).length ? { heading: clean(m.about.heading, 80), paragraphs: arr(m.about.paragraphs).slice(0, 3).map(x => clean(x, 1500)).filter(Boolean) } : null;
   const services = arr(m.services).slice(0, 6).map(v => ({ title: clean(v && v.title, 40), body: clean(v && v.body, 500) })).filter(v => v.title.length >= 2 && v.body.length >= 5);
@@ -368,7 +380,7 @@ export function validateBlog(a) {
 // 자동 검사: 금지 표현은 "업체가 직접 적어 준 정보(이름·주소 등)"에 있는 것만 허용하고(홈페이지 본문의 '최고' 같은 말은 AI 가 따라 쓰지 못하게),
 // 숫자·전화·링크는 홈페이지 본문에 있으면 허용해요. 글이 여럿이면 합쳐서 검사하고, 같은 제목의 글이 있으면 알려요.
 export function lintAiBlog(article, business, sourceText) {
-  const own = [business.name, business.region, business.address, business.phone, business.url, business.summary].filter(Boolean).join("\n"), flat = flatten(article);
+  const own = [business.name, business.region, business.address, business.phone, business.url, business.summary, business.kakao, business.booking].filter(Boolean).join("\n"), flat = flatten(article);
   const strict = lintArticle(flat, own), full = lintArticle(flat, own + "\n" + sourceText);
   const issues = [...strict.issues.filter(i => i.code === "claim_term"), ...full.issues.filter(i => i.code !== "claim_term" && i.code !== "short")];
   const titles = arr(article.posts).map(p => String(p.title).replace(/\s+/g, ""));

@@ -33,6 +33,13 @@ await t('글 수는 페이지 글 양 이하로 제한, 글마다 slug 를 서�
   const { deps, calls } = mkDeps({ gemini: async () => JSON.stringify({ ...GOOD, posts: Array(6).fill(POST).map((p, i) => ({ ...p, title: '글 제목 ' + i + '번째 안내' })) }) });
   await post(deps, { url: 'https://example-pension.kr/' }); const a = calls.inserted[0].article; assert.ok(a.posts.length <= 2, String(a.posts.length)); assert.ok(a.posts.every(p => /^post-\d-[0-9a-f]{4}$/.test(p.slug)));
 });
+await t('홈페이지의 카카오톡·네이버 예약 링크만 가져오고 다른 링크는 버림', async () => {
+  const page = PAGE.replace('</body>', '<a href="https://pf.kakao.com/_abcD12">톡</a><a href="/booking">x</a><a href="https://booking.naver.com/booking/13/bizes/123#a">예약</a><a href="https://evil.com/pf.kakao.com/_a">y</a><a href="javascript:alert(1)">z</a></body>');
+  const { deps, calls } = mkDeps({ fetchPage: async () => ({ html: page, finalUrl: 'https://example-pension.kr/' }) }); const j = await (await post(deps, { url: 'https://example-pension.kr/' })).json();
+  const bz = calls.inserted[0].article.business; assert.equal(bz.kakao, 'https://pf.kakao.com/_abcD12'); assert.equal(bz.booking, 'https://booking.naver.com/booking/13/bizes/123'); assert.equal(j.blocking, 0);
+  assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);
+  const { deps: d2, calls: c2 } = mkDeps(); await post(d2, { url: 'https://example-pension.kr/' }); assert.ok(!('kakao' in c2.inserted[0].article.business));
+});
 await t('생성된 글은 build-ai-blog 검증을 통과', async () => {
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/' });
   assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);

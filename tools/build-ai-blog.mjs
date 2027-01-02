@@ -35,6 +35,8 @@ export function imageOk(src, hosts) {
   try { const u = new URL(String(src)); return u.protocol === "https:" && (hosts || []).includes(u.hostname); } catch (_) { return false; }
 }
 
+// 업체 홈페이지에서 가져오는 바로가기 링크: 정해 둔 서비스 주소만 허용해요(다른 주소·짧은 링크는 거절)
+export const KAKAO_RE = /^https:\/\/(pf|open)\.kakao\.com\/[A-Za-z0-9_\-\/]+$/, BOOKING_RE = /^https:\/\/(m\.)?booking\.naver\.com\/[A-Za-z0-9_\-\/?=&.%]+$/;
 export function validate(a, site = {}) {
   const e = [], str = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.length <= max;
   if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(a.slug || "")) e.push("slug 은 영문 소문자·숫자·하이픈 3~81자");
@@ -48,6 +50,8 @@ export function validate(a, site = {}) {
   if (b) {
     if (b.url && !safeUrl(b.url)) e.push("business.url 은 http/https 주소");
     if (b.phone && !/^[0-9+\-() ]{7,20}$/.test(b.phone)) e.push("business.phone 은 숫자·하이픈 7~20자");
+    if (b.kakao != null && !KAKAO_RE.test(b.kakao)) e.push("business.kakao 는 https://pf.kakao.com/… 또는 https://open.kakao.com/… 주소");
+    if (b.booking != null && !BOOKING_RE.test(b.booking)) e.push("business.booking 은 https://booking.naver.com/… 주소");
     for (const k of ["region", "address", "hours", "summary"]) if (b[k] != null && !str(b[k], 1, 300)) e.push(`business.${k} 는 1~300자`);
   }
   if (a.hero != null) { const h = a.hero; if (!h || !str(h.headline, 5, 80) || !str(h.lead, 10, 300) || (h.eyebrow != null && !str(h.eyebrow, 1, 40))) e.push("hero 는 headline(5~80자), lead(10~300자), eyebrow(선택 1~40자)"); }
@@ -160,7 +164,7 @@ export function renderHome(a, site) {
   ${hero.eyebrow || b.region ? `<p class="ahero-k">${esc(hero.eyebrow || b.region)}</p>` : ""}
   <h1>${esc(hero.headline)}</h1>
   <p class="ahero-lead">${esc(hero.lead)}</p>
-  <div class="ahero-btns">${tel ? `<a class="abtn main" href="${esc(tel)}">전화 문의 ${esc(b.phone)}</a>` : ""}${(a.services || []).length ? '<a class="abtn" href="#services">서비스 보기</a>' : ""}${nav.some(n => n[1] === "#where") ? '<a class="alink" href="#where">오시는 길</a>' : ""}</div>
+  <div class="ahero-btns">${tel ? `<a class="abtn main" href="${esc(tel)}">전화 문의 ${esc(b.phone)}</a>` : ""}${b.booking ? `<a class="abtn" href="${esc(b.booking)}" rel="sponsored nofollow noopener" target="_blank">네이버 예약</a>` : ""}${b.kakao ? `<a class="abtn" href="${esc(b.kakao)}" rel="sponsored nofollow noopener" target="_blank">카카오톡 상담</a>` : ""}${(a.services || []).length ? '<a class="abtn" href="#services">서비스 보기</a>' : ""}${nav.some(n => n[1] === "#where") ? '<a class="alink" href="#where">오시는 길</a>' : ""}</div>
 </div></section>
 <main>
 ${a.about ? `<section class="asec" id="about"><div class="gwrap agrid${imgs.length ? " has-img" : ""}"><div><h2>${esc(a.about.heading)}</h2>${a.about.paragraphs.map(t => `<p>${esc(t)}</p>`).join("")}${u ? `<p><a class="gbtn" href="${esc(u)}" rel="sponsored nofollow noopener" target="_blank">${esc(b.name)} 업체 안내 바로가기 →</a></p>` : ""}</div>${imgs.length ? `<figure class="aimg"><img src="${esc(imgs[0].src)}" alt="${esc(imgs[0].alt)}" loading="eager" decoding="async">${imgs[0].caption ? `<figcaption>${esc(imgs[0].caption)}</figcaption>` : ""}</figure>` : ""}</div></section>` : ""}
