@@ -224,18 +224,36 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
 @media (prefers-reduced-motion:reduce){
  .title .c,.tag,.sub,.cta{animation:none;opacity:1;transform:none}[data-r]{opacity:1;transform:none;transition:none}.stage{clip-path:none}.inner{transform:none}.scrollcue::after{animation:none}
 }
+
+/* 상품 카테고리 */
+.cat{display:flex;gap:clamp(.9rem,3vw,2rem);font-weight:700;font-size:.95rem}.cat a{padding:6px 2px;border-bottom:2px solid transparent}.cat a:hover,.cat a:focus-visible{border-color:currentColor}
+@media (max-width:520px){.hd b{font-size:1rem}.hd b i{display:none}.cat{font-size:.85rem;gap:.8rem}.hd a.tel{padding:5px 11px;font-size:.8rem}}
+/* 메인 배너 롤링 (2장) */
+.slides{display:grid}.slide{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .7s var(--ease),visibility 0s .7s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .7s var(--ease)}
+.inner.s2 .title{font-size:clamp(2rem,5vw,4.2rem);max-width:15em}
+.rc{position:absolute;left:var(--gut);bottom:34px;z-index:3;display:flex;align-items:center;gap:10px}
+.rc button{font:inherit;color:#fff;cursor:pointer}
+.rc>button{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);font-size:1.2rem;line-height:1}
+.rc>button:hover{background:rgba(255,255,255,.22)}
+.rdots{display:flex;gap:8px;padding:0 4px}.rdots button{width:10px;height:10px;padding:0;border-radius:99px;border:0;background:rgba(255,255,255,.45);transition:width .3s var(--ease),background .3s}
+.rdots button.on{width:28px;background:#fff}
+.rc button:focus-visible{outline:3px solid #ffd9c9;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on{transition:none}}
+@media (max-width:520px){.rc{bottom:22px}.rc>button{width:36px;height:36px}}
 </style>
 </head>
 <body>
 <div id="pg" aria-hidden="true"></div>
-<header class="hd" id="hd" data-s="top"><b>우리들<i>홈페이지</i></b><a class="tel" href="#cta">상담 신청</a></header>
+<header class="hd" id="hd" data-s="top"><b>우리들<i>홈페이지</i></b><nav class="cat" aria-label="상품 종류"><a href="#price">월관리</a><a href="#allin">올인원</a><a href="custom.html">제작형</a></nav><a class="tel" href="#cta">상담 신청</a></header>
 
 <main>
 <div class="hero" id="hero">
  <div class="stage">
   <img class="bgimg" id="bgimg" src="geo-img/hero.jpg" alt="" aria-hidden="true">
   <div class="orb o1" id="o1" aria-hidden="true"></div><div class="orb o2" id="o2" aria-hidden="true"></div>
-  <div class="inner">
+  <div class="slides" id="slides" role="group" aria-roledescription="carousel" aria-label="우리들 홈페이지 상품 소개">
+  <div class="inner slide on" id="sl1" role="group" aria-roledescription="slide" aria-label="1 / 2 월 구독형">
    <div class="tag">회사 소개용 홈페이지</div>
    <h1 class="title" id="title" aria-label="회사 홈페이지 제작을 월 7만원부터 시작합니다">
     <span class="ln">회사 홈페이지 제작을</span>
@@ -243,6 +261,14 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
    </h1>
    <div class="cta"><a class="btn" href="#cta">무료 상담 받기 →</a></div>
   </div>
+   <div class="inner slide s2" id="sl2" role="group" aria-roledescription="slide" aria-label="2 / 2 제작형" aria-hidden="true" inert>
+    <div class="tag">구독 대신 한 번에 소유하고 싶다면?</div>
+    <h2 class="title">300만원대 견적의 제작형 홈페이지를 <span class="hi">30만원부터</span> 만듭니다</h2>
+    <p class="sub">기획·맞춤 디자인·반응형·기본 SEO·문의 동선까지 올인원 포함 · 평균 7일 완성</p>
+    <div class="cta" style="opacity:1;animation:none"><a class="btn" href="custom.html">제작형 상품 자세히 보기 →</a></div>
+   </div>
+  </div>
+  <div class="rc" id="rc"><button type="button" id="rprev" aria-label="이전 배너">‹</button><span class="rdots"><button type="button" class="on" data-i="0" aria-label="1번 배너: 월 구독형" aria-current="true"></button><button type="button" data-i="1" aria-label="2번 배너: 제작형 30만원부터"></button></span><button type="button" id="rnext" aria-label="다음 배너">›</button><button type="button" id="rpause" aria-label="자동 넘김 멈춤" aria-pressed="false">Ⅱ</button></div>
   <div class="scrollcue" aria-hidden="true">SCROLL</div>
  </div>
 </div>
@@ -451,6 +477,24 @@ footer{background:#111;color:#999;padding:2rem var(--gut) 7rem;font-size:.8rem;t
    word.split("").forEach(function(ch){var c=document.createElement("span");c.className="c";c.style.setProperty("--i",n++);c.textContent=ch;c.setAttribute("aria-hidden","true");w.appendChild(c)});
    ln.appendChild(w);if(wi<arr.length-1)ln.appendChild(document.createTextNode(" "))});
  });
+
+ // 메인 배너 롤링: 6.5초마다 넘김. 마우스·키보드 포커스·터치 중, 탭이 숨겨졌을 때, '움직임 줄이기' 설정에서는 멈춰요. 멈춤 버튼·화살표·점으로 직접 넘길 수 있어요.
+ (function(){
+  var sl=[$("sl1"),$("sl2")],dots=[].slice.call(document.querySelectorAll(".rdots button")),box=$("slides"),cur=0,timer=null,held=false,userPaused=reduce;
+  function show(i){cur=(i+sl.length)%sl.length;sl.forEach(function(e,k){var on=k===cur;e.classList.toggle("on",on);e.setAttribute("aria-hidden",on?"false":"true");if(on)e.removeAttribute("inert");else e.setAttribute("inert","")});
+   dots.forEach(function(d,k){d.classList.toggle("on",k===cur);if(k===cur)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")})}
+  function stop(){clearInterval(timer);timer=null}
+  function go(){stop();if(!userPaused&&!held&&!document.hidden)timer=setInterval(function(){show(cur+1)},6500)}
+  function pauseUi(){var b=$("rpause");b.textContent=userPaused?"▶":"Ⅱ";b.setAttribute("aria-pressed",userPaused?"true":"false");b.setAttribute("aria-label",userPaused?"자동 넘김 다시 시작":"자동 넘김 멈춤")}
+  $("rprev").addEventListener("click",function(){show(cur-1);go()});$("rnext").addEventListener("click",function(){show(cur+1);go()});
+  dots.forEach(function(d){d.addEventListener("click",function(){show(+d.dataset.i);go()})});
+  $("rpause").addEventListener("click",function(){userPaused=!userPaused;pauseUi();go()});
+  ["mouseenter","focusin","touchstart"].forEach(function(ev){box.addEventListener(ev,function(){held=true;go()},{passive:true})});
+  ["mouseleave","focusout"].forEach(function(ev){box.addEventListener(ev,function(){held=false;go()})});
+  var tx=null;box.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+  box.addEventListener("touchend",function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){show(cur+(dx<0?1:-1))}setTimeout(function(){held=false;go()},4000)},{passive:true});
+  document.addEventListener("visibilitychange",go);pauseUi();setTimeout(go,1500);
+ })();
  // 스크롤 진행
  var hero=document.querySelector(".stage"),hd=$("hd"),bar=$("bar"),deck=$("deck"),cards=deck?[].slice.call(deck.children):[],tick=false;
  function upd(){
