@@ -29,6 +29,7 @@
     .ab-tech details{border:1px solid #e5e8ee;border-radius:12px;background:#fff;margin:8px 0;padding:0 16px}.ab-tech summary{cursor:pointer;font-weight:700;padding:14px 0;word-break:keep-all}.ab-tech details[open] summary{border-bottom:1px solid #eef0f4}
     .ab-tech p,.ab-tech li{color:#3b4252;line-height:1.75;font-size:14px;word-break:keep-all}.ab-tech code{background:#f1f3f8;border-radius:5px;padding:1px 6px;font-size:12.5px;word-break:break-all}
     .ab-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px;font-size:13px}.ab-flow span{background:#eef2ff;color:#1f4dff;border-radius:8px;padding:6px 10px;font-weight:700}.ab-flow i{color:#8a949a;font-style:normal}
+    .ab-base{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}.ab-base div{border-top:2px solid #1d2330;padding-top:10px}.ab-base b{display:block;margin-bottom:5px}.ab-base p{margin:0;color:#4a5257;line-height:1.7;font-size:14px;word-break:keep-all}
   </style>
 </head>
 <body data-page="ai-blog">
@@ -48,6 +49,18 @@
       <div class="ab-card"><b>자주 묻는 질문 · 오시는 길</b><p>검색과 AI 답변이 읽기 쉬운 구조로 정리해요</p></div>
     </div>
     <p style="margin-top:12px"><a class="ab-btn" href="ai-blog/sample-pension/index.html">가상 예시 블로그 보기 →</a></p>
+  </section>
+
+  <section class="ab-sec">
+    <h2>모든 블로그에 기본으로 들어가는 것</h2>
+    <div class="ab-base">
+      <div><b>완성된 HTML로 보내는 첫 화면</b><p>제목·본문·메타 태그·구조화 데이터가 서버가 보내는 첫 응답에 들어 있어서, 자바스크립트를 실행하지 않는 크롤러도 그대로 읽어요.</p></div>
+      <div><b>페이지마다 다른 제목과 설명</b><p>글마다 고유한 title과 설명(160자 이내), 그리고 자기 주소를 가리키는 canonical이 붙어요.</p></div>
+      <div><b>업체 정보 구조화 데이터</b><p>업체명·주소·전화·홈페이지를 schema.org JSON-LD로 넣고, 업종에 맞는 유형(숙박·음식점·카페·뷰티 등)으로 표시해요. 홈페이지에 없는 값은 넣지 않아요.</p></div>
+      <div><b>크롤러 안내와 사이트맵</b><p>robots.txt에서 검색 크롤러와 AI 크롤러의 접근을 명시하고, 공개된 모든 블로그 주소를 사이트맵에 자동으로 넣어요.</p></div>
+      <div><b>자주 묻는 질문 정리</b><p>예약·이용·위치처럼 실제로 자주 묻는 질문을 질문과 답 형태로 정리하고 FAQPage 구조 데이터로 한 번 더 표시해요.</p></div>
+      <div><b>모바일 화면과 전화 연결</b><p>휴대폰 화면에 맞게 보이고, 위쪽 메뉴와 첫 화면에서 한 번에 전화 연결되는 버튼이 있어요.</p></div>
+    </div>
   </section>
 
   <section class="ab-sec ab-tech">
