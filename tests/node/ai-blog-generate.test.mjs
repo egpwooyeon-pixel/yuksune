@@ -9,9 +9,11 @@ const t = (n, f) => Promise.resolve().then(f).then(() => { pass++; console.log('
 const PAGE = `<html lang="ko"><head><title>바다숲 펜션 | 공식</title><meta name="description" content="강릉 바닷가 근처의 2인·4인 객실을 운영하는 펜션입니다.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LodgingBusiness","name":"바다숲 펜션","telephone":"033-123-4567","address":{"@type":"PostalAddress","addressRegion":"강원","addressLocality":"강릉시","streetAddress":"해변로 12"}}</script></head>
 <body><h1>바다숲 펜션</h1><p>2인실과 4인실 객실을 운영하고 있습니다. 모든 객실에서 바다 방향 창이 있습니다.</p><p>체크인은 오후 3시부터 가능하며 예약은 전화로 받습니다.</p><p>주변에 해변 산책로가 있어 걸어서 이동할 수 있습니다.</p><script>ignore()</script></body></html>`;
-const GOOD = { title: '바다숲 펜션 소개: 2인·4인 객실 안내', description: '강릉 바다숲 펜션의 객실과 예약 안내를 정리했습니다.', category: 'stay',
-  sections: [{ heading: '객실 안내', paragraphs: ['2인실과 4인실 객실이 있습니다.'] }, { heading: '예약 방법', paragraphs: ['예약은 전화로 받습니다. 자세한 내용은 업체에 확인하세요.'] }],
-  faq: [{ q: '예약은 어떻게 하나요?', a: '전화로 받는다고 안내돼 있습니다.' }] };
+const POST = { title: '객실과 예약 안내', description: '객실 종류와 예약 방법을 홈페이지 내용으로 정리했습니다.', sections: [{ heading: '객실 안내', paragraphs: ['2인실과 4인실 객실이 있습니다.'] }, { heading: '예약 방법', paragraphs: ['예약은 전화로 받습니다. 자세한 내용은 업체에 확인하세요.'] }], faq: [{ q: '예약은 어떻게 하나요?', a: '전화로 받는다고 안내돼 있습니다.' }] };
+const GOOD = { title: '바다숲 펜션 안내 블로그', description: '강릉 바다숲 펜션의 객실과 예약 안내를 정리했습니다.', category: 'stay',
+  hero: { headline: '바다 가까운 곳의 바다숲 펜션', lead: '홈페이지에 적힌 객실과 예약 안내를 정리했습니다.' }, about: { heading: '바다숲 펜션 소개', paragraphs: ['2인실과 4인실 객실을 운영하고 있습니다.'] },
+  services: [{ title: '2인·4인 객실', body: '2인실과 4인실이 있으며 바다 방향 창이 있다고 안내돼 있습니다.' }], faq: [{ q: '체크인은 언제인가요?', a: '오후 3시부터 가능하다고 안내돼 있습니다.' }],
+  posts: [POST, { ...POST, title: '찾아오는 길과 주변 안내', description: '해변 산책로 등 주변 이동을 홈페이지 내용으로 정리했습니다.', faq: [] }] };
 const mkDeps = (o = {}) => { const calls = { gemini: 0, inserted: [] }; return { calls, deps: { adminId: async () => 'admin-1', config: () => ({ apiKey: 'k', models: ['m'], limit: 10 }), recentCount: async () => 0,
   fetchPage: async () => ({ html: PAGE, finalUrl: 'https://example-pension.kr/' }), gemini: async () => { calls.gemini++; return JSON.stringify(GOOD); },
   insert: async row => { calls.inserted.push(row); return { id: 7 }; }, ...o } }; };
@@ -25,6 +27,11 @@ await t('주소만 넣으면 초안 저장: 업체 정보는 페이지에서, �
   assert.equal(a.business.url, 'https://example-pension.kr/'); assert.equal(a.category, 'stay'); assert.ok(/^b-\d{8}-[0-9a-f]{8}$/.test(a.slug));
   assert.deepEqual(a.sources, [{ label: '업체 공식 홈페이지', url: 'https://example-pension.kr/' }]); assert.equal(row.created_by, 'admin-1'); assert.ok(row.source_text.includes('2인실과 4인실'));
   assert.ok(!row.source_text.includes('ignore()'), '스크립트는 글감에서 제외');
+});
+await t('글 수는 페이지 글 양 이하로 제한, 글마다 slug 를 서버가 붙임', async () => {
+  assert.deepEqual([100, 500, 1500, 5000].map(m.maxPosts), [1, 2, 3, 4]);
+  const { deps, calls } = mkDeps({ gemini: async () => JSON.stringify({ ...GOOD, posts: Array(6).fill(POST).map((p, i) => ({ ...p, title: '글 제목 ' + i + '번째 안내' })) }) });
+  await post(deps, { url: 'https://example-pension.kr/' }); const a = calls.inserted[0].article; assert.ok(a.posts.length <= 2, String(a.posts.length)); assert.ok(a.posts.every(p => /^post-\d-[0-9a-f]{4}$/.test(p.slug)));
 });
 await t('생성된 글은 build-ai-blog 검증을 통과', async () => {
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/' });
@@ -55,13 +62,13 @@ await t('글이 너무 적거나 업체를 못 찾으면 거절', async () => {
   assert.equal((await (await post(d2, { url: 'https://a.kr/' })).json()).error, 'too_little_text');
 });
 await t('AI 가 없는 전화·과장·후기·숫자를 넣으면 차단/경고', async () => {
-  const bad = { ...GOOD, title: '국내 1위 최고의 펜션 소개', sections: [{ heading: '예약', paragraphs: ['전화 02-999-8888 로 문의하세요. 후기도 많습니다. 1박 120,000원입니다.'] }, GOOD.sections[1]] };
+  const bad = { ...GOOD, title: '국내 1위 최고의 펜션 소개', posts: [{ ...POST, sections: [{ heading: '예약', paragraphs: ['전화 02-999-8888 로 문의하세요. 후기도 많습니다. 1박 120,000원입니다.'] }, POST.sections[1]] }] };
   const { deps, calls } = mkDeps({ gemini: async () => JSON.stringify(bad) }); const j = await (await post(deps, { url: 'https://example-pension.kr/' })).json();
   assert.ok(j.blocking >= 2); const codes = j.lint.map(i => i.code); assert.ok(codes.includes('invented_phone') && codes.includes('claim_term') && codes.includes('unbacked_number'));
 });
 await t('홈페이지 본문의 "최고" 같은 말은 AI 가 따라 쓰면 차단', async () => {
   const page = PAGE.replace('주변에 해변', '우리는 최고의 서비스를 약속합니다. 주변에 해변');
-  const out = { ...GOOD, sections: [{ heading: '소개', paragraphs: ['최고의 서비스를 제공합니다.'] }, GOOD.sections[1]] };
+  const out = { ...GOOD, posts: [{ ...POST, sections: [{ heading: '소개', paragraphs: ['최고의 서비스를 제공합니다.'] }, POST.sections[1]] }] };
   const { deps } = mkDeps({ fetchPage: async () => ({ html: page, finalUrl: 'https://example-pension.kr/' }), gemini: async () => JSON.stringify(out) });
   const j = await (await post(deps, { url: 'https://example-pension.kr/' })).json(); assert.ok(j.blocking >= 1);
 });
@@ -102,7 +109,7 @@ await t('내보내기: 같은 이름의 다른 파일은 --force 없이는 덮�
 await t('내보낸 글로 실제 페이지 생성 (noindex, JSON-LD 는 페이지에 있는 값만)', async () => {
   const row = await mkRow(), src = tmp(), out = tmp(); fs.writeFileSync(path.join(src, '_site.json'), JSON.stringify({ siteName: '업체 소개', baseUrl: 'https://wereview.kr/ai-blog', indexable: false, imageHosts: [], disclosure: '광고성' }));
   const { f } = fakeFetch([row]); await exportAiBlog({ url: 'https://s.co', key: 'k', out: src, site: SITE, fetchImpl: f, mod: m, blog: b }); b.build(src, path.join(out, 'o'));
-  const html = fs.readFileSync(path.join(out, 'o/stay', row.article.slug + '.html'), 'utf8');
-  assert.ok(html.includes('noindex,nofollow') && html.includes('033-123-4567') && !html.includes('aggregateRating'));
+  const html = fs.readFileSync(path.join(out, 'o', row.article.slug, 'index.html'), 'utf8');
+  assert.ok(html.includes('noindex,nofollow') && html.includes('tel:0331234567') && !html.includes('aggregateRating'));
 });
 console.log(`\n${pass} pass, ${fails} fail`); process.exit(fails ? 1 : 0);

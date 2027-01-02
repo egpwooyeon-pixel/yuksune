@@ -3,3 +3,18 @@
 .abfig figcaption{font-size:13px;color:#5b6070;margin-top:6px}
 .ginfo-dl{display:grid;gap:0;margin:8px 0}.ginfo-dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-top:1px solid #eceef2}.ginfo-dl dt{color:#5b6070;font-weight:700}.ginfo-dl dd{margin:0}
 .glist a b{display:block;margin-top:6px}.glist a small{color:#5b6070}
+
+/* 업체 블로그 메인(랜딩형): 메뉴 · 큰 첫 화면 · 소개 · 서비스 카드 */
+html{scroll-behavior:smooth}
+.anav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #eceef2}.anav-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.anav-brand{font-weight:800;font-size:18px;color:#1d2330;text-decoration:none}.anav nav{display:flex;gap:16px;flex-wrap:wrap;flex:1}.anav nav a{color:#5b6070;font-size:14px;text-decoration:none}.anav nav a:hover{color:#1d2330}
+.anav-tel{background:#1d2330;color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.adisc{background:#f7f8fa;border-bottom:1px solid #eceef2;padding:8px 0}.adisc .gchips{margin:0}
+.ahero{background:linear-gradient(135deg,#1b1f2a,#2b3242);color:#fff;padding:72px 0 64px}.ahero-k{font-size:13px;font-weight:700;letter-spacing:.04em;color:#c9d3ea;margin:0 0 14px}
+.ahero h1{font-size:clamp(28px,5vw,46px);line-height:1.25;margin:0 0 18px;max-width:760px;color:#fff}.ahero-lead{max-width:720px;line-height:1.75;color:#e3e8f3;margin:0 0 28px}
+.ahero-btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.abtn{display:inline-block;border:1px solid #fff;color:#fff;border-radius:10px;padding:13px 20px;font-weight:700;text-decoration:none}.abtn.main{background:#fff;color:#1d2330}.alink{color:#fff;text-decoration:underline;font-weight:700}
+.asec{padding:56px 0}.asec.alt{background:#f7f8fa}.asec h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 16px}
+.agrid.has-img{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}.aimg{margin:0}.aimg img{width:100%;height:auto;border-radius:14px;display:block}.aimg figcaption{font-size:13px;color:#5b6070;margin-top:6px}
+.acards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.acard{background:#fff;border:1px solid #e5e8ee;border-radius:14px;padding:18px}.acard h3{margin:0 0 8px;font-size:17px}.acard p{margin:0;line-height:1.7;color:#3b4252}
+.ablog [id]{scroll-margin-top:70px}
+@media(max-width:760px){.agrid.has-img{grid-template-columns:1fr}.anav nav{order:3;flex-basis:100%}.ahero{padding:48px 0}}

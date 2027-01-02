@@ -50,6 +50,11 @@ export function validate(a, site = {}) {
     if (b.phone && !/^[0-9+\-() ]{7,20}$/.test(b.phone)) e.push("business.phone 은 숫자·하이픈 7~20자");
     for (const k of ["region", "address", "hours", "summary"]) if (b[k] != null && !str(b[k], 1, 300)) e.push(`business.${k} 는 1~300자`);
   }
+  if (a.hero != null) { const h = a.hero; if (!h || !str(h.headline, 5, 80) || !str(h.lead, 10, 300) || (h.eyebrow != null && !str(h.eyebrow, 1, 40))) e.push("hero 는 headline(5~80자), lead(10~300자), eyebrow(선택 1~40자)"); }
+  if (a.about != null) { const x = a.about; if (!x || !str(x.heading, 2, 80) || !Array.isArray(x.paragraphs) || !x.paragraphs.length || x.paragraphs.some(t => !str(t, 1, 1500))) e.push("about 은 heading 과 paragraphs(1~1500자) 필요"); }
+  if (a.services != null) { if (!Array.isArray(a.services) || a.services.length > 8) e.push("services 는 8개까지"); else a.services.forEach((v, i) => { if (!str(v && v.title, 2, 40) || !str(v && v.body, 5, 500)) e.push(`services[${i}] 는 title(2~40자), body(5~500자)`); }); }
+  (a.faq || []).forEach((f, i) => { if (!str(f && f.q, 2, 200) || !str(f && f.a, 2, 1500)) e.push(`faq[${i}] 는 q, a 필요`); });
+  if ((a.faq || []).length > 8) e.push("faq 는 8개까지");
   if (!Array.isArray(a.posts) || !a.posts.length) e.push("posts 1개 이상");
   else {
     if (a.posts.length > 8) e.push("posts 는 8편까지");
@@ -99,7 +104,9 @@ export function homeGraph(a, site) {
   const blog = { "@type": "Blog", "@id": id + "#blog", name: a.title, description: a.description, inLanguage: "ko-KR", about: { "@id": id + "#business" }, publisher: { "@type": "Organization", name: "우리들체험단" },
     blogPost: a.posts.map(p => ({ "@type": "BlogPosting", "@id": (postUrl(a, p, site) || `#${a.slug}-${p.slug}`) + "#article", headline: p.title, ...(postUrl(a, p, site) ? { url: postUrl(a, p, site) } : {}) })) };
   if (url) blog.url = url;
-  return { "@context": "https://schema.org", "@graph": [bizNode(a, site, id), blog] };
+  const g = [bizNode(a, site, id), blog];
+  if ((a.faq || []).length) g.push({ "@type": "FAQPage", "@id": id + "#faq", mainEntity: a.faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
+  return { "@context": "https://schema.org", "@graph": g };
 }
 // 글 페이지: 글(BlogPosting, 블로그에 속함) + 업체 + FAQ
 export function postGraph(a, p, site) {
@@ -138,22 +145,31 @@ const chips = (a, extra = "") => `<div class="gchips"><span class="gchip ad">광
 const bizBox = a => { const b = a.business, u = safeUrl(b.url); return `<aside class="gbiz" aria-label="소개 업체"><p class="gbiz-k">이 블로그가 소개하는 업체</p><p class="gbiz-n">${esc(b.name)}</p>${b.summary ? `<p class="gbiz-s">${esc(b.summary)}</p>` : ""}${u ? `<a class="gbtn" href="${esc(u)}" rel="sponsored nofollow noopener" target="_blank">${esc(b.name)} 업체 안내 바로가기 →</a>` : ""}</aside>`; };
 const figs = a => (a.images || []).length ? `<div class="abfig">${a.images.map((m, i) => `<figure><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="${i ? "lazy" : "eager"}" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : "";
 
+const telHref = ph => { const d = String(ph || "").replace(/[^0-9+]/g, ""); return /^\+?[0-9]{7,15}$/.test(d) ? "tel:" + d : ""; };
+function navOf(a) { return [a.about && ["소개", "#about"], (a.services || []).length && ["서비스 안내", "#services"], ["글", "#posts"], (a.faq || []).length && ["자주 묻는 질문", "#faq"], (a.business.address || a.business.region) && ["오시는 길", "#where"]].filter(Boolean); }
+
 export function renderHome(a, site) {
-  const b = a.business, info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone], ["운영시간", b.hours]].filter(r => r[1]);
+  const b = a.business, tel = telHref(b.phone), hero = a.hero || { headline: a.title, lead: a.description }, nav = navOf(a), u = safeUrl(b.url);
+  const info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone], ["운영시간", b.hours]].filter(r => r[1]);
+  const imgs = a.images || [];
   return head({ title: `${a.title} | ${site.siteName}`, desc: a.description, robots: isIndexable(a, site) ? "index,follow" : "noindex,nofollow", canonical: blogUrl(a, site), ld: homeGraph(a, site), depth: 2 }) + `
-<body>
-${bar(a.title, "index.html", 2)}
-<nav class="gcrumb gwrap" aria-label="현재 위치"><a href="../index.html">${esc(site.siteName)}</a><span>/</span><span>${esc(a.title)}</span></nav>
-<main class="gwrap gart">
-  ${chips(a)}
-  <h1>${esc(a.title)}</h1>
-  <p class="gmeta">${esc(a.description)}</p>
-  ${bizBox(a)}
-  ${figs(a)}
-  ${info.length ? `<section aria-labelledby="g-info"><h2 id="g-info">업체 정보</h2><dl class="ginfo-dl">${info.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl></section>` : ""}
-  <section aria-labelledby="g-posts"><h2 id="g-posts">블로그 글</h2>
-    <ul class="glist">${a.posts.map(p => `<li><a href="${esc(p.slug)}.html"><b>${esc(p.title)}</b><small>${esc(p.description)}</small></a></li>`).join("")}</ul></section>
-  ${(a.sources || []).length ? `<section aria-labelledby="g-src"><h2 id="g-src">출처</h2><ul class="gsrc">${a.sources.map(s => { const u = safeUrl(s.url); return `<li>${u ? `<a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`; }).join("")}</ul></section>` : ""}
+<body class="ablog">
+<header class="anav"><div class="anav-in"><a class="anav-brand" href="#top">${esc(b.name)}</a><nav aria-label="메뉴">${nav.map(n => `<a href="${n[1]}">${esc(n[0])}</a>`).join("")}</nav>${tel ? `<a class="anav-tel" href="${esc(tel)}">${esc(b.phone)}</a>` : ""}</div></header>
+<div class="adisc" id="top"><div class="gwrap">${chips(a)}</div></div>
+<section class="ahero"><div class="gwrap">
+  ${hero.eyebrow || b.region ? `<p class="ahero-k">${esc(hero.eyebrow || b.region)}</p>` : ""}
+  <h1>${esc(hero.headline)}</h1>
+  <p class="ahero-lead">${esc(hero.lead)}</p>
+  <div class="ahero-btns">${tel ? `<a class="abtn main" href="${esc(tel)}">전화 문의 ${esc(b.phone)}</a>` : ""}${(a.services || []).length ? '<a class="abtn" href="#services">서비스 보기</a>' : ""}${nav.some(n => n[1] === "#where") ? '<a class="alink" href="#where">오시는 길</a>' : ""}</div>
+</div></section>
+<main>
+${a.about ? `<section class="asec" id="about"><div class="gwrap agrid${imgs.length ? " has-img" : ""}"><div><h2>${esc(a.about.heading)}</h2>${a.about.paragraphs.map(t => `<p>${esc(t)}</p>`).join("")}${u ? `<p><a class="gbtn" href="${esc(u)}" rel="sponsored nofollow noopener" target="_blank">${esc(b.name)} 업체 안내 바로가기 →</a></p>` : ""}</div>${imgs.length ? `<figure class="aimg"><img src="${esc(imgs[0].src)}" alt="${esc(imgs[0].alt)}" loading="eager" decoding="async">${imgs[0].caption ? `<figcaption>${esc(imgs[0].caption)}</figcaption>` : ""}</figure>` : ""}</div></section>` : ""}
+${(a.services || []).length ? `<section class="asec alt" id="services"><div class="gwrap"><h2>서비스 안내</h2><div class="acards">${a.services.map(v => `<div class="acard"><h3>${esc(v.title)}</h3><p>${esc(v.body)}</p></div>`).join("")}</div></div></section>` : ""}
+${imgs.length > 1 ? `<section class="asec"><div class="gwrap"><div class="abfig">${imgs.slice(1).map(m => `<figure><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div></div></section>` : ""}
+<section class="asec${(a.services || []).length ? "" : " alt"}" id="posts"><div class="gwrap"><h2>블로그 글</h2><ul class="glist">${a.posts.map(p => `<li><a href="${esc(p.slug)}.html"><b>${esc(p.title)}</b><small>${esc(p.description)}</small></a></li>`).join("")}</ul></div></section>
+${(a.faq || []).length ? `<section class="asec alt" id="faq"><div class="gwrap"><h2>자주 묻는 질문</h2>${a.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div></section>` : ""}
+${nav.some(n => n[1] === "#where") ? `<section class="asec" id="where"><div class="gwrap"><h2>오시는 길</h2><dl class="ginfo-dl">${info.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl><p class="gmeta">길 안내와 운영시간 변경은 업체에 전화로 확인하세요.</p></div></section>` : ""}
+${(a.sources || []).length ? `<section class="asec"><div class="gwrap"><h2>출처</h2><ul class="gsrc">${a.sources.map(s => { const x = safeUrl(s.url); return `<li>${x ? `<a href="${esc(x)}" rel="nofollow noopener" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`; }).join("")}</ul></div></section>` : ""}
 </main>
 ${foot(site)}
 </body>

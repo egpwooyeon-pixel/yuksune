@@ -22,7 +22,7 @@ export async function exportAiBlog({ url, key, out, site, dryRun = false, all = 
     if (!a || typeof a !== "object") { skip("글 내용이 없어요"); continue; }
     if (row.blocking > 0) { skip(`차단 항목 ${row.blocking}개가 기록돼 있어요`); continue; }
     if (a.sample) { skip("샘플 글은 내보내지 않아요"); continue; }
-    const errs = [...blog.validate(a, site), ...mod.validateArticle(a)];
+    const errs = [...blog.validate(a, site), ...mod.validateBlog(a)];
     if (errs.length) { skip("글 형식 검증 실패: " + [...new Set(errs)].slice(0, 5).join(", ")); continue; }
     const { issues, blocking } = mod.lintAiBlog(a, row.business || {}, row.source_text || "");
     if (blocking > 0) { skip("내보내기 직전 자동 검사에서 차단 항목이 나왔어요: " + issues.filter(i => i.level === "block").map(i => i.msg).slice(0, 2).join(" / ")); continue; }

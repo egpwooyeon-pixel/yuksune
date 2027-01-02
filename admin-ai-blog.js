@@ -58,13 +58,18 @@ function render(r) {
   note.addEventListener("input", refresh);
   const lint = r.lint || [];
   p.append(
-    el("div", { class: "box-h" }, el("div", {}, el("span", { class: "chip " + r.status, text: STATUS[r.status] || r.status }), el("b", { text: " " + (b.name || "") + " · 초안 #" + r.id }))),
+    el("div", { class: "box-h" }, el("div", {}, el("span", { class: "chip " + r.status, text: STATUS[r.status] || r.status }), el("b", { text: " " + (b.name || "") + " · 블로그 초안 #" + r.id }))),
     el("div", { class: "dr-ro" }, el("div", { text: "업종 " + (a.category || "") + " · 지역 " + (b.region || "—") + " · 주소 " + (b.address || "—") + " · 전화 " + (b.phone || "—") }), el("div", { text: "읽은 주소: " + (r.url || "") }), el("div", { text: "슬러그 " + (a.slug || "") + " · 모델 " + (r.model || "—") })),
     el("h2", { text: "자동 검사" }),
     lint.length ? el("ul", { class: "dr-lint" }, ...lint.map(i => el("li", {}, el("span", { class: "chip " + (i.level === "block" ? "block" : "warn"), text: i.level === "block" ? "차단" : "확인" }), " " + i.msg))) : el("p", { class: "note", text: "자동 검사에서 걸린 항목이 없어요. 그래도 사람이 홈페이지와 사실을 꼭 대조하세요." }),
     el("h2", { text: a.title || "" }), el("p", { class: "note", text: a.description || "" }),
-    ...(a.sections || []).flatMap(s => [el("h3", { text: s.heading }), ...(s.paragraphs || []).map(t => el("p", { text: t }))]),
-    el("h2", { text: "자주 묻는 질문" }), ...(a.faq || []).flatMap(f => [el("p", {}, el("b", { text: "Q. " + f.q })), el("p", { text: "A. " + f.a })]));
+    ...(a.hero ? [el("h3", { text: "첫 화면" }), el("p", {}, el("b", { text: a.hero.headline })), el("p", { text: a.hero.lead })] : []),
+    ...(a.about ? [el("h3", { text: "소개: " + a.about.heading }), ...a.about.paragraphs.map(t => el("p", { text: t }))] : []),
+    ...((a.services || []).length ? [el("h3", { text: "서비스 안내" }), ...a.services.map(v => el("p", {}, el("b", { text: v.title + " " }), v.body))] : []),
+    ...((a.faq || []).length ? [el("h3", { text: "자주 묻는 질문" }), ...a.faq.flatMap(f => [el("p", {}, el("b", { text: "Q. " + f.q })), el("p", { text: "A. " + f.a })])] : []),
+    el("h2", { text: "블로그 글 " + (a.posts || []).length + "편" }),
+    ...(a.posts || []).flatMap(x => [el("h3", { text: x.title }), el("p", { class: "note", text: x.description }), ...(x.sections || []).flatMap(s => [el("h4", { text: s.heading }), ...(s.paragraphs || []).map(t => el("p", { text: t }))]),
+      ...(x.faq || []).flatMap(f => [el("p", {}, el("b", { text: "Q. " + f.q })), el("p", { text: "A. " + f.a })])]));
   if (draft) p.append(el("h2", { text: "검수" }), el("div", { class: "dr-f" }, el("label", { for: "e-note", text: "검수 메모" }), note), el("div", { class: "dr-act" }, approve, reject), msg);
   else p.append(el("div", { class: "dr-ro" }, el("div", { text: (STATUS[r.status] || r.status) + " · " + fmt(r.reviewed_at) }), el("div", { text: "검수 메모: " + (r.review_note || "—") })));
   refresh();
