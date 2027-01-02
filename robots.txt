@@ -7,4 +7,40 @@ Disallow: /register.html
 Disallow: /write.html
 Disallow: /login.html
 
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /my.html
+Disallow: /mypage.html
+Disallow: /register.html
+Disallow: /write.html
+Disallow: /login.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /my.html
+Disallow: /mypage.html
+Disallow: /register.html
+Disallow: /write.html
+Disallow: /login.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /my.html
+Disallow: /mypage.html
+Disallow: /register.html
+Disallow: /write.html
+Disallow: /login.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /my.html
+Disallow: /mypage.html
+Disallow: /register.html
+Disallow: /write.html
+Disallow: /login.html
+
 Sitemap: https://wereview.kr/sitemap.xml

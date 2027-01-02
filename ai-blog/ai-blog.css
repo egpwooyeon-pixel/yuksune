@@ -1,0 +1,5 @@
+/* 업체 소개 글(AI 블로그) 추가 스타일: 기본 모양은 guide/guide.css 를 따릅니다 */
+.abfig{display:grid;gap:14px;margin:18px 0}.abfig figure{margin:0}.abfig img{display:block;width:100%;height:auto;border-radius:12px;background:#f1f2f5}
+.abfig figcaption{font-size:13px;color:#5b6070;margin-top:6px}
+.ginfo-dl{display:grid;gap:0;margin:8px 0}.ginfo-dl>div{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px 0;border-top:1px solid #eceef2}.ginfo-dl dt{color:#5b6070;font-weight:700}.ginfo-dl dd{margin:0}
+.glist a b{display:block;margin-top:6px}.glist a small{color:#5b6070}
