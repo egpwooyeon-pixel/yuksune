@@ -26,6 +26,9 @@
     .ab-note{background:#f7f8fa;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;color:#4a5257;word-break:keep-all}.ab-note li{margin:3px 0}
     .ab-status{border:1px dashed #b8c2d6;border-radius:14px;padding:18px;text-align:center;background:#fbfcff}.ab-status b{display:block;margin-bottom:6px}
     .ab-btn{display:inline-block;margin-top:10px;border:1px solid #1f4dff;color:#1f4dff;border-radius:10px;padding:10px 18px;font-weight:700;text-decoration:none}
+    .ab-tech details{border:1px solid #e5e8ee;border-radius:12px;background:#fff;margin:8px 0;padding:0 16px}.ab-tech summary{cursor:pointer;font-weight:700;padding:14px 0;word-break:keep-all}.ab-tech details[open] summary{border-bottom:1px solid #eef0f4}
+    .ab-tech p,.ab-tech li{color:#3b4252;line-height:1.75;font-size:14px;word-break:keep-all}.ab-tech code{background:#f1f3f8;border-radius:5px;padding:1px 6px;font-size:12.5px;word-break:break-all}
+    .ab-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 4px;font-size:13px}.ab-flow span{background:#eef2ff;color:#1f4dff;border-radius:8px;padding:6px 10px;font-weight:700}.ab-flow i{color:#8a949a;font-style:normal}
   </style>
 </head>
 <body data-page="ai-blog">
@@ -45,6 +48,26 @@
       <div class="ab-card"><b>자주 묻는 질문 · 오시는 길</b><p>검색과 AI 답변이 읽기 쉬운 구조로 정리해요</p></div>
     </div>
     <p style="margin-top:12px"><a class="ab-btn" href="ai-blog/sample-pension/index.html">가상 예시 블로그 보기 →</a></p>
+  </section>
+
+  <section class="ab-sec ab-tech">
+    <h2>AI가 읽기 쉬운 블로그, 이렇게 만들어요</h2>
+    <p style="color:#4a5257;line-height:1.7;word-break:keep-all">AI 검색과 답변 서비스는 웹 페이지를 크롤러로 가져와 본문과 구조 정보를 분석합니다. 우리들 블로그는 이 과정에서 정보가 빠지거나 잘못 읽히지 않도록 다음 기술 조건을 기본으로 갖춥니다.</p>
+    <div class="ab-flow"><span>크롤러 요청</span><i>→</i><span>완성된 HTML 응답</span><i>→</i><span>JSON-LD 파싱</span><i>→</i><span>제목 계층·본문 추출</span><i>→</i><span>질문·답 단위로 분리</span></div>
+    <details open><summary>1. 서버가 보내는 첫 응답에 본문이 모두 들어 있습니다 (정적 HTML)</summary>
+      <p>자바스크립트가 실행된 뒤에야 본문이 그려지는 사이트는, 스크립트를 실행하지 않거나 제한적으로만 실행하는 크롤러에게는 빈 화면처럼 보일 수 있습니다. 우리들 블로그는 배포 전에 모든 페이지를 <b>완성된 HTML 파일</b>로 만들어 두기 때문에, 요청에 대한 첫 응답(HTTP response body)에 제목·소개·서비스·글·질문과 답이 텍스트로 그대로 들어 있습니다. 별도의 렌더링 단계가 필요 없습니다.</p></details>
+    <details><summary>2. 업체와 글의 관계를 기계가 읽는 형식으로 적어 둡니다 (JSON-LD · schema.org)</summary>
+      <p>페이지 안에 <code>application/ld+json</code> 블록을 넣고, 업체 정보(<code>LocalBusiness</code> 계열: 업체명·주소·전화·홈페이지), 블로그(<code>Blog</code>), 각 글(<code>BlogPosting</code>), 질문과 답(<code>FAQPage</code>)을 <code>@graph</code>로 묶어 <code>@id</code>로 서로 연결합니다. 크롤러는 본문을 문장 단위로 추측하지 않고도 "이 글은 어느 업체에 대한 것이고, 누가 언제 냈으며, 어떤 질문에 답하는가"를 구조 데이터로 곧바로 얻습니다. 구조 데이터에는 <b>홈페이지에 실제로 있는 값만</b> 넣고, 없는 전화번호·평점·영업시간은 만들어 넣지 않습니다.</p></details>
+    <details><summary>3. 의미가 드러나는 HTML 구조로 작성합니다 (시맨틱 마크업)</summary>
+      <p>한 페이지에 <code>h1</code> 하나, 그 아래 <code>h2</code>·<code>h3</code> 계층, <code>nav</code>·<code>main</code>·<code>article</code>·<code>section</code> 영역, 이미지는 <code>figure</code>와 <code>alt</code>로 작성합니다. 제목 계층은 본문을 주제별 조각으로 나누는 기준이 되고, 검색·답변 시스템이 긴 페이지에서 필요한 부분만 골라 쓸 때 경계로 쓰입니다.</p></details>
+    <details><summary>4. 사람이 묻는 문장 그대로 "질문 → 답" 단위로 정리합니다</summary>
+      <p>"예약은 어떻게 하나요?", "오시는 길은요?"처럼 실제 질문 형태의 문장과 그 답을 한 쌍으로 배치하고 <code>FAQPage</code> 구조 데이터로 한 번 더 표시합니다. 답변형 서비스는 질문과 근거 문장이 가까이 붙어 있는 글에서 필요한 부분을 잘라 쓰기 쉽습니다. 답은 모두 업체 홈페이지에 적힌 내용에서만 가져옵니다.</p></details>
+    <details><summary>5. 크롤러 접근을 명시합니다 (robots.txt · sitemap.xml · canonical)</summary>
+      <p><code>robots.txt</code>에서 <code>GPTBot</code>, <code>ClaudeBot</code>, <code>PerplexityBot</code>, <code>Google-Extended</code>의 접근을 허용하고(로그인·관리자 경로는 제외), 공개된 블로그의 모든 주소를 <code>sitemap.xml</code>에 자동으로 넣습니다. 페이지마다 <code>canonical</code> 주소를 지정해 같은 글이 여러 주소로 중복 수집되는 것을 막습니다.</p></details>
+    <details><summary>6. 모든 글에서 업체 정보를 같은 표기로 유지합니다</summary>
+      <p>업체명·주소·전화를 블로그 메인과 모든 글, 구조 데이터에 <b>동일한 값</b>으로 넣습니다. 표기가 페이지마다 다르면 같은 업체로 묶이지 않을 수 있는데, 하나의 원본 정보에서 모든 페이지를 만들기 때문에 이 문제가 생기지 않습니다.</p></details>
+    <details><summary>7. 사실만 담도록 자동으로 검사합니다</summary>
+      <p>글은 업체 홈페이지에 적힌 내용만으로 만들고, 없는 숫자·전화번호, 과장·보장 표현, 후기·할인 문구가 들어가면 자동 검사에서 막은 뒤 운영자가 다시 확인합니다. 출처(업체 공식 홈페이지)도 페이지에 표시합니다. 잘못된 정보가 AI 답변으로 다시 퍼지는 일을 줄이기 위한 장치입니다.</p></details>
   </section>
 
   <section class="ab-sec">
