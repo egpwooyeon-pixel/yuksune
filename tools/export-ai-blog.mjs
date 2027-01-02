@@ -54,7 +54,7 @@ async function main() {
   if (rep.same.length) console.log(`이미 같은 내용이라 건너뜀 ${rep.same.length}개`);
   for (const s of rep.skipped) console.log(`건너뜀 #${s.id}: ${s.reason}`);
   for (const w of rep.warnings) console.log(`주의 ${w}`);
-  if (has("--build") && !has("--dry-run")) { const r = blog.build(); console.log(`페이지 만들기: 글 ${r.count}개 → ${r.out}`); }
+  if (has("--build") && !has("--dry-run")) { const r = blog.build(undefined, undefined, { llms: path.join(root, "llms.txt") }); console.log(`페이지 만들기: 글 ${r.count}개 → ${r.out}`); }
   else if (rep.written.length && !has("--dry-run")) console.log("다음: node tools/build-ai-blog.mjs 로 페이지를 만들고, git diff 로 확인한 뒤 커밋하세요.");
   process.exit(rep.skipped.length ? 1 : 0);
 }

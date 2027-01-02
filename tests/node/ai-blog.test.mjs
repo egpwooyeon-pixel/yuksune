@@ -1,4 +1,4 @@
-import { validate, homeGraph, postGraph, renderHome, renderPost, renderIndex, build, imageOk, CATEGORIES } from '../../tools/build-ai-blog.mjs';
+import { renderLlms, LLMS_MARK, validate, homeGraph, postGraph, renderHome, renderPost, renderIndex, build, imageOk, CATEGORIES } from '../../tools/build-ai-blog.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 let fails = 0, pass = 0;
@@ -79,5 +79,19 @@ await t('build: 글·블로그를 지우면 낡은 생성 페이지만 지움(�
   const r = build(mkSrc(SITE, [blog({ posts: [post()] })]), out);
   for (const f of ['good-stay/visit.html', 'old-one/index.html', 'old-one/intro.html']) { assert.ok(r.removed.includes(path.join(...f.split('/'))), f); assert.ok(!fs.existsSync(path.join(out, f)), f); }
   assert.ok(fs.existsSync(path.join(out, 'good-stay/mine.html')) && fs.existsSync(path.join(out, 'good-stay/intro.html')));
+});
+await t('llms.txt: 공개된 비예시 블로그만, 제목·설명·주소 그대로', () => {
+  const src = mkSrc(SITE, [blog(), blog({ slug: 'sample-one', sample: true })]), out = tmp(), f = path.join(tmp(), 'llms.txt'); build(src, out, { llms: f });
+  const x = fs.readFileSync(f, 'utf8'); assert.ok(x.startsWith(LLMS_MARK) && x.includes('# 업체 소개') && x.includes('(https://wereview.kr/ai-blog/good-stay/)') && x.includes('(https://wereview.kr/ai-blog/good-stay/visit.html)') && x.includes('광고성'));
+  assert.ok(!x.includes('sample-one')); assert.ok(x.includes('## 좋은숙소 (강릉)'));
+});
+await t('llms.txt: 공개 전에는 만들지 않고, 이 생성기가 만든 것만 지움(직접 쓴 파일은 유지)', () => {
+  const d = tmp(), f = path.join(d, 'llms.txt'); build(mkSrc({ ...SITE, indexable: false }, [blog()]), tmp(), { llms: f }); assert.ok(!fs.existsSync(f));
+  fs.writeFileSync(f, '# 직접 쓴 파일'); build(mkSrc({ ...SITE, indexable: false }, [blog()]), tmp(), { llms: f }); assert.ok(fs.existsSync(f));
+  build(mkSrc(SITE, [blog()]), tmp(), { llms: f }); assert.ok(fs.readFileSync(f, 'utf8').includes(LLMS_MARK));
+  build(mkSrc({ ...SITE, indexable: false }, [blog()]), tmp(), { llms: f }); assert.ok(!fs.existsSync(f));
+});
+await t('llms.txt: 제목의 대괄호·줄바꿈이 링크 형식을 깨지 않음', () => {
+  const x = renderLlms([blog({ title: '제목 [x](http://evil) 끝', description: '줄\n바꿈 설명입니다 설명' })], SITE); assert.ok(!x.includes('[x]') && !x.includes('\n바꿈'));
 });
 console.log(`\n${pass} pass, ${fails} fail`); process.exit(fails ? 1 : 0);
