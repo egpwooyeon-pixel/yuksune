@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// 업체 소개 글(AI 블로그) 정적 페이지 생성기: content/ai-blog/*.json → ai-blog/<업종>/<slug>.html (+ index.html, sitemap.xml)
+// 업체 블로그(AI 블로그) 정적 페이지 생성기: content/ai-blog/<블로그>.json(업체 1곳 = 블로그 1개 + 글 여러 편)
+//   → ai-blog/<블로그>/index.html(블로그 메인) + ai-blog/<블로그>/<글>.html + ai-blog/index.html(블로그 목록) + sitemap.xml
 //   사용: node tools/build-ai-blog.mjs        (옵션: --src <글 폴더> --out <출력 폴더>)
-// tools/build-guides.mjs 와 같은 원칙을 따르되, 업종 폴더 경로와 업체(LocalBusiness)·글(BlogPosting)·FAQ 구조화 데이터(@graph)를 넣어요.
+// tools/build-guides.mjs 와 같은 원칙을 따르되, 업체(LocalBusiness)·블로그(Blog)·글(BlogPosting)·FAQ 구조화 데이터(@graph)를 넣어요.
 // 지켜야 할 것
 //  · 글의 모든 문구는 HTML 이스케이프해서 넣고, 링크는 http/https 만 허용해요. 이미지는 허용된 호스트(_site.json 의 imageHosts)의 https 주소만 받아요.
 //  · 구조화 데이터(JSON-LD)에는 **글 데이터에 들어 있는 값만** 써요. 없는 전화번호·주소·영업시간·평점을 만들지 않아요.
@@ -38,7 +39,7 @@ export function validate(a, site = {}) {
   const e = [], str = (v, min, max) => typeof v === "string" && v.trim().length >= min && v.length <= max;
   if (!/^[a-z0-9][a-z0-9-]{2,80}$/.test(a.slug || "")) e.push("slug 은 영문 소문자·숫자·하이픈 3~81자");
   if (!CATEGORIES[a.category]) e.push("category 는 " + Object.keys(CATEGORIES).join(", ") + " 중 하나");
-  if (!str(a.title, 5, 100)) e.push("title 은 5~100자");
+  if (!str(a.title, 5, 100)) e.push("title(블로그 이름)은 5~100자");
   if (!str(a.description, 10, 160)) e.push("description 은 10~160자");
   if (!DATE.test(a.publishedAt || "")) e.push("publishedAt 은 YYYY-MM-DD");
   if (a.updatedAt && !DATE.test(a.updatedAt)) e.push("updatedAt 은 YYYY-MM-DD");
@@ -49,9 +50,22 @@ export function validate(a, site = {}) {
     if (b.phone && !/^[0-9+\-() ]{7,20}$/.test(b.phone)) e.push("business.phone 은 숫자·하이픈 7~20자");
     for (const k of ["region", "address", "hours", "summary"]) if (b[k] != null && !str(b[k], 1, 300)) e.push(`business.${k} 는 1~300자`);
   }
-  if (!Array.isArray(a.sections) || !a.sections.length) e.push("sections 1개 이상");
-  else a.sections.forEach((s, i) => { if (!str(s && s.heading, 2, 80) || !Array.isArray(s.paragraphs) || !s.paragraphs.length || s.paragraphs.some(p => !str(p, 1, 2000))) e.push(`sections[${i}] 는 heading 과 paragraphs(1~2000자) 필요`); });
-  (a.faq || []).forEach((f, i) => { if (!str(f && f.q, 2, 200) || !str(f && f.a, 2, 1500)) e.push(`faq[${i}] 는 q, a 필요`); });
+  if (!Array.isArray(a.posts) || !a.posts.length) e.push("posts 1개 이상");
+  else {
+    if (a.posts.length > 8) e.push("posts 는 8편까지");
+    const seen = new Set();
+    a.posts.forEach((p, i) => {
+      const w = `posts[${i}]`;
+      if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test((p && p.slug) || "") || (p.slug === "index")) e.push(`${w}.slug 은 영문 소문자·숫자·하이픈 2~61자(index 제외)`);
+      else if (seen.has(p.slug)) e.push(`${w}.slug 중복`); else seen.add(p.slug);
+      if (!str(p && p.title, 5, 100)) e.push(`${w}.title 은 5~100자`);
+      if (!str(p && p.description, 10, 160)) e.push(`${w}.description 은 10~160자`);
+      if (p && p.publishedAt && !DATE.test(p.publishedAt)) e.push(`${w}.publishedAt 은 YYYY-MM-DD`);
+      if (!Array.isArray(p && p.sections) || !p.sections.length) e.push(`${w}.sections 1개 이상`);
+      else p.sections.forEach((s, j) => { if (!str(s && s.heading, 2, 80) || !Array.isArray(s.paragraphs) || !s.paragraphs.length || s.paragraphs.some(x => !str(x, 1, 2000))) e.push(`${w}.sections[${j}] 는 heading 과 paragraphs(1~2000자) 필요`); });
+      ((p && p.faq) || []).forEach((f, j) => { if (!str(f && f.q, 2, 200) || !str(f && f.a, 2, 1500)) e.push(`${w}.faq[${j}] 는 q, a 필요`); });
+    });
+  }
   (a.images || []).forEach((m, i) => {
     if (!m || !imageOk(m.src, site.imageHosts)) e.push(`images[${i}].src 는 허용된 호스트(${(site.imageHosts || []).join(", ") || "없음"})의 https 주소`);
     if (!str(m && m.alt, 2, 120)) e.push(`images[${i}].alt 는 2~120자`);
@@ -62,23 +76,40 @@ export function validate(a, site = {}) {
   return e;
 }
 
-const pageUrl = (a, site) => site.baseUrl ? `${site.baseUrl.replace(/\/$/, "")}/${a.category}/${a.slug}.html` : "";
+const base = site => (site.baseUrl || "").replace(/\/$/, "");
+const blogUrl = (a, site) => site.baseUrl ? `${base(site)}/${a.slug}/` : "";
+const postUrl = (a, p, site) => site.baseUrl ? `${base(site)}/${a.slug}/${p.slug}.html` : "";
+const isIndexable = (a, site) => !!(site.indexable && site.baseUrl && !a.sample);
 
-export function graph(a, site) {
-  const b = a.business, url = pageUrl(a, site), cat = CATEGORIES[a.category], id = url ? url : `#${a.slug}`;
-  const imgs = (a.images || []).map(m => m.src);
+function bizNode(a, site, id) {
+  const b = a.business, cat = CATEGORIES[a.category], imgs = (a.images || []).map(m => m.src);
   const biz = { "@type": cat.type, "@id": id + "#business", name: b.name };
   if (b.summary) biz.description = b.summary;
   if (safeUrl(b.url)) biz.url = safeUrl(b.url);
   if (b.phone) biz.telephone = b.phone;
   if (b.address || b.region) biz.address = { "@type": "PostalAddress", addressCountry: "KR", ...(b.address ? { streetAddress: b.address } : {}), ...(b.region ? { addressLocality: b.region } : {}) };
   if (imgs.length) biz.image = imgs;
-  const post = { "@type": "BlogPosting", "@id": id + "#article", headline: a.title, description: a.description, datePublished: a.publishedAt, dateModified: a.updatedAt || a.publishedAt, inLanguage: "ko-KR",
-    author: { "@type": "Organization", name: "우리들체험단" }, about: { "@id": id + "#business" } };
-  if (url) post.mainEntityOfPage = url;
+  return biz;
+}
+const idOf = (a, site) => blogUrl(a, site) || `#${a.slug}`;
+
+// 블로그 메인: 업체(LocalBusiness) + 블로그(Blog). 글 데이터에 있는 값만 써요.
+export function homeGraph(a, site) {
+  const id = idOf(a, site), url = blogUrl(a, site);
+  const blog = { "@type": "Blog", "@id": id + "#blog", name: a.title, description: a.description, inLanguage: "ko-KR", about: { "@id": id + "#business" }, publisher: { "@type": "Organization", name: "우리들체험단" },
+    blogPost: a.posts.map(p => ({ "@type": "BlogPosting", "@id": (postUrl(a, p, site) || `#${a.slug}-${p.slug}`) + "#article", headline: p.title, ...(postUrl(a, p, site) ? { url: postUrl(a, p, site) } : {}) })) };
+  if (url) blog.url = url;
+  return { "@context": "https://schema.org", "@graph": [bizNode(a, site, id), blog] };
+}
+// 글 페이지: 글(BlogPosting, 블로그에 속함) + 업체 + FAQ
+export function postGraph(a, p, site) {
+  const id = idOf(a, site), pid = postUrl(a, p, site) || `#${a.slug}-${p.slug}`, imgs = (a.images || []).map(m => m.src);
+  const post = { "@type": "BlogPosting", "@id": pid + "#article", headline: p.title, description: p.description, datePublished: p.publishedAt || a.publishedAt, dateModified: p.updatedAt || a.updatedAt || p.publishedAt || a.publishedAt, inLanguage: "ko-KR",
+    author: { "@type": "Organization", name: "우리들체험단" }, isPartOf: { "@id": id + "#blog" }, about: { "@id": id + "#business" } };
+  if (postUrl(a, p, site)) post.mainEntityOfPage = postUrl(a, p, site);
   if (imgs.length) post.image = imgs;
-  const g = [biz, post];
-  if ((a.faq || []).length) g.push({ "@type": "FAQPage", "@id": id + "#faq", mainEntity: a.faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
+  const g = [bizNode(a, site, id), { "@type": "Blog", "@id": id + "#blog", name: a.title, ...(blogUrl(a, site) ? { url: blogUrl(a, site) } : {}) }, post];
+  if ((p.faq || []).length) g.push({ "@type": "FAQPage", "@id": pid + "#faq", mainEntity: p.faq.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
   return { "@context": "https://schema.org", "@graph": g };
 }
 
@@ -101,35 +132,51 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n` : ""}<meta pro
 <link rel="stylesheet" href="${up}ai-blog/ai-blog.css">
 ${ld ? `<script type="application/ld+json">${jsonLd(ld)}</script>\n` : ""}</head>`;
 };
-const bar = (site, depth) => `<header class="gbar"><div class="gbar-in"><a class="gbrand" href="${"../".repeat(depth)}campaigns.html"><span>${esc(site.siteName)}</span></a></div></header>`;
+const bar = (name, href, depth) => `<header class="gbar"><div class="gbar-in"><a class="gbrand" href="${href}"><span>${esc(name)}</span></a></div></header>`;
 const foot = site => `<footer class="gfoot"><div class="gwrap"><p>${esc(site.disclosure || "")}</p><p>예약·가격·운영 정보는 업체의 최신 안내에서 확인하세요.</p></div></footer>`;
+const chips = (a, extra = "") => `<div class="gchips"><span class="gchip ad">광고</span><span class="gchip">${esc(CATEGORIES[a.category].label)}</span><span class="gchip">AI 정리 · 운영자 검수</span>${a.sample ? '<span class="gchip sample">예시 · 가상 업체</span>' : ""}${extra}</div>`;
+const bizBox = a => { const b = a.business, u = safeUrl(b.url); return `<aside class="gbiz" aria-label="소개 업체"><p class="gbiz-k">이 블로그가 소개하는 업체</p><p class="gbiz-n">${esc(b.name)}</p>${b.summary ? `<p class="gbiz-s">${esc(b.summary)}</p>` : ""}${u ? `<a class="gbtn" href="${esc(u)}" rel="sponsored nofollow noopener" target="_blank">${esc(b.name)} 업체 안내 바로가기 →</a>` : ""}</aside>`; };
+const figs = a => (a.images || []).length ? `<div class="abfig">${a.images.map((m, i) => `<figure><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="${i ? "lazy" : "eager"}" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : "";
 
-export function renderArticle(a, site) {
-  const b = a.business, cat = CATEGORIES[a.category], indexable = site.indexable && site.baseUrl && !a.sample;
-  const robots = indexable ? "index,follow" : "noindex,nofollow", canonical = pageUrl(a, site);
-  const bUrl = safeUrl(b.url);
-  const info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone], ["운영시간", b.hours]].filter(r => r[1]);
-  return head({ title: `${a.title} | ${site.siteName}`, desc: a.description, robots, canonical, ld: graph(a, site), depth: 2 }) + `
+export function renderHome(a, site) {
+  const b = a.business, info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone], ["운영시간", b.hours]].filter(r => r[1]);
+  return head({ title: `${a.title} | ${site.siteName}`, desc: a.description, robots: isIndexable(a, site) ? "index,follow" : "noindex,nofollow", canonical: blogUrl(a, site), ld: homeGraph(a, site), depth: 2 }) + `
 <body>
-${bar(site, 2)}
-<nav class="gcrumb gwrap" aria-label="현재 위치"><a href="../index.html">업체 소개</a><span>/</span><span>${esc(cat.label)}</span></nav>
+${bar(a.title, "index.html", 2)}
+<nav class="gcrumb gwrap" aria-label="현재 위치"><a href="../index.html">${esc(site.siteName)}</a><span>/</span><span>${esc(a.title)}</span></nav>
 <main class="gwrap gart">
-  <article>
-    <div class="gchips"><span class="gchip ad">광고</span><span class="gchip">${esc(cat.label)}</span><span class="gchip">AI 정리 · 운영자 검수</span>${a.sample ? '<span class="gchip sample">예시 글 · 가상 업체</span>' : ""}</div>
-    <h1>${esc(a.title)}</h1>
-    <p class="gmeta">발행 ${esc(a.publishedAt)} · 갱신 ${esc(a.updatedAt || a.publishedAt)} · 제공 업체 ${esc(b.name)}</p>
-    <aside class="gbiz" aria-label="소개 업체">
-      <p class="gbiz-k">이 글에서 소개하는 업체</p><p class="gbiz-n">${esc(b.name)}</p>
-      ${b.summary ? `<p class="gbiz-s">${esc(b.summary)}</p>` : ""}
-      ${bUrl ? `<a class="gbtn" href="${esc(bUrl)}" rel="sponsored nofollow noopener" target="_blank">${esc(b.name)} 업체 안내 바로가기 →</a>` : ""}
-    </aside>
-    ${(a.images || []).length ? `<div class="abfig">${a.images.map((m, i) => `<figure><img src="${esc(m.src)}" alt="${esc(m.alt)}" loading="${i ? "lazy" : "eager"}" decoding="async">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : ""}
-    ${info.length ? `<section aria-labelledby="g-info"><h2 id="g-info">업체 정보</h2><dl class="ginfo-dl">${info.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl></section>` : ""}
-    ${a.sections.map(s => `<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(p => `<p>${esc(p)}</p>`).join("")}</section>`).join("\n    ")}
-    ${(a.faq || []).length ? `<section aria-labelledby="g-faq"><h2 id="g-faq">자주 묻는 질문</h2>${a.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</section>` : ""}
-    ${(a.sources || []).length ? `<section aria-labelledby="g-src"><h2 id="g-src">출처</h2><ul class="gsrc">${a.sources.map(s => { const u = safeUrl(s.url); return `<li>${u ? `<a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`; }).join("")}</ul></section>` : ""}
-  </article>
+  ${chips(a)}
+  <h1>${esc(a.title)}</h1>
+  <p class="gmeta">${esc(a.description)}</p>
+  ${bizBox(a)}
+  ${figs(a)}
+  ${info.length ? `<section aria-labelledby="g-info"><h2 id="g-info">업체 정보</h2><dl class="ginfo-dl">${info.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl></section>` : ""}
+  <section aria-labelledby="g-posts"><h2 id="g-posts">블로그 글</h2>
+    <ul class="glist">${a.posts.map(p => `<li><a href="${esc(p.slug)}.html"><b>${esc(p.title)}</b><small>${esc(p.description)}</small></a></li>`).join("")}</ul></section>
+  ${(a.sources || []).length ? `<section aria-labelledby="g-src"><h2 id="g-src">출처</h2><ul class="gsrc">${a.sources.map(s => { const u = safeUrl(s.url); return `<li>${u ? `<a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(s.label)}</a>` : esc(s.label)}</li>`; }).join("")}</ul></section>` : ""}
 </main>
+${foot(site)}
+</body>
+</html>
+`;
+}
+
+export function renderPost(a, p, site) {
+  const others = a.posts.filter(x => x.slug !== p.slug);
+  return head({ title: `${p.title} | ${a.title}`, desc: p.description, robots: isIndexable(a, site) ? "index,follow" : "noindex,nofollow", canonical: postUrl(a, p, site), ld: postGraph(a, p, site), depth: 2 }) + `
+<body>
+${bar(a.title, "index.html", 2)}
+<nav class="gcrumb gwrap" aria-label="현재 위치"><a href="../index.html">${esc(site.siteName)}</a><span>/</span><a href="index.html">${esc(a.title)}</a><span>/</span><span>${esc(p.title)}</span></nav>
+<main class="gwrap gart"><article>
+  ${chips(a)}
+  <h1>${esc(p.title)}</h1>
+  <p class="gmeta">발행 ${esc(p.publishedAt || a.publishedAt)} · 갱신 ${esc(p.updatedAt || a.updatedAt || p.publishedAt || a.publishedAt)} · 제공 업체 ${esc(a.business.name)}</p>
+  ${bizBox(a)}
+  ${p.sections.map(s => `<section><h2>${esc(s.heading)}</h2>${s.paragraphs.map(t => `<p>${esc(t)}</p>`).join("")}</section>`).join("\n  ")}
+  ${(p.faq || []).length ? `<section aria-labelledby="g-faq"><h2 id="g-faq">자주 묻는 질문</h2>${p.faq.map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</section>` : ""}
+  ${others.length ? `<section aria-labelledby="g-more"><h2 id="g-more">이 블로그의 다른 글</h2><ul class="glist">${others.map(x => `<li><a href="${esc(x.slug)}.html"><b>${esc(x.title)}</b><small>${esc(x.description)}</small></a></li>`).join("")}</ul></section>` : ""}
+  <p><a href="index.html">← ${esc(a.title)} 메인으로</a></p>
+</article></main>
 ${foot(site)}
 </body>
 </html>
@@ -138,12 +185,12 @@ ${foot(site)}
 
 export function renderIndex(list, site) {
   const robots = (!site.indexable || !site.baseUrl) ? "noindex,nofollow" : "index,follow";
-  return head({ title: site.siteName, desc: `${site.siteName}: 업체가 제공한 정보를 정리한 소개 글 모음`, robots, canonical: "", ld: null, depth: 1 }) + `
+  return head({ title: site.siteName, desc: `${site.siteName}: 업체가 제공한 정보를 정리한 업체 블로그 모음`, robots, canonical: "", ld: null, depth: 1 }) + `
 <body>
-${bar(site, 1)}
+${bar(site.siteName, "index.html", 1)}
 <main class="gwrap gart">
   <h1>${esc(site.siteName)}</h1>
-  <ul class="glist">${list.map(a => `<li><a href="${esc(a.category)}/${esc(a.slug)}.html"><span class="gchips"><span class="gchip ad">광고</span><span class="gchip">${esc(CATEGORIES[a.category].label)}</span>${a.sample ? '<span class="gchip sample">예시 글</span>' : ""}</span><b>${esc(a.title)}</b><small>${esc(a.business.name)} · ${esc(a.publishedAt)}</small></a></li>`).join("")}</ul>
+  <ul class="glist">${list.map(a => `<li><a href="${esc(a.slug)}/index.html"><span class="gchips"><span class="gchip ad">광고</span><span class="gchip">${esc(CATEGORIES[a.category].label)}</span>${a.sample ? '<span class="gchip sample">예시</span>' : ""}</span><b>${esc(a.title)}</b><small>${esc(a.business.name)} · 글 ${a.posts.length}편</small></a></li>`).join("")}</ul>
 </main>
 ${foot(site)}
 </body>
@@ -152,7 +199,8 @@ ${foot(site)}
 }
 
 export function renderSitemap(list, site) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map(a => `  <url><loc>${esc(pageUrl(a, site))}</loc><lastmod>${esc(a.updatedAt || a.publishedAt)}</lastmod></url>`).join("\n")}\n</urlset>\n`;
+  const rows = list.flatMap(a => [[blogUrl(a, site), a.updatedAt || a.publishedAt], ...a.posts.map(p => [postUrl(a, p, site), p.updatedAt || a.updatedAt || p.publishedAt || a.publishedAt])]);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.map(r => `  <url><loc>${esc(r[0])}</loc><lastmod>${esc(r[1])}</lastmod></url>`).join("\n")}\n</urlset>\n`;
 }
 
 export function build(src = SRC, out = OUT) {
@@ -161,15 +209,16 @@ export function build(src = SRC, out = OUT) {
   const arts = [], errors = [], seen = new Set();
   for (const f of files) {
     let a; try { a = JSON.parse(fs.readFileSync(path.join(src, f), "utf8")); } catch (e) { errors.push(`${f}: JSON 형식 오류`); continue; }
-    const v = validate(a, site), key = a.category + "/" + a.slug; if (seen.has(key)) v.push("같은 업종에 slug 중복"); seen.add(key);
+    const v = validate(a, site); if (seen.has(a.slug)) v.push("블로그 slug 중복"); seen.add(a.slug);
     if (v.length) errors.push(...v.map(x => `${f}: ${x}`)); else arts.push(a);
   }
   if (errors.length) { const err = new Error("검증 실패:\n - " + errors.join("\n - ")); err.errors = errors; throw err; }
   arts.sort((x, y) => y.publishedAt.localeCompare(x.publishedAt));
   const written = new Set();
   for (const a of arts) {
-    const dir = path.join(out, a.category); fs.mkdirSync(dir, { recursive: true });
-    const fp = path.join(dir, a.slug + ".html"); fs.writeFileSync(fp, renderArticle(a, site)); written.add(path.resolve(fp));
+    const dir = path.join(out, a.slug); fs.mkdirSync(dir, { recursive: true });
+    const w = (name, html) => { const fp = path.join(dir, name); fs.writeFileSync(fp, html); written.add(path.resolve(fp)); };
+    w("index.html", renderHome(a, site)); for (const p of a.posts) w(p.slug + ".html", renderPost(a, p, site));
   }
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "index.html"), renderIndex(arts, site)); written.add(path.resolve(path.join(out, "index.html")));
