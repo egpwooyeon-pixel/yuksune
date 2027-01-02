@@ -13,6 +13,7 @@ const MSG = {
   forbidden: "운영자만 쓸 수 있어요.", bad_url: "주소는 http:// 또는 https:// 로 시작하는 홈페이지 주소여야 해요.", blocked_url: "이 주소는 읽을 수 없어요. 공개된 홈페이지 주소를 넣어 주세요.",
   unsupported_naver: "네이버 플레이스·지도 주소는 지원하지 않아요. 업체 홈페이지 주소를 넣어 주세요.", unsupported_industry: "의료·법률·금융 등 광고 규제 업종은 만들지 않아요.",
   bad_place_phone: "플레이스 전화 형식이 맞지 않아요.", bad_kakao: "카카오톡 주소는 https://pf.kakao.com/… 또는 https://open.kakao.com/… 형식이어야 해요.", bad_booking: "네이버 예약 주소는 https://booking.naver.com/… 형식이어야 해요.", place_too_long: "플레이스 정보가 너무 길어요.", bad_place: "플레이스 정보 형식이 맞지 않아요.",
+  need_source: "홈페이지 주소를 넣거나, 플레이스 정보(업체명과 80자 이상의 소개 글)를 넣어 주세요.", bad_place_url: "플레이스 주소는 https://map.naver.com/… 또는 https://naver.me/… 형식이어야 해요.",
   not_html: "웹 페이지가 아니에요.", too_large: "페이지가 너무 커서 읽지 못했어요.", fetch_failed: "홈페이지를 읽지 못했어요. 주소를 확인하거나 잠시 후 다시 시도해 주세요.",
   nothing_found: "페이지에서 업체 이름이나 주소를 찾지 못했어요.", too_little_text: "페이지에 글이 너무 적어 소개 글을 쓸 수 없어요.",
   rate_limited: "한 시간에 만들 수 있는 수를 넘었어요. 잠시 뒤에 다시 해 주세요.", not_configured: "Gemini 키가 서버에 설정되지 않았어요.", auth_failed: "Gemini 키가 거부됐어요.",
@@ -79,10 +80,10 @@ function render(r) {
 async function generate() {
   const msg = $("g-msg"), go = $("g-go"); msg.className = "dr-msg";
   const url = $("g-url").value.trim();
-  if (!/^https?:\/\//i.test(url)) { msg.className = "dr-msg err"; msg.textContent = MSG.bad_url; return; }
+  if (url && !/^https?:\/\//i.test(url)) { msg.className = "dr-msg err"; msg.textContent = MSG.bad_url; return; }
   go.disabled = true; msg.textContent = "홈페이지를 읽고 AI가 글을 쓰는 중이에요. 최대 1분쯤 걸려요…";
-  const v = id => $(id).value.trim(), place = { text: v("p-text"), phone: v("p-phone"), address: v("p-addr"), hours: v("p-hours"), kakao: v("p-kakao"), booking: v("p-book") };
-  const body = { url }; if (Object.values(place).some(Boolean)) body.place = place;
+  const v = id => $(id).value.trim(), place = { name: v("p-name"), url: v("p-url"), text: v("p-text"), phone: v("p-phone"), address: v("p-addr"), hours: v("p-hours"), kakao: v("p-kakao"), booking: v("p-book") };
+  const body = {}; if (url) body.url = url; if (Object.values(place).some(Boolean)) body.place = place;
   const { data, error } = await sb.functions.invoke("ai-blog-generate", { body });
   go.disabled = false;
   if (error) { msg.className = "dr-msg err"; msg.textContent = errText(await fnError(error)); return; }

@@ -359,7 +359,7 @@ export function assembleBlog(model, rb) {
   const about = m.about && clean(m.about.heading, 80).length >= 2 && arr(m.about.paragraphs).map(x => clean(x, 1500)).filter(Boolean).length ? { heading: clean(m.about.heading, 80), paragraphs: arr(m.about.paragraphs).slice(0, 3).map(x => clean(x, 1500)).filter(Boolean) } : null;
   const services = arr(m.services).slice(0, 6).map(v => ({ title: clean(v && v.title, 40), body: clean(v && v.body, 500) })).filter(v => v.title.length >= 2 && v.body.length >= 5);
   const out = { slug: makeSlug(), sample: false, title: clean(m.title, 100), description: clean(m.description, 160), category: CATEGORIES.includes(m.category) ? m.category : "etc",
-    publishedAt: t, updatedAt: t, business: biz, posts, faq: qas(m.faq, 6), sources: [{ label: "업체 공식 홈페이지", url: b.url }] };
+    publishedAt: t, updatedAt: t, business: biz, posts, faq: qas(m.faq, 6), sources: [...(b.url ? [{ label: "업체 공식 홈페이지", url: b.url }] : []), ...(rb.placeUrl ? [{ label: "네이버 플레이스(운영자 확인)", url: rb.placeUrl }] : [])] };
   if (hero) out.hero = hero; if (about) out.about = about; if (services.length) out.services = services;
   return out;
 }
@@ -390,10 +390,13 @@ export function lintAiBlog(article, business, sourceText) {
 
 // 운영자가 네이버 플레이스에서 직접 뽑아 붙여넣는 정보(선택). 서버는 네이버를 읽지 않으므로 이 값은 운영자가 책임지고 확인한 값이에요.
 //  · 홈페이지에서 읽은 값보다 우선하고, 링크는 정해 둔 서비스 주소만 받아요. 글감 텍스트(text)는 "믿을 수 없는 글"과 같은 구역에 넣어요.
+const PLACE_URL_RE = /^https:\/\/(m\.place|place|map|m\.map|pcmap)\.naver\.com\/[A-Za-z0-9_\-\/?=&.%]*$|^https:\/\/naver\.me\/[A-Za-z0-9]+$/;   // 표시용 출처 링크(서버는 이 주소로 접속하지 않아요)
 export function parsePlace(raw) {
   if (raw == null) return { place: null };
   if (typeof raw !== "object" || Array.isArray(raw)) return { error: "bad_place" };
   const p = {}, str = (v, max) => clean(v, max);
+  const name = str(raw.name, 61); if (name.length > 60) return { error: "place_too_long" }; if (name) p.name = name;
+  const purl = str(raw.url, 300); if (purl) { if (!PLACE_URL_RE.test(purl)) return { error: "bad_place_url" }; p.url = purl; }
   const text = str(raw.text, 3001); if (text.length > 3000) return { error: "place_too_long" }; if (text) p.text = text;
   const phone = str(raw.phone, 30); if (phone) { if (!/^[0-9+\-() ]{7,20}$/.test(phone)) return { error: "bad_place_phone" }; p.phone = phone; }
   const address = str(raw.address, 121); if (address.length > 120) return { error: "place_too_long" }; if (address) p.address = address;
@@ -402,13 +405,18 @@ export function parsePlace(raw) {
   const booking = str(raw.booking, 300); if (booking) { if (!BOOKING_RE.test(booking)) return { error: "bad_booking" }; p.booking = booking; }
   return { place: Object.keys(p).length ? p : null };
 }
+// 홈페이지가 없을 때: 운영자가 넣은 플레이스 정보만으로 업체 정보를 만들어요(업체명과 충분한 글이 있어야 해요)
+export function placeOnly(place) {
+  if (!place || !place.name || (place.text || "").length < 80) return null;
+  return { business: { name: place.name, summary: "" }, sourceText: "", unsupported: false };
+}
 export function applyPlace(rb, place) {
   if (!place) return rb;
   const b = { ...rb.business };
-  for (const k of ["phone", "address", "hours", "kakao", "booking"]) if (place[k]) b[k] = place[k];
+  for (const k of ["name", "phone", "address", "hours", "kakao", "booking"]) if (place[k]) b[k] = place[k];
   if (place.address && !b.region) b.region = regionOf(place.address);
   const sourceText = (place.text ? "[플레이스 정보]\n" + place.text + "\n\n[홈페이지]\n" : "") + rb.sourceText;
-  return { ...rb, business: b, sourceText: sourceText.slice(0, SOURCE_MAX + 3100), unsupported: rb.unsupported || UNSUPPORTED.test([place.text, place.address].join(" ")) };
+  return { ...rb, placeUrl: place.url || "", business: b, sourceText: sourceText.slice(0, SOURCE_MAX + 3100), unsupported: rb.unsupported || UNSUPPORTED.test([place.text, place.address].join(" ")) };
 }
 
 // ---------- 요청 처리 ----------
@@ -418,17 +426,22 @@ export async function handle(req, deps) {
   const adminId = await deps.adminId(req.headers.get("authorization") || "");
   if (!adminId) return json({ error: "forbidden" }, 403);
   const body = await req.json().catch(() => ({}));
-  let u; try { u = checkUrl(body && body.url); } catch (e) { return json({ error: e.message }, 400); }
-  if (isNaverHost(u.hostname)) return json({ error: "unsupported_naver" }, 422);
+  const hasUrl = !!(body && typeof body.url === "string" && body.url.trim());
+  let u = null;
+  if (hasUrl) { try { u = checkUrl(body.url); } catch (e) { return json({ error: e.message }, 400); } if (isNaverHost(u.hostname)) return json({ error: "unsupported_naver" }, 422); }
   const pp = parsePlace(body && body.place); if (pp.error) return json({ error: pp.error }, 400);
+  if (!u && !placeOnly(pp.place)) return json({ error: "need_source" }, 400);                    // 홈페이지가 없으면 플레이스 업체명과 소개 글(80자 이상)이 꼭 필요해요
   const { apiKey, models, limit } = deps.config();
   if (!apiKey) return json({ error: "not_configured" }, 503);
   if ((await deps.recentCount(adminId)) >= limit) return json({ error: "rate_limited" }, 429);      // 페이지를 읽기 전에 한도 확인
-  let page;
-  try { page = await deps.fetchPage(u.toString()); }
-  catch (e) { const c = e instanceof PrefillErr ? e.message : "fetch_failed"; return json({ error: c }, ["blocked_url", "not_html", "too_large"].includes(c) ? 422 : 502); }
-  const rb0 = readBusiness(page.html, page.finalUrl);
-  if (!rb0) return json({ error: "nothing_found" }, 422);
+  let page = null, rb0;
+  if (u) {
+    try { page = await deps.fetchPage(u.toString()); }
+    catch (e) { const c = e instanceof PrefillErr ? e.message : "fetch_failed"; return json({ error: c }, ["blocked_url", "not_html", "too_large"].includes(c) ? 422 : 502); }
+    rb0 = readBusiness(page.html, page.finalUrl);
+    if (!rb0 && placeOnly(pp.place)) rb0 = { business: { name: pp.place.name, url: safeUrl(page.finalUrl) }, sourceText: "", unsupported: false };
+    if (!rb0) return json({ error: "nothing_found" }, 422);
+  } else rb0 = placeOnly(pp.place);
   const rb = applyPlace(rb0, pp.place);
   if (rb.unsupported) return json({ error: "unsupported_industry" }, 422);
   if (rb.sourceText.length < 80) return json({ error: "too_little_text" }, 422);
@@ -440,7 +453,7 @@ export async function handle(req, deps) {
   const structural = validateBlog(article);
   if (structural.length) return json({ error: "bad_model_output", detail: structural.slice(0, 5) }, 502);
   const { issues, blocking } = lintAiBlog(article, rb.business, rb.sourceText);
-  const row = await deps.insert({ url: page.finalUrl, business: rb.business, source_text: rb.sourceText, article, lint: issues, blocking, model: models[0] || null, created_by: adminId });
+  const row = await deps.insert({ url: page ? page.finalUrl : (rb.placeUrl || ""), business: rb.business, source_text: rb.sourceText, article, lint: issues, blocking, model: models[0] || null, created_by: adminId });
   return json({ id: row.id, blocking, lint: issues, title: article.title, posts: article.posts.length });
 }
 

@@ -39,10 +39,12 @@
   <main class="ad-main">
     <div class="ad-top"><div><small class="kick">AI BLOG</small><h1>업체 소개 글 만들기</h1></div></div>
     <p class="note">업체 <b>홈페이지 주소</b>만 넣으면 AI가 그 페이지에 적힌 내용만으로 그 업체의 <b>블로그(첫 화면·소개·서비스 안내·자주 묻는 질문·글)</b> <b>초안</b>을 만들어요. 사진은 가져오지 않아요. 사실과 문구를 확인하고 검수 메모를 남겨야 승인할 수 있고, 승인해도 바로 공개되지는 않아요(내보내기 → 확인 → 배포). 의료·법률 업종, 네이버 주소는 지원하지 않아요.</p>
-    <div class="box"><div class="dr-f"><label for="g-url">업체 홈페이지 주소</label><input id="g-url" type="url" placeholder="https://example.com" maxlength="500" autocomplete="off"></div>
-      <details class="dr-f" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13px">네이버 플레이스 정보 직접 넣기 (선택)</summary>
+    <div class="box"><div class="dr-f"><label for="g-url">업체 홈페이지 주소 (홈페이지가 없으면 비워 두고 아래 플레이스 정보를 넣으세요)</label><input id="g-url" type="url" placeholder="https://example.com" maxlength="500" autocomplete="off"></div>
+      <details class="dr-f" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:13px">네이버 플레이스 정보 직접 넣기 (홈페이지가 없으면 필수)</summary>
         <p class="note" style="margin:8px 0">서버는 네이버를 읽지 못해요. 플레이스에서 확인한 정보를 붙여넣으면 홈페이지에서 읽은 값보다 우선해서 쓰고, 글 내용으로도 써요. 운영자가 확인한 값만 넣어 주세요.</p>
-        <label for="p-text">소개·메뉴·안내 등 (붙여넣기, 3000자 이내)</label><textarea id="p-text" rows="5" maxlength="3000"></textarea>
+        <label for="p-name">업체명 (홈페이지가 없으면 필수)</label><input id="p-name" maxlength="60">
+        <label for="p-url">네이버 플레이스 주소 (출처로 표시만 해요, 서버가 읽지는 않아요)</label><input id="p-url" maxlength="300" placeholder="https://map.naver.com/... 또는 https://naver.me/...">
+        <label for="p-text">소개·메뉴·안내 등 (홈페이지가 없으면 80자 이상 (붙여넣기, 3000자 이내)</label><textarea id="p-text" rows="5" maxlength="3000"></textarea>
         <label for="p-phone">전화</label><input id="p-phone" maxlength="30" placeholder="02-000-0000">
         <label for="p-addr">주소</label><input id="p-addr" maxlength="120">
         <label for="p-hours">운영시간</label><input id="p-hours" maxlength="200" placeholder="매일 10:00~21:00">

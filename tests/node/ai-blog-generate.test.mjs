@@ -54,6 +54,20 @@ await t('플레이스 입력 검증: 잘못된 링크·전화·너무 긴 글은
   const { deps, calls } = mkDeps(); const r = await post(deps, { url: 'https://example-pension.kr/', place: { text: '피부과 진료 안내입니다 진료시간은 평일입니다' } }); assert.equal(r.status, 422); assert.equal(calls.gemini, 0);
   const { deps: d2, calls: c2 } = mkDeps(); assert.equal((await post(d2, { url: 'https://example-pension.kr/', place: {} })).status, 200); assert.ok(!('hours' in c2.inserted[0].article.business));
 });
+await t('홈페이지 없이 플레이스 정보만으로 만들기 (업체명과 소개 글 필요, 페이지는 읽지 않음)', async () => {
+  const place = { name: '나무네 식당', text: '한식 백반과 찌개를 파는 식당입니다. 점심에는 백반을 내고 저녁에는 찌개와 전골을 냅니다. 주차는 골목 입구 공영주차장을 이용합니다. 단체 손님은 미리 전화로 자리를 문의해 주세요.', phone: '02-777-8888', address: '서울 마포구 월드컵로 10', hours: '매일 11:00~21:00', url: 'https://map.naver.com/p/entry/place/123' };
+  const { deps, calls } = mkDeps({ fetchPage: async () => { throw new Error('홈페이지를 읽으면 안 됨'); } });
+  const r = await post(deps, { place }), j = await r.json(); assert.equal(r.status, 200, JSON.stringify(j)); const a = calls.inserted[0].article, row = calls.inserted[0];
+  assert.equal(a.business.name, '나무네 식당'); assert.equal(a.business.phone, '02-777-8888'); assert.ok(!('url' in a.business)); assert.equal(row.url, 'https://map.naver.com/p/entry/place/123');
+  assert.deepEqual(a.sources, [{ label: '네이버 플레이스(운영자 확인)', url: 'https://map.naver.com/p/entry/place/123' }]); assert.deepEqual(b.validate(a, { imageHosts: [] }), []);
+  for (const bad of [{ text: place.text }, { name: '나무네', text: '짧음' }, { name: '나무네' }]) { const { deps: d } = mkDeps(); const rr = await post(d, { place: bad }); assert.equal(rr.status, 400); assert.equal((await rr.json()).error, 'need_source'); }
+  const { deps: d2 } = mkDeps(); assert.equal((await (await post(d2, { place: { ...place, url: 'https://evil.com/x' } })).json()).error, 'bad_place_url');
+  const { deps: d3 } = mkDeps(); assert.equal((await post(d3, { url: 'https://map.naver.com/p/1', place })).status, 422);        // 주소 칸에 네이버 주소를 넣으면 여전히 거절
+});
+await t('홈페이지도 있고 플레이스도 있으면 두 출처를 함께 표시', async () => {
+  const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/', place: { url: 'https://naver.me/abc123', phone: '02-555-1234' } });
+  assert.deepEqual(calls.inserted[0].article.sources.map(x => x.label), ['업체 공식 홈페이지', '네이버 플레이스(운영자 확인)']);
+});
 await t('생성된 글은 build-ai-blog 검증을 통과', async () => {
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/' });
   assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);
@@ -63,7 +77,7 @@ await t('운영자가 아니면 403, 페이지도 AI도 부르지 않음', async
   const r = await post(deps, { url: 'https://example-pension.kr/' }); assert.equal(r.status, 403); assert.equal(calls.gemini, 0);
 });
 await t('잘못된 주소·내부 주소·네이버는 거절', async () => {
-  for (const [u, code, st] of [['ftp://x.com', 'bad_url', 400], ['http://127.0.0.1/', 'blocked_url', 400], ['http://localhost/', 'blocked_url', 400], ['https://map.naver.com/p/1', 'unsupported_naver', 422], ['', 'bad_url', 400]]) {
+  for (const [u, code, st] of [['ftp://x.com', 'bad_url', 400], ['http://127.0.0.1/', 'blocked_url', 400], ['http://localhost/', 'blocked_url', 400], ['https://map.naver.com/p/1', 'unsupported_naver', 422], ['', 'need_source', 400]]) {
     const { deps } = mkDeps(); const r = await post(deps, { url: u }); assert.equal(r.status, st, u); assert.equal((await r.json()).error, code, u);
   }
 });

@@ -7,7 +7,7 @@
 create table if not exists public.ai_blog_drafts (
   id bigint generated always as identity primary key,
   status text not null default 'draft' check (status in ('draft', 'approved', 'rejected')),
-  url text not null check (char_length(url) <= 600),
+  url text not null default '' check (char_length(url) <= 600),      -- 읽은 홈페이지 주소 (홈페이지가 없으면 플레이스 주소 또는 빈 값)
   business jsonb not null check (jsonb_typeof(business) = 'object' and pg_column_size(business) <= 8000),
   source_text text not null default '' check (char_length(source_text) <= 8000),      -- 글을 쓸 때 읽은 홈페이지 글(자동 검사 기준)
   article jsonb not null check (jsonb_typeof(article) = 'object' and pg_column_size(article) <= 60000),
