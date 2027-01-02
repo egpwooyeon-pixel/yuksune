@@ -18,6 +18,7 @@ create table if not exists public.ai_blog_applications (
   created_at timestamptz not null default now(),
   reviewed_by uuid,
   reviewed_at timestamptz,
+  doc_deleted_at timestamptz,                           -- 사업자등록증 파일을 지운 시각 (처리일로부터 6개월 뒤 삭제)
   check (homepage_url <> '' or place_url <> '')
 );
 create index if not exists ai_blog_apps_user_idx on public.ai_blog_applications (user_id, created_at desc);
@@ -61,3 +62,26 @@ begin
 end $$;
 revoke all on function public.reject_ai_blog_application(bigint, text) from public, anon;
 grant execute on function public.reject_ai_blog_application(bigint, text) to authenticated;
+
+-- 사업자등록증은 승인·반려 처리일로부터 6개월이 지나면 삭제해요. (운영자 화면의 '6개월 지난 서류 삭제' 버튼이 아래 두 함수로 대상 확인 → 파일 삭제 → 기록)
+create or replace function public.ai_blog_docs_due()
+returns table (id bigint, doc_path text) language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  return query select a.id, a.doc_path from public.ai_blog_applications a
+    where a.status in ('approved', 'rejected') and a.reviewed_at < now() - interval '6 months' and a.doc_deleted_at is null order by a.id limit 200;
+end $$;
+revoke all on function public.ai_blog_docs_due() from public, anon;
+grant execute on function public.ai_blog_docs_due() to authenticated;
+
+create or replace function public.ai_blog_docs_mark_deleted(p_ids bigint[])
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not public.is_admin() then return jsonb_build_object('error', 'forbidden'); end if;
+  update public.ai_blog_applications set doc_deleted_at = now() where id = any(p_ids) and doc_deleted_at is null and status in ('approved', 'rejected') and reviewed_at < now() - interval '6 months';
+  get diagnostics n = row_count;
+  return jsonb_build_object('ok', true, 'count', n);
+end $$;
+revoke all on function public.ai_blog_docs_mark_deleted(bigint[]) from public, anon;
+grant execute on function public.ai_blog_docs_mark_deleted(bigint[]) to authenticated;

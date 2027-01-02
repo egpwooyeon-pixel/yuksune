@@ -92,7 +92,7 @@ async function generate() {
 
 const APPST = { pending: "확인 대기", approved: "승인·초안 생성됨", rejected: "반려" };
 async function loadApps() {
-  const box = $("apps"), { data, error } = await sb.from("ai_blog_applications").select("id,business_name,homepage_url,place_url,doc_path,status,created_at,reject_reason").order("created_at", { ascending: false }).limit(50);
+  const box = $("apps"), { data, error } = await sb.from("ai_blog_applications").select("id,business_name,homepage_url,place_url,doc_path,status,created_at,reject_reason,doc_deleted_at").order("created_at", { ascending: false }).limit(50);
   box.replaceChildren();
   if (error) { box.append(el("p", { class: "note", text: "신청 목록을 불러오지 못했어요. (063 SQL 실행 여부를 확인해 주세요)" })); return; }
   if (!data.length) { box.append(el("p", { class: "note", text: "아직 신청이 없어요." })); return; }
@@ -100,7 +100,7 @@ async function loadApps() {
     const link = (u, t) => u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer", text: t }) : null;
     const row = el("div", { class: "box", style: "margin:0 0 8px;padding:10px" }, el("b", { text: `${a.business_name} · ${APPST[a.status] || a.status} · ${fmt(a.created_at)}` }),
       el("div", { class: "note" }, "홈페이지: ", link(/^https?:\/\//i.test(a.homepage_url) ? a.homepage_url : "", a.homepage_url) || "없음", " · 플레이스: ", link(/^https:\/\//i.test(a.place_url) ? a.place_url : "", a.place_url) || "없음"));
-    const docBtn = el("button", { class: "btn", type: "button", text: "사업자등록증 열기", onclick: async () => { const { data: s } = await sb.storage.from("business-docs").createSignedUrl(a.doc_path, 120); if (s && s.signedUrl) window.open(s.signedUrl, "_blank", "noopener"); else $("a-msg").textContent = "파일을 열지 못했어요."; } });
+    const docBtn = el("button", { class: "btn", type: "button", text: a.doc_deleted_at ? "서류 삭제됨" : "사업자등록증 열기", ...(a.doc_deleted_at ? { disabled: "" } : {}), onclick: async () => { const { data: s } = await sb.storage.from("business-docs").createSignedUrl(a.doc_path, 120); if (s && s.signedUrl) window.open(s.signedUrl, "_blank", "noopener"); else $("a-msg").textContent = "파일을 열지 못했어요."; } });
     row.append(el("div", { class: "dr-act" }, docBtn));
     if (a.status === "pending") {
       const act = el("div", { class: "dr-act" });
@@ -109,6 +109,17 @@ async function loadApps() {
     } else if (a.status === "rejected" && a.reject_reason) row.append(el("div", { class: "note", text: "사유: " + a.reject_reason }));
     box.append(row);
   }
+}
+async function purgeDocs() {
+  const msg = $("a-msg"); msg.className = "dr-msg";
+  const { data, error } = await sb.rpc("ai_blog_docs_due");
+  if (error) { msg.className = "dr-msg err"; msg.textContent = "대상을 확인하지 못했어요."; return; }
+  if (!data.length) { msg.textContent = "삭제할 서류가 없어요. (승인·반려 후 6개월이 지난 것만 대상이에요)"; return; }
+  if (!confirm(`처리 후 6개월이 지난 사업자등록증 ${data.length}건을 삭제할까요? 되돌릴 수 없어요.`)) return;
+  const rm = await sb.storage.from("business-docs").remove(data.map(r => r.doc_path));
+  if (rm.error) { msg.className = "dr-msg err"; msg.textContent = "파일을 삭제하지 못했어요."; return; }
+  const ok = await sb.rpc("ai_blog_docs_mark_deleted", { p_ids: data.map(r => r.id) });
+  msg.className = ok.error ? "dr-msg err" : "dr-msg ok"; msg.textContent = ok.error ? "파일은 삭제했지만 기록하지 못했어요." : `${data.length}건을 삭제했어요.`; await loadApps();
 }
 async function approveApp(a, act) {
   const msg = $("a-msg"); if (!confirm(`"${a.business_name}" 신청을 승인하고 블로그 초안을 만들까요? 신청자에게 쪽지가 갑니다.`)) return;
@@ -135,6 +146,6 @@ async function init() {
   $("me-name").textContent = p.nickname || u.email.split("@")[0]; $("me-mail").textContent = u.email;
   $("g-go").addEventListener("click", generate); $("g-url").addEventListener("keydown", e => { if (e.key === "Enter") generate(); });
   $("st").addEventListener("change", () => loadList());
-  await loadApps(); await loadList();
+  $("a-purge").addEventListener("click", purgeDocs); await loadApps(); await loadList();
 }
 init();

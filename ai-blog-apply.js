@@ -33,7 +33,7 @@
       el("label", { for: "f-home" }, "업체 홈페이지 주소 ", el("span", { class: "h", text: "(없으면 비워 두세요)" })), home,
       el("label", { for: "f-place" }, "네이버 플레이스 주소 ", el("span", { class: "h", text: "(없으면 비워 두세요. 둘 중 하나는 꼭 넣어 주세요)" })), place,
       el("label", { for: "f-doc" }, "사업자등록증 * ", el("span", { class: "h", text: "(jpg·png·webp·pdf, 5MB 이하)" })), file,
-      el("label", { class: "ag" }, ag, el("span", { text: "사업자등록증은 업체 확인 목적으로만 쓰이며, 비공개 저장소에 보관되어 운영자만 볼 수 있습니다. 제출 내용이 사실임을 확인합니다. (대표자명·주소 등 개인정보가 들어 있으니, 확인에 필요하지 않은 부분은 가려서 올려도 됩니다.)" })), msg, go);
+      el("label", { class: "ag" }, ag, el("span", { text: "사업자등록증은 업체 확인 목적으로만 쓰이며, 비공개 저장소에 보관되어 운영자만 볼 수 있으며, 승인·반려 처리 후 6개월이 지나면 삭제합니다. 제출 내용이 사실임을 확인합니다. (대표자명·주소 등 개인정보가 들어 있으니, 확인에 필요하지 않은 부분은 가려서 올려도 됩니다.)" })), msg, go);
     const fail = t => { msg.className = "ab-msg err"; msg.textContent = t; };
     f.addEventListener("submit", async e => {
       e.preventDefault(); msg.className = "ab-msg"; msg.textContent = "";
