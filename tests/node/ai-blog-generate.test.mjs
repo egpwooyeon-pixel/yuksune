@@ -40,6 +40,20 @@ await t('홈페이지의 카카오톡·네이버 예약 링크만 가져오고 �
   assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);
   const { deps: d2, calls: c2 } = mkDeps(); await post(d2, { url: 'https://example-pension.kr/' }); assert.ok(!('kakao' in c2.inserted[0].article.business));
 });
+await t('운영자가 넣은 플레이스 정보가 홈페이지 값보다 우선하고 글감에도 쓰임', async () => {
+  const place = { text: '메뉴는 2인 세트와 4인 세트가 있습니다. 주차는 건물 지하를 이용합니다.', phone: '02-555-1234', address: '서울 강남구 테헤란로 12', hours: '매일 10:00~21:00', kakao: 'https://pf.kakao.com/_zzz', booking: 'https://booking.naver.com/booking/13/bizes/9' };
+  const { deps, calls } = mkDeps({ gemini: async body => { calls.prompt = body.contents[0].parts[0].text; return JSON.stringify({ ...GOOD, posts: [{ ...POST, sections: [{ heading: '주차 안내', paragraphs: ['주차는 건물 지하를 이용한다고 안내돼 있습니다.'] }, POST.sections[1]] }] }); } });
+  const r = await post(deps, { url: 'https://example-pension.kr/', place }), j = await r.json(); assert.equal(r.status, 200); assert.equal(j.blocking, 0, JSON.stringify(j.lint));
+  const bz = calls.inserted[0].article.business; assert.equal(bz.phone, '02-555-1234'); assert.equal(bz.address, '서울 강남구 테헤란로 12'); assert.equal(bz.hours, '매일 10:00~21:00'); assert.equal(bz.kakao, 'https://pf.kakao.com/_zzz');
+  assert.ok(calls.prompt.includes('[플레이스 정보]') && calls.prompt.includes('주차는 건물 지하') && calls.prompt.includes('운영시간: 매일 10:00~21:00')); assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);
+});
+await t('플레이스 입력 검증: 잘못된 링크·전화·너무 긴 글은 400, 의료 내용이면 거절', async () => {
+  for (const [pl, code] of [[{ kakao: 'http://pf.kakao.com/_a' }, 'bad_kakao'], [{ booking: 'https://evil.com/' }, 'bad_booking'], [{ phone: 'call me' }, 'bad_place_phone'], [{ text: 'a'.repeat(3001) }, 'place_too_long'], ['x', 'bad_place']]) {
+    const { deps } = mkDeps(); const r = await post(deps, { url: 'https://example-pension.kr/', place: pl }); assert.equal(r.status, 400, code); assert.equal((await r.json()).error, code);
+  }
+  const { deps, calls } = mkDeps(); const r = await post(deps, { url: 'https://example-pension.kr/', place: { text: '피부과 진료 안내입니다 진료시간은 평일입니다' } }); assert.equal(r.status, 422); assert.equal(calls.gemini, 0);
+  const { deps: d2, calls: c2 } = mkDeps(); assert.equal((await post(d2, { url: 'https://example-pension.kr/', place: {} })).status, 200); assert.ok(!('hours' in c2.inserted[0].article.business));
+});
 await t('생성된 글은 build-ai-blog 검증을 통과', async () => {
   const { deps, calls } = mkDeps(); await post(deps, { url: 'https://example-pension.kr/' });
   assert.deepEqual(b.validate(calls.inserted[0].article, { imageHosts: [] }), []);

@@ -315,7 +315,7 @@ export const maxPosts = len => (len < 400 ? 1 : len < 1200 ? 2 : len < 2500 ? 3 
 
 export function buildBlogPrompt(b, sourceText) {
   const n = maxPosts(sourceText.length);
-  const info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone]].filter(r => r[1]).map(r => `- ${r[0]}: ${r[1]}`).join("\n");
+  const info = [["업체명", b.name], ["지역", b.region], ["주소", b.address], ["전화", b.phone], ["운영시간", b.hours]].filter(r => r[1]).map(r => `- ${r[0]}: ${r[1]}`).join("\n");
   return `당신은 한국어 정보 글 편집자입니다. 아래 [업체 정보]와 [업체 홈페이지 글]만 사용해, 이 업체의 소개 블로그(첫 화면 문구, 소개, 서비스 안내, 자주 묻는 질문, 블로그 글)를 만드세요.
 
 규칙 (반드시 지키세요):
@@ -354,7 +354,7 @@ export function assembleBlog(model, rb) {
     publishedAt: t, sections: secs(p && p.sections, 4), faq: qas(p && p.faq, 3) })).filter(p => p.title.length >= 5 && p.description.length >= 10 && p.sections.length);
   if (!posts.length) return null;
   const b = rb.business, biz = { name: clean(b.name, 60) };
-  for (const k of ["region", "address", "phone", "url", "summary", "kakao", "booking"]) if (b[k]) biz[k] = clean(b[k], 300);
+  for (const k of ["region", "address", "phone", "hours", "url", "summary", "kakao", "booking"]) if (b[k]) biz[k] = clean(b[k], 300);
   const hero = m.hero && clean(m.hero.headline, 80).length >= 5 && clean(m.hero.lead, 300).length >= 10 ? { headline: clean(m.hero.headline, 80), lead: clean(m.hero.lead, 300), ...(b.region ? { eyebrow: clean(b.region, 40) } : {}) } : null;
   const about = m.about && clean(m.about.heading, 80).length >= 2 && arr(m.about.paragraphs).map(x => clean(x, 1500)).filter(Boolean).length ? { heading: clean(m.about.heading, 80), paragraphs: arr(m.about.paragraphs).slice(0, 3).map(x => clean(x, 1500)).filter(Boolean) } : null;
   const services = arr(m.services).slice(0, 6).map(v => ({ title: clean(v && v.title, 40), body: clean(v && v.body, 500) })).filter(v => v.title.length >= 2 && v.body.length >= 5);
@@ -380,12 +380,35 @@ export function validateBlog(a) {
 // 자동 검사: 금지 표현은 "업체가 직접 적어 준 정보(이름·주소 등)"에 있는 것만 허용하고(홈페이지 본문의 '최고' 같은 말은 AI 가 따라 쓰지 못하게),
 // 숫자·전화·링크는 홈페이지 본문에 있으면 허용해요. 글이 여럿이면 합쳐서 검사하고, 같은 제목의 글이 있으면 알려요.
 export function lintAiBlog(article, business, sourceText) {
-  const own = [business.name, business.region, business.address, business.phone, business.url, business.summary, business.kakao, business.booking].filter(Boolean).join("\n"), flat = flatten(article);
+  const own = [business.name, business.region, business.address, business.phone, business.hours, business.url, business.summary, business.kakao, business.booking].filter(Boolean).join("\n"), flat = flatten(article);
   const strict = lintArticle(flat, own), full = lintArticle(flat, own + "\n" + sourceText);
   const issues = [...strict.issues.filter(i => i.code === "claim_term"), ...full.issues.filter(i => i.code !== "claim_term" && i.code !== "short")];
   const titles = arr(article.posts).map(p => String(p.title).replace(/\s+/g, ""));
   if (new Set(titles).size < titles.length) issues.push({ level: "warn", code: "dup_post", msg: "같은 제목의 글이 있어요. 하나를 반려하고 다시 만드세요." });
   return { issues, blocking: issues.filter(i => i.level === "block").length };
+}
+
+// 운영자가 네이버 플레이스에서 직접 뽑아 붙여넣는 정보(선택). 서버는 네이버를 읽지 않으므로 이 값은 운영자가 책임지고 확인한 값이에요.
+//  · 홈페이지에서 읽은 값보다 우선하고, 링크는 정해 둔 서비스 주소만 받아요. 글감 텍스트(text)는 "믿을 수 없는 글"과 같은 구역에 넣어요.
+export function parsePlace(raw) {
+  if (raw == null) return { place: null };
+  if (typeof raw !== "object" || Array.isArray(raw)) return { error: "bad_place" };
+  const p = {}, str = (v, max) => clean(v, max);
+  const text = str(raw.text, 3001); if (text.length > 3000) return { error: "place_too_long" }; if (text) p.text = text;
+  const phone = str(raw.phone, 30); if (phone) { if (!/^[0-9+\-() ]{7,20}$/.test(phone)) return { error: "bad_place_phone" }; p.phone = phone; }
+  const address = str(raw.address, 121); if (address.length > 120) return { error: "place_too_long" }; if (address) p.address = address;
+  const hours = str(raw.hours, 201); if (hours.length > 200) return { error: "place_too_long" }; if (hours) p.hours = hours;
+  const kakao = str(raw.kakao, 300); if (kakao) { if (!KAKAO_RE.test(kakao)) return { error: "bad_kakao" }; p.kakao = kakao; }
+  const booking = str(raw.booking, 300); if (booking) { if (!BOOKING_RE.test(booking)) return { error: "bad_booking" }; p.booking = booking; }
+  return { place: Object.keys(p).length ? p : null };
+}
+export function applyPlace(rb, place) {
+  if (!place) return rb;
+  const b = { ...rb.business };
+  for (const k of ["phone", "address", "hours", "kakao", "booking"]) if (place[k]) b[k] = place[k];
+  if (place.address && !b.region) b.region = regionOf(place.address);
+  const sourceText = (place.text ? "[플레이스 정보]\n" + place.text + "\n\n[홈페이지]\n" : "") + rb.sourceText;
+  return { ...rb, business: b, sourceText: sourceText.slice(0, SOURCE_MAX + 3100), unsupported: rb.unsupported || UNSUPPORTED.test([place.text, place.address].join(" ")) };
 }
 
 // ---------- 요청 처리 ----------
@@ -397,14 +420,16 @@ export async function handle(req, deps) {
   const body = await req.json().catch(() => ({}));
   let u; try { u = checkUrl(body && body.url); } catch (e) { return json({ error: e.message }, 400); }
   if (isNaverHost(u.hostname)) return json({ error: "unsupported_naver" }, 422);
+  const pp = parsePlace(body && body.place); if (pp.error) return json({ error: pp.error }, 400);
   const { apiKey, models, limit } = deps.config();
   if (!apiKey) return json({ error: "not_configured" }, 503);
   if ((await deps.recentCount(adminId)) >= limit) return json({ error: "rate_limited" }, 429);      // 페이지를 읽기 전에 한도 확인
   let page;
   try { page = await deps.fetchPage(u.toString()); }
   catch (e) { const c = e instanceof PrefillErr ? e.message : "fetch_failed"; return json({ error: c }, ["blocked_url", "not_html", "too_large"].includes(c) ? 422 : 502); }
-  const rb = readBusiness(page.html, page.finalUrl);
-  if (!rb) return json({ error: "nothing_found" }, 422);
+  const rb0 = readBusiness(page.html, page.finalUrl);
+  if (!rb0) return json({ error: "nothing_found" }, 422);
+  const rb = applyPlace(rb0, pp.place);
   if (rb.unsupported) return json({ error: "unsupported_industry" }, 422);
   if (rb.sourceText.length < 80) return json({ error: "too_little_text" }, 422);
   let text;
